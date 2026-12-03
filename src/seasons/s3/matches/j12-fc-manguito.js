@@ -39,7 +39,9 @@ export default {
       { time: "54:35", goalkeeper: "Joan Ribes", onPitch: ["Arnau Sentis", "Ivan Mico", "Roger Miro", "Joan Medina", "Roi Seoane", "Serginho"] },
       { time: "55:04", goalkeeper: null, onPitch: [], _isBreak: true },
     ],
-    cards: [],
+    cards: [
+      { time: "10:00", color: "yellow", player: "Serginho" },
+    ],
     goals: [
       {"time": "12:11", "type": "favor", "goalkeeper": "Joan Ribes", "scorer": "Coro", "assist": "Arnau Sentis", "zone": "", "shotPos": null, "assistPos": null, "conductPos": null, "goalPos": null, "onPitch": ["Ivan Mico", "Pau Ibañez", "Roger Miro", "Arnau Sentis", "Coro", "Roi Seoane"], "notes": "Ben achicat a la banda al rival, recupera Miró i Arnau juga ràpid amb Coro que no s’ho pensa i marca"},
       {"time": "15:21", "type": "contra", "goalkeeper": "Joan Ribes", "onPitch": ["Ivan Mico", "Pau Ibañez", "Roger Miro", "Arnau Sentis", "Coro", "Roi Seoane"], "notes": "Passe llarg molt ben buscat pel defensa al davanter que li guanya l’esquena a Pau i l’emputja a gol"},

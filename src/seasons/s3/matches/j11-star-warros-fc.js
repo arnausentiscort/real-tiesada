@@ -44,6 +44,7 @@ export default {
     ],
     cards: [
       { time: "18:12", color: "yellow", player: "Lluc" },
+      { time: "41:09", color: "yellow", player: "Roger Miro" },
     ],
     goals: [
       { time: "01:49", type: "favor", scorer: "Coro", assist: "Serginho", goalkeeper: "Joan Ribes",
