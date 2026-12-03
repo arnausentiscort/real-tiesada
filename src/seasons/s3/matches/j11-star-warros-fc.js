@@ -44,7 +44,7 @@ export default {
     ],
     cards: [
       { time: "18:12", color: "yellow", player: "Lluc" },
-      { time: "41:09", color: "yellow", player: "Roger Miro" },
+      { time: "41:09", color: "red", player: "Roger Miro" },
     ],
     goals: [
       { time: "01:49", type: "favor", scorer: "Coro", assist: "Serginho", goalkeeper: "Joan Ribes",
@@ -91,7 +91,7 @@ export default {
       { time:"38:56", type:"bona", text:"Aturada d'en Ribes", players:["Joan Ribes"], videoUrl:"https://www.youtube.com/watch?v=8OQizrbTMmM&t=2335s" },
       { time:"39:29", type:"bona", text:"Falta claríssima a Farreras a la frontal! 😤", players:[], videoUrl:"https://www.youtube.com/watch?v=8OQizrbTMmM&t=2368s" },
       { time:"40:38", type:"bona", text:"L'àrbit xiula una falta inexistent al rival 🙄", players:[], videoUrl:"https://www.youtube.com/watch?v=8OQizrbTMmM&t=2437s" },
-      { time:"41:09", type:"bona", text:"El moment del partit! Fan falta a Miró i li treuen groga per empènyer 🟨", players:[], videoUrl:"https://www.youtube.com/watch?v=8OQizrbTMmM&t=2468s" },
+      { time:"41:09", type:"bona", text:"El moment del partit! Fan falta a Miró i li treuen vermella per empènyer 🟥", players:[], videoUrl:"https://www.youtube.com/watch?v=8OQizrbTMmM&t=2468s" },
       { time:"44:59", type:"bona", text:"Falta del rival a Coro que aprofitem amb un xut des del mig del camp 🚀", players:[], videoUrl:"https://www.youtube.com/watch?v=8OQizrbTMmM&t=2698s" },
       { time:"46:16", type:"bona", text:"L'àrbit xiula una falta de ningú 🤷", players:[], videoUrl:"https://www.youtube.com/watch?v=8OQizrbTMmM&t=2775s" },
       { time:"48:22", type:"bona", text:"Falta del rival a Sergiño i l'àrbit la xiula al revés 🤬", players:[], videoUrl:"https://www.youtube.com/watch?v=8OQizrbTMmM&t=2901s" },
