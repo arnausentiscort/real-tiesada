@@ -59,7 +59,7 @@ export default {
       { time:"17:02", type:"bona", text:"Aturada d'en Ribes", players:["Joan Ribes"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1021s" },
       { time:"17:26", type:"bona", text:"Aturada d'en Ribes", players:["Joan Ribes"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1045s" },
       { time:"20:59", type:"bona", text:"Aturada d'en Ribes", players:["Joan Ribes"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1258s" },
-      { time:"21:37", type:"bona", text:"Rabona de Sergi! Quin art, senyors 🎩", players:[], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1296s" },
+      { time:"21:37", type:"bona", text:"Rabona de Sergiño! Quin art, senyors 🎩", players:[], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1296s" },
       { time:"30:36", type:"bona", text:"Aturada d'en Ribes", players:["Joan Ribes"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1835s" },
       { time:"32:48", type:"bona", text:"Penal de Farreras i el rival no perdona ⚽", players:[], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1967s" },
       { time:"34:51", type:"bona", text:"Aturada d'en Ribes", players:["Joan Ribes"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=2090s" },
