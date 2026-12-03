@@ -1,7 +1,7 @@
 // Jornada 12 · 01 Des/2026 · Real Tiesada 7-6 FC Manguito
 // Temps = segon del VÍDEO FINAL (4K amb càmera virtual i repeticions). Crònica de l'Arnau (hores del trípode)
 // passada al vídeo final amb editor-directos/proyectos/futbol-s3-j12-fc-manguito/web_j12.py. Les repeticions que
-// aturen el partit i el descans són `pauses` (no compten com a jugat). Vídeo final: youtu.be/34oS6_MgV50
+// aturen el partit i el descans són `pauses` (no compten com a jugat). OJO: youtubeId ha de ser el del vídeo final.
 export default {
   id: "s3-j12-fc-manguito",
   jornada: "Jornada 12",
@@ -10,7 +10,7 @@ export default {
   date: "01 Des 2026",
   youtubeId: "34oS6_MgV50",
   vimeoId: null,
-  pauses: [{"from": "08:14", "to": "08:46"}, {"from": "15:28", "to": "15:47"}, {"from": "24:38", "to": "24:51"}, {"from": "26:38", "to": "26:57"}, {"from": "27:58", "to": "28:28"}, {"from": "43:50", "to": "44:09"}, {"from": "52:27", "to": "52:45"}, {"from": "53:17", "to": "53:36"}],
+  pauses: [{"from": "08:14", "to": "08:46"}, {"from": "15:28", "to": "15:47"}, {"from": "24:38", "to": "24:51"}, {"from": "26:38", "to": "26:57"}, {"from": "27:58", "to": "28:43"}, {"from": "43:50", "to": "44:09"}, {"from": "52:27", "to": "52:45"}, {"from": "53:17", "to": "53:36"}],
   idealMinutesPerPlayer: 26,
   savesManual: {"Joan Ribes": 5},
   shots: {"Chengzhi Li": [{"time": "05:20", "onTarget": false}, {"time": "08:00", "onTarget": false, "post": true}, {"time": "20:09", "onTarget": false}, {"time": "36:48", "onTarget": false}], "Serginho": [{"time": "06:19", "onTarget": true}, {"time": "20:39", "onTarget": false}, {"time": "21:54", "onTarget": false}, {"time": "33:33", "onTarget": false}], "Coro": [{"time": "07:39", "onTarget": false, "post": true}, {"time": "14:11", "onTarget": true}, {"time": "14:31", "onTarget": false}, {"time": "40:59", "onTarget": false}, {"time": "49:02", "onTarget": true}], "Roi Seoane": [{"time": "31:51", "onTarget": false}], "Ivan Mico": [{"time": "33:33", "onTarget": true}], "Arnau Sentis": [{"time": "34:03", "onTarget": true}, {"time": "37:23", "onTarget": false}]},
@@ -25,7 +25,7 @@ export default {
       { time: "19:54", goalkeeper: "Joan Ribes", onPitch: ["Roi Seoane", "Roger Miro", "Arnau Sentis", "Serginho", "Chengzhi Li", "Joan Medina"] },
       { time: "22:19", goalkeeper: "Joan Ribes", onPitch: ["Roi Seoane", "Roger Miro", "Ivan Mico", "Serginho", "Chengzhi Li", "Joan Medina"] },
       { time: "23:29", goalkeeper: "Joan Ribes", onPitch: ["Coro", "Roger Miro", "Ivan Mico", "Serginho", "Chengzhi Li", "Pau Ibañez"] },
-      { time: "28:28", goalkeeper: "Joan Ribes", onPitch: ["Coro", "Joan Medina", "Ivan Mico", "Arnau Sentis", "Roi Seoane", "Pau Ibañez"] },
+      { time: "28:43", goalkeeper: "Joan Ribes", onPitch: ["Coro", "Joan Medina", "Ivan Mico", "Arnau Sentis", "Roi Seoane", "Pau Ibañez"] },
       { time: "31:27", goalkeeper: "Joan Ribes", onPitch: ["Serginho", "Joan Medina", "Ivan Mico", "Arnau Sentis", "Roi Seoane", "Pau Ibañez"] },
       { time: "34:13", goalkeeper: "Joan Ribes", onPitch: ["Serginho", "Joan Medina", "Roger Miro", "Arnau Sentis", "Roi Seoane", "Pau Ibañez"] },
       { time: "35:43", goalkeeper: "Joan Ribes", onPitch: ["Serginho", "Chengzhi Li", "Roger Miro", "Arnau Sentis", "Roi Seoane", "Pau Ibañez"] },
