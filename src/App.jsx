@@ -14,6 +14,7 @@ import Confetti         from './components/Confetti.jsx';
 import VictoryOverlay   from './components/VictoryOverlay.jsx';
 // Carrega diferida: nomes hi arriba qui fa triple clic al logo
 const AdminPanel = lazy(() => import('./components/AdminPanel.jsx'));
+const Gala = lazy(() => import('./components/gala/Gala.jsx'));
 import { DATABASE }     from './data.js';
 import { SEASONS, CURRENT_SEASON_ID, getSeason, findMatchById } from './seasons/index.js';
 import { SeasonProvider } from './SeasonContext.jsx';
@@ -156,6 +157,12 @@ export default function App() {
     navTo(ids[j]);
   };
   useEffect(() => { if (swipeDir) { const t = setTimeout(() => setSwipeDir(null), 400); return () => clearTimeout(t); } }, [swipeDir]);
+
+  if (route.view === 'gala') return (
+    <Suspense fallback={<div className="min-h-screen bg-[#121212]" />}>
+      <Gala page={route.galaPage} />
+    </Suspense>
+  );
 
   if (loading) return <LoadingScreen onDone={() => setLoading(false)} />;
 

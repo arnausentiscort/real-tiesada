@@ -1,0 +1,23 @@
+import { supabase } from '../supabase.js';
+import { mock } from './mock.js';
+
+const useMock = () => import.meta.env.DEV && localStorage.getItem('rt:gala:mock') === '1';
+
+const rpc = async (fn, args) => {
+  if (useMock()) return mock[fn](args || {});
+  const { data, error } = await supabase.rpc(fn, args);
+  if (error) throw new Error(error.message);
+  return data;
+};
+
+const CODE_KEY = 'rt:gala:code';
+export const savedCode = () => localStorage.getItem(CODE_KEY);
+export const saveCode = (c) => c ? localStorage.setItem(CODE_KEY, c) : localStorage.removeItem(CODE_KEY);
+
+export const login      = (code) => rpc('gala_login', { p_code: code });
+export const myVotes    = async (code) => Object.fromEntries((await rpc('gala_my_votes', { p_code: code }) || []).map(r => [r.award, r.picks]));
+export const vote       = (code, award, picks) => rpc('gala_vote', { p_code: code, p_award: award, p_picks: picks });
+export const status     = () => rpc('gala_status');
+export const openGala   = (admin) => rpc('gala_open', { p_admin: admin });
+export const finalists  = async (award, n) => (await rpc('gala_finalists', { p_award: award, p_n: n }) || []).map(r => r.pick);
+export const winner     = async (award) => (await rpc('gala_winner', { p_award: award }) || []).map(r => r.pick);

@@ -33,6 +33,7 @@ export function parseHash() {
       ? { view: 'pissarra', tacticTab: 'pissarra' }
       : { view: 'pissarra', tacticTab: 'jugades', drillId: rest[0] ? decodeURIComponent(rest[0]) : null };
   }
+  if (head === 'gala') return { view: 'gala', galaPage: rest[0] || 'home' };
   if (head === 'partit') return { view: 'match', matchId: rest[0] ? decodeURIComponent(rest[0]) : null };
   return { view: VIEW_FOR[head] || 'dashboard' };
 }
