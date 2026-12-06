@@ -64,8 +64,8 @@ function Feedback({ page, who }) {
 }
 
 function ProvaBar({ who, onWho }) {
-  const reset = () => { seedProva(); sessionStorage.clear(); window.location.reload(); };
-  const exit = () => { localStorage.removeItem('rt:gala:prova'); saveCode(null); goTo('/gala'); window.location.reload(); };
+  const reset = () => { seedProva(); sessionStorage.removeItem('rt:gala:stage_step'); window.location.reload(); };
+  const exit = () => { saveCode(null); sessionStorage.removeItem('rt:gala:prova'); sessionStorage.removeItem('rt:gala:stage_step'); goTo('/gala'); window.location.reload(); };
   return (
     <div className="sticky top-0 z-[55] bg-[#C0392B] text-white text-sm px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1">
       <span className="font-semibold">Versió de prova</span>
@@ -92,9 +92,9 @@ export default function Gala({ page }) {
 
   useEffect(() => {
     if (page !== 'prova') return;
-    localStorage.setItem('rt:gala:prova', '1');
+    sessionStorage.removeItem('rt:gala:stage_step');
+    sessionStorage.setItem('rt:gala:prova', '1');
     seedProva();
-    sessionStorage.clear();
     saveCode(null);
     setWho('');
     goTo('/gala');

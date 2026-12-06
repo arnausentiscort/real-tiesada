@@ -1,7 +1,7 @@
 import { supabase } from '../supabase.js';
 import { mock } from './mock.js';
 
-export const isProva = () => localStorage.getItem('rt:gala:prova') === '1';
+export const isProva = () => sessionStorage.getItem('rt:gala:prova') === '1';
 const useMock = () => isProva() || (import.meta.env.DEV && localStorage.getItem('rt:gala:mock') === '1');
 
 const rpc = async (fn, args) => {
@@ -11,9 +11,9 @@ const rpc = async (fn, args) => {
   return data;
 };
 
-const CODE_KEY = 'rt:gala:code';
-export const savedCode = () => localStorage.getItem(CODE_KEY);
-export const saveCode = (c) => c ? localStorage.setItem(CODE_KEY, c) : localStorage.removeItem(CODE_KEY);
+const codeKey = () => isProva() ? 'rt:gala:code:prova' : 'rt:gala:code';
+export const savedCode = () => localStorage.getItem(codeKey());
+export const saveCode = (c) => c ? localStorage.setItem(codeKey(), c) : localStorage.removeItem(codeKey());
 
 export const login      = (code) => rpc('gala_login', { p_code: code });
 export const myVotes    = async (code) => Object.fromEntries((await rpc('gala_my_votes', { p_code: code }) || []).map(r => [r.award, r.picks]));
