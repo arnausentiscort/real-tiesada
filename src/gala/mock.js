@@ -1,4 +1,4 @@
-import { VOTERS } from './premis.js';
+import { VOTERS, AWARDS } from './premis.js';
 
 // Només en desenvolupament (localStorage 'rt:gala:mock' = '1'): fa el mateix que les funcions de Supabase
 const K = 'rt:gala:mockdb';
@@ -47,3 +47,24 @@ export const mock = {
 };
 
 export const mockCodes = () => Object.fromEntries(VOTERS.map(n => [n, codeOf(n)]));
+
+// Versió de prova: vots inventats de tothom, perquè l'escenari tingui què ensenyar
+export function seedProva() {
+  const sh = (a) => [...a].sort(() => Math.random() - 0.5);
+  const votes = {};
+  for (const v of VOTERS) {
+    votes[v] = {};
+    for (const a of AWARDS) {
+      const pool = a.kind === 'play' ? a.candidates.map(c => c.id) : (a.pool || VOTERS).filter(n => n !== v);
+      votes[v][a.id] = sh(pool).slice(0, a.format === 'top3' ? 3 : 1);
+    }
+  }
+  save({ open: false, votes });
+}
+export const resetProva = seedProva;
+export const provaCode = codeOf;
+export function clearVotesOf(name) {
+  const db = load();
+  delete db.votes[name];
+  save(db);
+}

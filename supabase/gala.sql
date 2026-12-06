@@ -115,3 +115,17 @@ $$;
 
 grant execute on function gala_login(text), gala_my_votes(text), gala_vote(text, text, text[]),
   gala_status(), gala_open(text), gala_finalists(text, int), gala_winner(text) to anon;
+
+-- Comentaris de la versió de prova (no són secrets: es poden llegir)
+create table if not exists gala_feedback (
+  id bigint generated always as identity primary key,
+  created_at timestamptz default now(),
+  who text,
+  screen text,
+  text text not null check (length(text) between 1 and 1000)
+);
+alter table gala_feedback enable row level security;
+drop policy if exists gala_feedback_insert on gala_feedback;
+drop policy if exists gala_feedback_read on gala_feedback;
+create policy gala_feedback_insert on gala_feedback for insert to anon with check (true);
+create policy gala_feedback_read on gala_feedback for select to anon using (true);

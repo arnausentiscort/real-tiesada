@@ -1,7 +1,8 @@
 import { supabase } from '../supabase.js';
 import { mock } from './mock.js';
 
-const useMock = () => import.meta.env.DEV && localStorage.getItem('rt:gala:mock') === '1';
+export const isProva = () => localStorage.getItem('rt:gala:prova') === '1';
+const useMock = () => isProva() || (import.meta.env.DEV && localStorage.getItem('rt:gala:mock') === '1');
 
 const rpc = async (fn, args) => {
   if (useMock()) return mock[fn](args || {});
@@ -21,3 +22,8 @@ export const status     = () => rpc('gala_status');
 export const openGala   = (admin) => rpc('gala_open', { p_admin: admin });
 export const finalists  = async (award, n) => (await rpc('gala_finalists', { p_award: award, p_n: n }) || []).map(r => r.pick);
 export const winner     = async (award) => (await rpc('gala_winner', { p_award: award }) || []).map(r => r.pick);
+
+export const sendFeedback = async (who, screen, text) => {
+  const { error } = await supabase.from('gala_feedback').insert({ who, screen, text });
+  if (error) throw new Error(error.message);
+};
