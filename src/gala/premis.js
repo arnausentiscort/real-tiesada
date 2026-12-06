@@ -1,10 +1,10 @@
-// ── Gala del Tiesador d'Or · 12/12/2026 ─────────────────────────
+// ── Gala del Tieso d'Or · 12/12/2026 ─────────────────────────
 // Les jugades candidates són una PROPOSTA: l'Arnau les tria.
 // Una jugada = partit + minut de la web (inici de la jugada). El clip
 // comença `pre` segons abans i dura `len` segons (es poden canviar per jugada).
 
 export const GALA = {
-  title: "Tiesador d'Or",
+  title: "Tieso d'Or",
   date: '2026-12-12T21:00:00',
   dateLabel: 'Dissabte 12 de desembre',
   seasonId: 's3',
@@ -26,69 +26,102 @@ const play = (id, match, time, title, players = [], extra = {}) => ({ id, match,
 
 export const AWARDS = [
   {
-    id: 'tiesador-or', kind: 'player', format: 'top3', finalists: 5,
-    name: "Tiesador d'Or", desc: 'El millor de la temporada',
-  },
-  {
-    id: 'gol', kind: 'play', format: 'top3', finalists: 3,
-    name: 'Gol de la temporada', desc: 'El gol que encara recordem',
+    id: 'xinada', kind: 'play', format: 'top3', finalists: 3,
+    name: "Xinada de l'any", desc: 'La més pilla de la temporada',
     candidates: [
-      play('gol-j9-lluc',     's3-j9-gola-seca-fc',  '35:59', 'Lluc defensa i marca el 3-1', ['Lluc']),
-      play('gol-j9-coro',     's3-j9-gola-seca-fc',  '31:36', 'El golàs d\'en Coro', ['Coro']),
-      play('gol-j12-coro',    's3-j12-fc-manguito',  '52:08', 'Coro sentencia el 7-6', ['Coro', 'Joan Medina']),
-      play('gol-j11-sergi',   's3-j11-star-warros-fc', '45:27', 'Serginho empata a Star Warros', ['Serginho']),
-      play('gol-j1-roi',      's3-j1-polanco',       '41:13', 'Roi contra el Polanco', ['Roi Seoane', 'Roger Miro']),
-      play('gol-j7-marc',     's3-j7-pozito-murcia', '48:04', 'Farreras al Pozito', ['Marc Farreras', 'Pau Ibañez']),
+      play('xin-j7-coro',     's3-j7-pozito-murcia',   '47:09', "La xinada d'en Coro", ['Coro', 'Pau Ibañez']),
+      play('xin-j11-ivan',    's3-j11-star-warros-fc', '24:43', "La colzada que l'àrbit no veu", ['Ivan Mico']),
+      play('xin-j11-miro',    's3-j11-star-warros-fc', '24:37', "Falta de Miró i ningú l'ha vista", ['Roger Miro']),
+      play('xin-j12-pau',     's3-j12-fc-manguito',    '16:34', "L'hombrito de Pau", ['Pau Ibañez']),
+      play('xin-j12-sergi',   's3-j12-fc-manguito',    '38:53', 'Serginho contra el 10', ['Serginho']),
     ],
   },
   {
-    id: 'fitxatge', kind: 'player', format: 'single', finalists: 4,
-    name: "Fitxatge de l'any", desc: 'Els nous i els que han tornat',
-    pool: ['Joan Ribes', 'Serginho', 'Coro', 'Lluc'],
-  },
-  {
-    id: 'millorat', kind: 'player', format: 'top3', finalists: 5,
-    name: 'El més millorat', desc: 'Qui ha fet el salt aquest split',
-  },
-  {
-    id: 'mur', kind: 'play', format: 'top3', finalists: 3,
-    name: 'El Mur', desc: 'La millor defensa de la temporada',
+    id: 'cagada', kind: 'play', format: 'top3', finalists: 3,
+    name: 'La gran cagada', desc: 'La que ens va costar un gol',
     candidates: [
-      play('mur-j9-medina',   's3-j9-gola-seca-fc', '00:40', 'Medina, defensa per decisió pròpia', ['Joan Medina']),
-      play('mur-j9-ivan',     's3-j9-gola-seca-fc', '41:42', 'Quatre, amb cardio', ['Ivan Mico']),
-      play('mur-j9-ivan-2',   's3-j9-gola-seca-fc', '22:17', 'Quatre recupera la posició', ['Ivan Mico']),
-      play('mur-j10-sentis',  's3-j10-polanco-fc',  '12:21', 'Sentis salva sota pals', ['Arnau Sentis']),
-      play('mur-j7-sentis',   's3-j7-pozito-murcia', '28:51', 'Salvada sota pals', ['Arnau Sentis']),
-      play('mur-j12-medina',  's3-j12-fc-manguito', '44:42', 'Medina talla la passada', ['Joan Medina']),
+      play('cag-j2-farreras', 's3-j2-star-warros',     '18:26', "Farreras l'embolica al darrere", ['Marc Farreras', 'Joan Ribes']),
+      play('cag-j10-medina',  's3-j10-polanco-fc',     '25:36', 'El gol en pròpia de Medina', ['Joan Medina']),
+      play('cag-j12-penal',   's3-j12-fc-manguito',    '23:59', 'El 10 es pixa a tothom i penal', ['Pau Ibañez', 'Ivan Mico', 'Chengzhi Li']),
+      play('cag-j12-miro',    's3-j12-fc-manguito',    '35:28', 'Miró i el bot de la pilota', ['Roger Miro']),
+      play('cag-j12-banda',   's3-j12-fc-manguito',    '43:33', 'El saque de banda regalat', []),
     ],
-  },
-  {
-    id: 'queixa', kind: 'player', format: 'single', finalists: 5,
-    name: 'Rei de la queixa', desc: 'Sempre té alguna cosa a dir',
-  },
-  {
-    id: 'excusa', kind: 'player', format: 'single', finalists: 5,
-    name: "Excusa d'or", desc: 'La pitjor excusa per no venir',
-  },
-  {
-    id: 'ultim', kind: 'player', format: 'single', finalists: 5,
-    name: "Sempre l'últim", desc: 'El que arriba quan ja hem escalfat',
-  },
-  {
-    id: 'anima', kind: 'player', format: 'single', finalists: 5,
-    name: 'Ànima del vestidor', desc: 'Sense ell, no seria el mateix',
   },
   {
     id: 'fallada', kind: 'play', format: 'top3', finalists: 3,
-    name: "La fallada de l'any", desc: 'La que havia d\'entrar',
+    name: "Com l'has fallat?", desc: 'La que havia d\'entrar sí o sí',
     candidates: [
-      play('fall-j9-miro',    's3-j9-gola-seca-fc', '45:53', 'Miró sol davant del porter', ['Roger Miro']),
-      play('fall-j1-sentis',  's3-j1-polanco',      '35:40', 'La passada de la mort, al cos del porter', ['Arnau Sentis']),
-      play('fall-j12-sentis', 's3-j12-fc-manguito', '37:23', "L'empalmada de cada setmana", ['Arnau Sentis']),
-      play('fall-j12-ivan',   's3-j12-fc-manguito', '34:03', 'La jugada que ningú es creu', ['Ivan Mico', 'Arnau Sentis']),
-      play('fall-j9-melo',    's3-j9-gola-seca-fc', '05:17', 'El melonàs', ['Marc Farreras', 'Arnau Sentis']),
-      play('fall-j12-sortida','s3-j12-fc-manguito', '10:56', 'El passe enrere de por', ['Ivan Mico', 'Joan Ribes']),
+      play('fall-j9-miro',    's3-j9-gola-seca-fc',    '45:53', 'Miró sol davant del porter', ['Roger Miro', 'Lluc']),
+      play('fall-j1-sentis',  's3-j1-polanco',         '35:40', 'La passada de la mort, al cos del porter', ['Arnau Sentis', 'Chengzhi Li']),
+      play('fall-j6-medina',  's3-j6-fc-lucky',        '07:55', 'Medina xuta a la lluna', ['Joan Medina', 'Pau Ibañez']),
+      play('fall-j12-coro',   's3-j12-fc-manguito',    '14:31', 'Coro sol i fora', ['Coro', 'Pau Ibañez']),
+      play('fall-j11-pau',    's3-j11-star-warros-fc', '23:48', 'Pau decideix no xutar', ['Pau Ibañez']),
     ],
+  },
+  {
+    id: 'tieso-tiesos', kind: 'player', format: 'single', finalists: 5,
+    name: 'Tieso de Tiesos', desc: 'Dins i fora del camp',
+  },
+  {
+    id: 'parada', kind: 'play', format: 'top3', finalists: 3,
+    name: 'Quina parada!', desc: 'La mà que ens va salvar',
+    candidates: [
+      play('par-j12-ribes',   's3-j12-fc-manguito',    '14:01', 'El paradón a córner', ['Joan Ribes']),
+      play('par-j9-ribes',    's3-j9-gola-seca-fc',    '21:00', 'Ribes es vesteix d\'heroi', ['Joan Ribes']),
+      play('par-j9-gat',      's3-j9-gola-seca-fc',    '27:07', 'Com un gat', ['Joan Ribes']),
+      play('par-j12-lluny',   's3-j12-fc-manguito',    '07:00', 'Des del seu propi camp', ['Joan Ribes']),
+      play('par-j1-medina',   's3-j1-polanco',         '23:40', "El paradón d'en Medina", ['Joan Medina']),
+    ],
+  },
+  {
+    id: 'mur', kind: 'play', format: 'top3', finalists: 3,
+    name: 'El Mur', desc: 'Per aquí no passa ningú',
+    candidates: [
+      play('mur-j9-medina',   's3-j9-gola-seca-fc',    '00:40', 'Medina, defensa per decisió pròpia', ['Joan Medina']),
+      play('mur-j12-ivan',    's3-j12-fc-manguito',    '45:27', 'Ivan a lo Puyol', ['Ivan Mico']),
+      play('mur-j10-sentis',  's3-j10-polanco-fc',     '12:21', 'Sentis salva sota pals', ['Arnau Sentis']),
+      play('mur-j9-lluc',     's3-j9-gola-seca-fc',    '15:32', 'La segada de Lluc', ['Lluc', 'Oriol Tomas']),
+      play('mur-j9-oriol',    's3-j9-gola-seca-fc',    '33:52', 'Oriol i Medina tanquen la porta', ['Oriol Tomas', 'Joan Medina', 'Serginho']),
+    ],
+  },
+  {
+    id: 'passada', kind: 'play', format: 'top3', finalists: 3,
+    name: 'La passada màgica', desc: 'La que deixa el gol fet',
+    candidates: [
+      play('pas-j12-sentis',  's3-j12-fc-manguito',    '12:11', 'Sentis la juga ràpid per a Coro', ['Arnau Sentis', 'Coro', 'Roger Miro']),
+      play('pas-j9-pau',      's3-j9-gola-seca-fc',    '43:56', 'Pau la posa per a Serginho', ['Pau Ibañez', 'Serginho']),
+      play('pas-j7-paco',     's3-j7-pozito-murcia',   '30:28', 'Paco per a Chengzhi', ['Paco Montero', 'Chengzhi Li']),
+      play('pas-j12-roi',     's3-j12-fc-manguito',    '11:14', 'El superpasse de Roi', ['Roi Seoane', 'Pau Ibañez', 'Coro']),
+      play('pas-j1-miro',     's3-j1-polanco',         '41:13', 'Miró per a Roi', ['Roger Miro', 'Roi Seoane']),
+      play('pas-j6-assajada', 's3-j6-fc-lucky',        '31:50', 'La jugada assajada', ['Serginho', 'Coro']),
+    ],
+  },
+  {
+    id: 'gol', kind: 'play', format: 'top3', finalists: 3,
+    name: 'El golàs', desc: 'El gol que encara recordem',
+    candidates: [
+      play('gol-j9-lluc',     's3-j9-gola-seca-fc',    '35:59', 'Lluc defensa i marca el 3-1', ['Lluc', 'Pau Ibañez']),
+      play('gol-j9-coro',     's3-j9-gola-seca-fc',    '31:36', "El golàs d'en Coro", ['Coro']),
+      play('gol-j12-coro',    's3-j12-fc-manguito',    '26:25', 'El sombrerito de Coro', ['Coro', 'Serginho']),
+      play('gol-j12-cheng',   's3-j12-fc-manguito',    '27:31', 'El míssil de Chengzhi', ['Chengzhi Li', 'Coro']),
+      play('gol-j11-sergi',   's3-j11-star-warros-fc', '45:27', 'Serginho empata a Star Warros', ['Serginho']),
+      play('gol-j7-marc',     's3-j7-pozito-murcia',   '48:04', 'Farreras al Pozito', ['Marc Farreras', 'Pau Ibañez']),
+    ],
+  },
+  {
+    id: 'jugada', kind: 'play', format: 'top3', finalists: 3,
+    name: "La jugada de l'any", desc: "No la guanya ningú: la guanya l'equip",
+    candidates: [
+      play('jug-j12-historica', 's3-j12-fc-manguito',  '07:39', 'La jugada històrica', ['Joan Medina', 'Serginho', 'Pau Ibañez', 'Coro']),
+      play('jug-j9-esplendor',  's3-j9-gola-seca-fc',  '32:33', 'Real Tiesada en esplendor', ['Arnau Sentis', 'Coro']),
+      play('jug-j9-paret',      's3-j9-gola-seca-fc',  '06:57', 'La paret de Coro i Medina', ['Coro', 'Joan Medina']),
+      play('jug-j12-ivan',      's3-j12-fc-manguito',  '32:38', 'Ivan la comença i l\'acaba', ['Ivan Mico', 'Arnau Sentis']),
+      play('jug-j12-drac',      's3-j12-fc-manguito',  '36:48', 'La fúria del drac', ['Joan Ribes', 'Chengzhi Li', 'Roi Seoane']),
+    ],
+  },
+  {
+    id: 'tieso-or', kind: 'player', format: 'top3', finalists: 5,
+    name: "Tieso d'Or", desc: "El millor jugador de l'equip",
   },
 ];
 

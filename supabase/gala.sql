@@ -1,4 +1,4 @@
--- Gala del Tiesador d'Or · Supabase
+-- Gala del Tieso d'Or · Supabase
 -- A cegues: les taules no tenen cap política (RLS activat), així que ningú
 -- les pot llegir des de la web ni amb la clau anon. Tot passa per funcions.
 -- Els vots només es compten quan la gala és oberta.
