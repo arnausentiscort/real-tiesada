@@ -10,8 +10,8 @@ export const GALA = {
   seasonId: 's3',
 };
 
-export const CLIP_PRE = 3;
-export const CLIP_LEN = 14;
+export const CLIP_PRE = 6;
+export const CLIP_LEN = 25;
 
 // Qui vota i qui pot ser votat: el roster del Split 3 que ha jugat
 export const VOTERS = [
