@@ -63,23 +63,41 @@ function Feedback({ page, who }) {
   );
 }
 
+const resetProva = () => { seedProva(); saveCode(null); sessionStorage.removeItem('rt:gala:stage_step'); window.location.reload(); };
+const exitProva = () => { saveCode(null); sessionStorage.removeItem('rt:gala:prova'); sessionStorage.removeItem('rt:gala:stage_step'); goTo('/gala'); window.location.reload(); };
+
 function ProvaBar({ who, onWho }) {
-  const reset = () => { seedProva(); sessionStorage.removeItem('rt:gala:stage_step'); window.location.reload(); };
-  const exit = () => { saveCode(null); sessionStorage.removeItem('rt:gala:prova'); sessionStorage.removeItem('rt:gala:stage_step'); goTo('/gala'); window.location.reload(); };
   return (
-    <div className="sticky top-0 z-[55] bg-[#C0392B] text-white text-sm px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-      <span className="font-semibold">Versió de prova</span>
-      <span className="text-white/80">Vots inventats · codi d'admin: ADMIN</span>
-      <label className="flex items-center gap-1.5 ml-auto">
-        <span className="text-white/80">Sóc</span>
-        <select value={who || ''} onChange={e => onWho(e.target.value)}
-          className="bg-black/25 rounded-lg px-2 py-1.5 text-white">
-          <option value="">—</option>
-          {VOTERS.map(n => <option key={n} value={n}>{n}</option>)}
-        </select>
-      </label>
-      <button type="button" onClick={reset} className="min-h-[36px] px-2 flex items-center gap-1 text-white/90"><RotateCcw className="w-4 h-4" /> Reiniciar</button>
-      <button type="button" onClick={exit} className="min-h-[36px] px-2 text-white/70 underline">Sortir</button>
+    <div className="sticky top-0 z-[55] bg-[#C0392B] text-white text-sm px-3 py-1.5 flex items-center gap-2">
+      <span className="font-semibold">Prova</span>
+      {who && <span className="text-white/85 truncate">· Ets {who.split(' ')[0]}</span>}
+      <span className="ml-auto" />
+      {who && (
+        <button type="button" onClick={() => onWho('')} className="min-h-[40px] px-2 text-white/90">Canviar</button>
+      )}
+      <button type="button" onClick={exitProva} aria-label="Sortir de la prova" className="min-h-[40px] min-w-[40px] flex items-center justify-center text-white/80">
+        <X className="w-5 h-5" />
+      </button>
+    </div>
+  );
+}
+
+function ProvaWho({ onWho }) {
+  return (
+    <div className="max-w-md mx-auto px-5 pt-8 pb-28">
+      <h1 className="text-2xl font-semibold text-white">Qui ets?</h1>
+      <p className="mt-2 text-white/60">És una prova: els vots són inventats i no compten. Tria el teu nom i vota com si fos de veritat.</p>
+      <div className="mt-6 grid grid-cols-2 gap-2">
+        {VOTERS.map(n => (
+          <button key={n} type="button" onClick={() => onWho(n)}
+            className="min-h-[52px] rounded-xl bg-[#1E1E1E] ring-1 ring-white/10 px-3 text-left text-white active:bg-white/10">
+            {n}
+          </button>
+        ))}
+      </div>
+      <button type="button" onClick={resetProva} className="mt-8 min-h-[44px] flex items-center gap-2 text-sm text-white/50">
+        <RotateCcw className="w-4 h-4" /> Començar la prova de zero
+      </button>
     </div>
   );
 }
@@ -108,7 +126,7 @@ export default function Gala({ page }) {
   return (
     <div className="min-h-screen bg-[#121212] text-[#E2E8F0] font-sans antialiased">
       {prova && <ProvaBar who={who} onWho={onWho} />}
-      <Page key={prova ? who : undefined} />
+      {prova && !who && page !== 'escenari' ? <ProvaWho onWho={onWho} /> : <Page key={prova ? who : undefined} />}
       {prova && <Feedback page={page} who={who} />}
     </div>
   );

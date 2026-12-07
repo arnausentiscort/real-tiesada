@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX, Play, Pause, RotateCcw, Rewind, FastForward } from 'lucide-react';
+import { Volume2, VolumeX, Play, Pause, RotateCcw, Maximize2, Minimize2 } from 'lucide-react';
 
 const fmt = (s) => {
   const t = Math.max(0, Math.round(s));
@@ -35,6 +35,38 @@ export default function ClipPlayer({ clip, autoplay = true, muted = true, classN
   const [ended, setEnded] = useState(false);
   const [now, setNow] = useState(clip?.start ?? 0);
   const [limit, setLimit] = useState(clip?.end ?? 0);
+  const [big, setBig] = useState(false);
+  const boxRef = useRef(null);
+
+  useEffect(() => {
+    if (!big) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => { if (e.key === 'Escape') closeBig(); };
+    const onFs = () => { if (!document.fullscreenElement) setBig(false); };
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('fullscreenchange', onFs);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('fullscreenchange', onFs);
+    };
+  }, [big]);
+
+  const openBig = () => {
+    setBig(true);
+    const el = boxRef.current;
+    if (el?.requestFullscreen) {
+      el.requestFullscreen()
+        .then(() => window.screen?.orientation?.lock?.('landscape').catch(() => {}))
+        .catch(() => {});
+    }
+  };
+
+  function closeBig() {
+    setBig(false);
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  }
   const hostRef = useRef(null);
   const playerRef = useRef(null);
   const readyRef = useRef(false);
@@ -198,30 +230,41 @@ export default function ClipPlayer({ clip, autoplay = true, muted = true, classN
     );
   }
 
+  const btn = 'min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl active:bg-white/10';
+
   return (
-    <div className={`relative aspect-video w-full overflow-hidden rounded-2xl bg-black ${className}`}>
+    <div
+      ref={boxRef}
+      className={big ? 'fixed inset-0 z-[90] bg-black flex flex-col items-center justify-center' : `w-full ${className}`}
+    >
       <div
-        ref={hostRef}
-        className={`w-full h-full pointer-events-none transition-opacity duration-500 motion-reduce:transition-none ${
-          ready ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
-      {!ready && (
-        <div className="absolute inset-0 bg-[#1A1A1A] animate-pulse motion-reduce:animate-none pointer-events-none" />
-      )}
-      <button
-        type="button"
-        onClick={togglePlay}
-        aria-label={ended ? 'Tornar a veure' : playing ? 'Pausa' : 'Reproduir'}
-        className="absolute inset-0 z-[5] flex items-center justify-center"
+        className={`relative aspect-video w-full overflow-hidden bg-black ${big ? '' : 'rounded-2xl'}`}
+        style={big ? { maxWidth: 'calc((100dvh - 7rem) * 16 / 9)' } : undefined}
       >
-        {ready && (!playing || ended) && (
-          <span className="w-16 h-16 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-white">
-            {ended ? <RotateCcw className="w-7 h-7" /> : <Play className="w-7 h-7 ml-1" />}
-          </span>
+        <div
+          ref={hostRef}
+          className={`w-full h-full pointer-events-none transition-opacity duration-500 motion-reduce:transition-none ${
+            ready ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+        {!ready && (
+          <div className="absolute inset-0 bg-[#1A1A1A] animate-pulse motion-reduce:animate-none pointer-events-none" />
         )}
-      </button>
-      <div className="absolute inset-x-0 bottom-0 z-10 px-1.5 pb-1 pt-6 bg-gradient-to-t from-black/80 to-transparent">
+        <button
+          type="button"
+          onClick={togglePlay}
+          aria-label={ended ? 'Tornar a veure' : playing ? 'Pausa' : 'Reproduir'}
+          className="absolute inset-0 z-[5] flex items-center justify-center"
+        >
+          {ready && (!playing || ended) && (
+            <span className="w-14 h-14 rounded-full bg-black/55 flex items-center justify-center text-white">
+              {ended ? <RotateCcw className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
+            </span>
+          )}
+        </button>
+      </div>
+
+      <div className="w-full pt-2" style={big ? { maxWidth: 'calc((100dvh - 7rem) * 16 / 9)' } : undefined}>
         <input
           type="range"
           min={clip.start}
@@ -229,33 +272,37 @@ export default function ClipPlayer({ clip, autoplay = true, muted = true, classN
           step={0.5}
           value={Math.min(Math.max(now, clip.start), limit)}
           onChange={(e) => seek(Number(e.target.value))}
-          onClick={(e) => e.stopPropagation()}
           aria-label="Posició del vídeo"
-          className="w-full h-1.5 accent-[#E5C07B] cursor-pointer"
+          className="w-full h-2 accent-[#E5C07B] cursor-pointer"
         />
-        <div className="flex items-center text-white/90">
-          <button type="button" onClick={togglePlay} aria-label={playing ? 'Pausa' : 'Reproduir'} className="min-w-[44px] min-h-[44px] flex items-center justify-center">
+        <div className="flex items-center gap-0.5 text-white/85">
+          <button type="button" onClick={togglePlay} aria-label={playing ? 'Pausa' : 'Reproduir'} className={btn}>
             {ended ? <RotateCcw className="w-5 h-5" /> : playing ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
           </button>
-          <button type="button" onClick={skip(-5)} aria-label="Enrere 5 segons" className="min-w-[44px] min-h-[44px] flex items-center justify-center">
-            <Rewind className="w-5 h-5" />
-          </button>
-          <button type="button" onClick={skip(5)} aria-label="Endavant 5 segons" className="min-w-[44px] min-h-[44px] flex items-center justify-center">
-            <FastForward className="w-5 h-5" />
-          </button>
-          <span className="ml-1 text-xs tabular-nums text-white/70">
+          <button type="button" onClick={skip(-5)} aria-label="Enrere 5 segons" className={`${btn} text-sm tabular-nums`}>−5s</button>
+          <button type="button" onClick={skip(5)} aria-label="Endavant 5 segons" className={`${btn} text-sm tabular-nums`}>+5s</button>
+          <span className="ml-1 text-xs tabular-nums text-white/55">
             {fmt(Math.max(0, now - clip.start))} / {fmt(limit - clip.start)}
           </span>
           <button
             type="button"
             onClick={toggleMute}
             aria-label={isMuted ? 'Activar so' : 'Silenciar'}
-            className="ml-auto min-w-[44px] min-h-[44px] flex items-center justify-center"
+            className={`ml-auto ${btn}`}
           >
             {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5 text-[#E5C07B]" />}
           </button>
+          <button
+            type="button"
+            onClick={big ? closeBig : openBig}
+            aria-label={big ? 'Fer petit' : 'Veure en gran'}
+            className={btn}
+          >
+            {big ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
+          </button>
         </div>
       </div>
+      {big && <p className="hidden portrait:block mt-6 text-sm text-white/45">Gira el mòbil per veure-ho més gran</p>}
     </div>
   );
 }

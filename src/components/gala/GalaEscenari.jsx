@@ -10,7 +10,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { AWARDS, GALA, VOTERS, playerPool } from '../../gala/premis.js';
-import { status, openGala, finalists, winner } from '../../gala/api.js';
+import { status, openGala, finalists, winner, isProva } from '../../gala/api.js';
 import { assignPresenters } from '../../gala/presenters.js';
 import { clipFor, matchById } from '../../gala/clips.js';
 import { player } from '../../gala/stats.js';
@@ -110,7 +110,8 @@ function EnvelopeGraphic() {
 export default function GalaEscenari() {
   const [loading, setLoading] = useState(true);
   const [galaStatus, setGalaStatus] = useState({ open: false, done: [] });
-  const [adminCode, setAdminCode] = useState('');
+  const prova = isProva();
+  const [adminCode, setAdminCode] = useState(prova ? 'ADMIN' : '');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [openError, setOpenError] = useState('');
   const [opening, setOpening] = useState(false);
@@ -391,6 +392,9 @@ export default function GalaEscenari() {
         </p>
 
         <div className="mt-12 w-full max-w-sm">
+          {prova ? (
+            <p className="text-sm text-white/55">A la prova no cal codi: així es veurà la gala el dissabte.</p>
+          ) : (<>
           <label className="block text-sm text-white/60 mb-2">Codi d'admin</label>
           <input
             type="password"
@@ -402,6 +406,7 @@ export default function GalaEscenari() {
             placeholder="••••••"
             className="w-full min-h-[52px] rounded-2xl bg-[#1E1E1E] px-4 text-center text-xl text-white placeholder:text-white/25 outline-none ring-1 ring-white/15 focus:ring-2 focus:ring-[#E5C07B]"
           />
+          </>)}
 
           {openError && <p className="mt-3 text-sm text-[#C0392B]">{openError}</p>}
 
@@ -409,11 +414,11 @@ export default function GalaEscenari() {
             <button
               type="button"
               disabled={!adminCode.trim() || opening}
-              onClick={() => setConfirmOpen(true)}
+              onClick={() => (prova ? handleConfirmOpenGala() : setConfirmOpen(true))}
               className="mt-5 w-full min-h-[52px] rounded-2xl bg-[#E5C07B] hover:bg-[#ebd09a] disabled:opacity-40 text-[#121212] font-semibold text-base inline-flex items-center justify-center gap-2 transition-colors"
             >
               <Lock className="w-5 h-5" />
-              <span>Tancar la votació i començar la gala</span>
+              <span>{prova ? 'Veure la gala' : 'Tancar la votació i començar la gala'}</span>
             </button>
           ) : (
             <div className="mt-5 rounded-2xl bg-[#1E1E1E] p-5 ring-1 ring-[#E5C07B]/50">
