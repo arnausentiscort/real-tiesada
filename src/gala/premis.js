@@ -40,13 +40,11 @@ export const AWARDS = [
     id: 'cagada', kind: 'play', format: 'top3', finalists: 3,
     name: 'La gran cagada', desc: 'La que ens va costar un gol',
     candidates: [
-      play('cag-j2-farreras', 's3-j2-star-warros',     '18:26', "Farreras l'embolica al darrere", ['Marc Farreras', 'Joan Ribes']),
       play('cag-j10-medina',  's3-j10-polanco-fc',     '25:36', 'El gol en pròpia de Medina', ['Joan Medina']),
       play('cag-j1-medina',   's3-j1-polanco',         '26:55', 'Medina sota pals contra el Polanco', ['Joan Medina']),
       play('cag-j12-miro',    's3-j12-fc-manguito',    '35:28', 'Miró i el bot de la pilota', ['Roger Miro']),
       play('cag-j6-ribes',    's3-j6-fc-lucky',        '08:45', 'Des del mig del camp, i Ribes no hi arriba', ['Joan Ribes']),
       play('cag-j1-ivan',     's3-j1-polanco',         '41:40', 'Marquem i ens la tornen en mig minut', ['Ivan Mico']),
-      play('cag-j12-banda',   's3-j12-fc-manguito',    '43:33', 'El saque de banda de Medina', ['Joan Medina']),
     ],
   },
   {
