@@ -40,7 +40,7 @@ export default {
       { time: "20:43", goalkeeper: "Joan Medina", onPitch: ["Roi Seoane", "Pau Ibañez", "Ivan Mico", "Roger Miro", "Serginho", "Marc Farreras"] },
       { time: "22:17", goalkeeper: "Joan Medina", onPitch: ["Roi Seoane", "Pau Ibañez", "Arnau Sentis", "Roger Miro", "Serginho", "Marc Farreras"] },
       { time: "25:30", goalkeeper: "Joan Medina", onPitch: ["Roi Seoane", "Pau Ibañez", "Arnau Sentis", "Roger Miro", "Serginho", "Ivan Mico"] },
-      { time: "26:49", goalkeeper: "Ivan Mico",   onPitch: ["Roi Seoane", "Chengzhi Li", "Roger Miro", "Arnau Sentis", "Serginho", "Joan Medina"] },
+      { time: "26:56", goalkeeper: "Ivan Mico",   onPitch: ["Roi Seoane", "Chengzhi Li", "Roger Miro", "Arnau Sentis", "Serginho", "Joan Medina"] },
       { time: "30:48", goalkeeper: "Ivan Mico",   onPitch: ["Coro", "Chengzhi Li", "Roger Miro", "Arnau Sentis", "Serginho", "Joan Medina"] },
       { time: "33:40", goalkeeper: "Ivan Mico",   onPitch: ["Coro", "Chengzhi Li", "Roger Miro", "Arnau Sentis", "Serginho", "Marc Farreras"] },
       { time: "34:27", goalkeeper: "Ivan Mico",   onPitch: ["Coro", "Chengzhi Li", "Roger Miro", "Arnau Sentis", "Pau Ibañez", "Marc Farreras"] },
@@ -78,9 +78,9 @@ export default {
         onPitch: ["Roi Seoane", "Ivan Mico", "Roger Miro", "Pau Ibañez", "Marc Farreras", "Serginho"],
         notes: "Quart gol encaixat: ens el fan mentre fem els canvis. Aitor R. #42." },
 
-      { time: "26:55", type: "contra", goalkeeper: "Ivan Mico",
+      { time: "26:55", type: "contra", goalkeeper: "Joan Medina",
         zone: null, shotPos: null, assistPos: null, conductPos: null, goalPos: null,
-        onPitch: ["Arnau Sentis", "Chengzhi Li", "Roger Miro", "Joan Medina", "Serginho", "Roi Seoane"],
+        onPitch: ["Roi Seoane", "Pau Ibañez", "Arnau Sentis", "Roger Miro", "Serginho", "Ivan Mico"],
         notes: "Cinquè gol encaixat. Daniel I. #96." },
 
       { time: "28:28", type: "contra", goalkeeper: "Ivan Mico",

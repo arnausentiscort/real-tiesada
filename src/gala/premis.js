@@ -42,9 +42,8 @@ export const AWARDS = [
     candidates: [
       play('cag-j2-farreras', 's3-j2-star-warros',     '18:26', "Farreras l'embolica al darrere", ['Marc Farreras', 'Joan Ribes']),
       play('cag-j10-medina',  's3-j10-polanco-fc',     '25:36', 'El gol en pròpia de Medina', ['Joan Medina']),
-      play('cag-j12-penal',   's3-j12-fc-manguito',    '23:59', 'El 10 es pixa a tothom i penal', ['Pau Ibañez', 'Ivan Mico', 'Chengzhi Li']),
+      play('cag-j1-medina',   's3-j1-polanco',         '26:55', 'Medina sota pals contra el Polanco', ['Joan Medina']),
       play('cag-j12-miro',    's3-j12-fc-manguito',    '35:28', 'Miró i el bot de la pilota', ['Roger Miro']),
-      play('cag-j12-banda',   's3-j12-fc-manguito',    '43:33', 'El saque de banda regalat', []),
     ],
   },
   {
