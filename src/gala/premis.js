@@ -77,10 +77,11 @@ export const AWARDS = [
     id: 'mur', kind: 'play', format: 'top3', finalists: 3,
     name: 'El Mur', desc: 'Per aquí no passa ningú',
     candidates: [
-      play('mur-j9-medina',   's3-j9-gola-seca-fc',    '00:40', 'Medina, defensa per decisió pròpia', ['Joan Medina']),
       play('mur-j12-ivan',    's3-j12-fc-manguito',    '45:27', 'Ivan a lo Puyol', ['Ivan Mico']),
       play('mur-j10-sentis',  's3-j10-polanco-fc',     '12:21', 'Sentis salva sota pals', ['Arnau Sentis']),
       play('mur-j9-lluc',     's3-j9-gola-seca-fc',    '15:32', 'La segada de Lluc', ['Lluc', 'Oriol Tomas']),
+      play('mur-j9-ivan',     's3-j9-gola-seca-fc',    '41:42', 'Ivan, sort que ara tens cardio', ['Ivan Mico']),
+      play('mur-j9-lluc-2',   's3-j9-gola-seca-fc',    '00:08', 'Lluc talla la primera que ens pengen', ['Lluc']),
       play('mur-j9-oriol',    's3-j9-gola-seca-fc',    '33:52', 'Oriol i Medina tanquen la porta', ['Oriol Tomas', 'Joan Medina', 'Serginho']),
     ],
   },
