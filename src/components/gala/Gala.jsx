@@ -4,12 +4,13 @@ import GalaHome from './GalaHome.jsx';
 import GalaVota from './GalaVota.jsx';
 import GalaEscenari from './GalaEscenari.jsx';
 import GalaSobre from './GalaSobre.jsx';
+import GalaRevisar from './GalaRevisar.jsx';
 import { VOTERS } from '../../gala/premis.js';
 import { isProva, savedCode, saveCode, sendFeedback } from '../../gala/api.js';
 import { seedProva, provaCode, clearVotesOf } from '../../gala/mock.js';
 import { goTo } from '../../router.js';
 
-const PAGES = { home: GalaHome, vota: GalaVota, escenari: GalaEscenari, sobre: GalaSobre };
+const PAGES = { home: GalaHome, vota: GalaVota, escenari: GalaEscenari, sobre: GalaSobre, revisar: GalaRevisar };
 const PAGE_LABEL = { home: 'Inici', vota: 'Votar', escenari: 'Escenari', sobre: 'Sobre del presentador' };
 
 function screenName(page) {
