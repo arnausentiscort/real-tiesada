@@ -51,7 +51,6 @@ export const AWARDS = [
     id: 'fallada', kind: 'play', format: 'top3', finalists: 3,
     name: "Com l'has fallat?", desc: 'La que havia d\'entrar sí o sí',
     candidates: [
-      play('fall-j1-sentis',  's3-j1-polanco',         '35:40', 'La passada de la mort, al cos del porter', ['Arnau Sentis', 'Chengzhi Li']),
       play('fall-j6-medina',  's3-j6-fc-lucky',        '07:55', 'Medina xuta a la lluna', ['Joan Medina', 'Pau Ibañez']),
       play('fall-j7-sentis',  's3-j7-pozito-murcia',   '19:09', 'Paco la posa i Sentis la treu fora', ['Arnau Sentis', 'Paco Montero']),
       play('fall-j10-sentis', 's3-j10-polanco-fc',     '39:36', 'El rebuig de Serginho, al pal', ['Arnau Sentis', 'Serginho']),
