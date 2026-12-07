@@ -55,7 +55,8 @@ export const AWARDS = [
       play('fall-j6-medina',  's3-j6-fc-lucky',        '07:55', 'Medina xuta a la lluna', ['Joan Medina', 'Pau Ibañez']),
       play('fall-j7-sentis',  's3-j7-pozito-murcia',   '19:09', 'Paco la posa i Sentis la treu fora', ['Arnau Sentis', 'Paco Montero']),
       play('fall-j10-sentis', 's3-j10-polanco-fc',     '39:36', 'El rebuig de Serginho, al pal', ['Arnau Sentis', 'Serginho']),
-      play('fall-j12-roi',    's3-j12-fc-manguito',    '51:30', 'El 6-6 i Roi la té', ['Roi Seoane']),
+      play('fall-j2-medina',  's3-j2-star-warros',     '20:44', 'El rebuig de Serginho i Medina sol', ['Joan Medina', 'Serginho']),
+      play('fall-j12-roi',    's3-j12-fc-manguito',    '51:27', 'Roi la falla i Miró fa el 6-6', ['Roi Seoane', 'Roger Miro']),
     ],
   },
   {
