@@ -12,10 +12,10 @@ export default {
   vimeoId: null,
   pauses: [{"from": "08:14", "to": "08:46"}, {"from": "15:28", "to": "15:47"}, {"from": "24:38", "to": "24:51"}, {"from": "26:38", "to": "26:57"}, {"from": "27:58", "to": "28:43"}, {"from": "43:50", "to": "44:09"}, {"from": "52:27", "to": "52:45"}, {"from": "53:17", "to": "53:36"}],
   idealMinutesPerPlayer: 26,
-  savesManual: {"Joan Ribes": 5},
-  shots: {"Chengzhi Li": [{"time": "05:20", "onTarget": false}, {"time": "08:00", "onTarget": false, "post": true}, {"time": "20:09", "onTarget": false}, {"time": "36:48", "onTarget": false}], "Serginho": [{"time": "06:19", "onTarget": true}, {"time": "20:39", "onTarget": false}, {"time": "21:54", "onTarget": false}, {"time": "33:33", "onTarget": false}], "Coro": [{"time": "07:39", "onTarget": false, "post": true}, {"time": "14:11", "onTarget": true}, {"time": "14:31", "onTarget": false}, {"time": "40:59", "onTarget": false}, {"time": "49:02", "onTarget": true}], "Roi Seoane": [{"time": "31:51", "onTarget": false}], "Ivan Mico": [{"time": "33:33", "onTarget": true}], "Arnau Sentis": [{"time": "34:03", "onTarget": true}, {"time": "37:23", "onTarget": false}]},
-  keyPasses: {"Coro": [{"time": "06:19"}], "Pau Ibañez": [{"time": "07:39"}, {"time": "14:31"}, {"time": "31:51"}], "Joan Medina": [{"time": "08:00"}, {"time": "49:02"}], "Roi Seoane": [{"time": "14:11"}, {"time": "36:48"}], "Arnau Sentis": [{"time": "20:39"}], "Ivan Mico": [{"time": "34:03"}], "Serginho": [{"time": "40:59"}]},
-  dribbles: {"Coro": [{"time": "26:25"}], "Ivan Mico": [{"time": "32:38"}]},
+  savesManual: {"Joan Ribes": 7},
+  shots: {"Chengzhi Li": [{"time": "05:20", "onTarget": false}, {"time": "08:00", "onTarget": false, "post": true}, {"time": "20:09", "onTarget": false}, {"time": "36:48", "onTarget": false}], "Serginho": [{"time": "06:19", "onTarget": true}, {"time": "20:39", "onTarget": false}, {"time": "21:54", "onTarget": false}, {"time": "33:33", "onTarget": false}], "Coro": [{"time": "07:39", "onTarget": false, "post": true}, {"time": "14:11", "onTarget": true}, {"time": "14:31", "onTarget": false}, {"time": "40:59", "onTarget": false}, {"time": "49:02", "onTarget": true}], "Roi Seoane": [{"time": "31:51", "onTarget": false}], "Ivan Mico": [{"time": "33:33", "onTarget": true}], "Arnau Sentis": [{"time": "34:03", "onTarget": true}, {"time": "37:23", "onTarget": false}, {"time": "53:56", "onTarget": false}], "Roger Miro": [{"time": "50:39", "onTarget": true}, {"time": "53:00", "onTarget": true}]},
+  keyPasses: {"Coro": [{"time": "06:19"}, {"time": "50:39"}, {"time": "53:00"}], "Pau Ibañez": [{"time": "07:39"}, {"time": "14:31"}, {"time": "31:51"}], "Joan Medina": [{"time": "08:00"}, {"time": "49:02"}], "Roi Seoane": [{"time": "14:11"}, {"time": "36:48"}], "Arnau Sentis": [{"time": "20:39"}], "Ivan Mico": [{"time": "34:03"}], "Serginho": [{"time": "40:59"}]},
+  dribbles: {"Coro": [{"time": "26:25"}], "Ivan Mico": [{"time": "32:38"}], "Arnau Sentis": [{"time": "49:39"}], "Joan Medina": [{"time": "51:59"}]},
   events: {
     substitutions: [
       { time: "01:36", goalkeeper: "Joan Ribes", onPitch: ["Ivan Mico", "Pau Ibañez", "Joan Medina", "Chengzhi Li", "Coro", "Serginho"] },
@@ -39,9 +39,7 @@ export default {
       { time: "54:35", goalkeeper: "Joan Ribes", onPitch: ["Arnau Sentis", "Ivan Mico", "Roger Miro", "Joan Medina", "Roi Seoane", "Serginho"] },
       { time: "55:04", goalkeeper: null, onPitch: [], _isBreak: true },
     ],
-    cards: [
-      { time: "10:00", color: "yellow", player: "Serginho" },
-    ],
+    cards: [],
     goals: [
       {"time": "12:11", "type": "favor", "goalkeeper": "Joan Ribes", "scorer": "Coro", "assist": "Arnau Sentis", "zone": "", "shotPos": null, "assistPos": null, "conductPos": null, "goalPos": null, "onPitch": ["Ivan Mico", "Pau Ibañez", "Roger Miro", "Arnau Sentis", "Coro", "Roi Seoane"], "notes": "Ben achicat a la banda al rival, recupera Miró i Arnau juga ràpid amb Coro que no s’ho pensa i marca"},
       {"time": "15:21", "type": "contra", "goalkeeper": "Joan Ribes", "onPitch": ["Ivan Mico", "Pau Ibañez", "Roger Miro", "Arnau Sentis", "Coro", "Roi Seoane"], "notes": "Passe llarg molt ben buscat pel defensa al davanter que li guanya l’esquena a Pau i l’emputja a gol"},
@@ -54,8 +52,8 @@ export default {
       {"time": "43:33", "type": "contra", "goalkeeper": "Joan Ribes", "onPitch": ["Serginho", "Chengzhi Li", "Roger Miro", "Joan Medina", "Ivan Mico", "Coro"], "notes": "Els ànims estan pel terra. Mal saque de banda que recuperen fàcilment i el rival fa un bon xut des de prou lluny"},
       {"time": "48:07", "type": "favor", "goalkeeper": "Joan Ribes", "scorer": "Chengzhi Li", "assist": null, "zone": "", "shotPos": null, "assistPos": null, "conductPos": null, "goalPos": null, "onPitch": ["Pau Ibañez", "Chengzhi Li", "Roger Miro", "Joan Medina", "Ivan Mico", "Coro"], "notes": "De penal. Toc Toc, qui és? Li materialitza el penal i ja estem aquí"},
       {"time": "48:35", "type": "contra", "goalkeeper": "Joan Ribes", "onPitch": ["Pau Ibañez", "Chengzhi Li", "Roger Miro", "Joan Medina", "Ivan Mico", "Coro"], "notes": "No tan ràpid. Córner enrere i ens desordenen."},
-      {"time": "51:24", "type": "favor", "scorer": "Roger Miro", "assist": "Coro", "goalkeeper": "Joan Ribes", "zone": "", "shotPos": null, "assistPos": null, "conductPos": null, "goalPos": null, "onPitch": ["Arnau Sentis", "Pau Ibañez", "Joan Medina", "Coro", "Roger Miro", "Roi Seoane"]},
-      {"time": "52:08", "type": "favor", "scorer": "Coro", "assist": "Joan Medina", "goalkeeper": "Joan Ribes", "zone": "", "shotPos": null, "assistPos": null, "conductPos": null, "goalPos": null, "onPitch": ["Arnau Sentis", "Pau Ibañez", "Joan Medina", "Coro", "Roger Miro", "Roi Seoane"]},
+      {"time": "51:27", "type": "favor", "goalkeeper": "Joan Ribes", "scorer": "Roger Miro", "assist": "Coro", "zone": "", "shotPos": null, "assistPos": null, "conductPos": null, "goalPos": null, "onPitch": ["Pau Ibañez", "Arnau Sentis", "Roger Miro", "Joan Medina", "Roi Seoane", "Coro"], "notes": "Estava tot pensat. Ribes saca en llarg per Coro, que quan té el dia és imparable. Fa un Berbatov Spin pel record, li passa al Roi per empatar el partit però fa un misto i la recull el nostre 9 que no perdona. Ni quan marquem surt tot bé."},
+      {"time": "51:59", "type": "favor", "goalkeeper": "Joan Ribes", "scorer": "Coro", "assist": "Joan Medina", "zone": "", "shotPos": null, "assistPos": null, "conductPos": null, "goalPos": null, "onPitch": ["Pau Ibañez", "Arnau Sentis", "Roger Miro", "Joan Medina", "Roi Seoane", "Coro"], "notes": "Val la pena veure la jugada completa. Saque de centre del rival, Arnau ens posa l’ensurt al cos deixant passar una bola dintre l’àrea pròpia. No passa res, la recull Ribes que juga ràpidament per Pau, s’aventura a fer una conducció que ningú volia vuere, ningú confiava en que sortís bé, però aconsegueix atreure rivals i habilitar a Medina, qui fa un retall espectacular i deixa sol a Coro que culmina la remuntada. Història nois."},
     ],
     retransmissio: [
       {"time": "03:37", "type": "bona", "text": "Molt bona sortida entre Ivan i sobretot Chengzhi que li passa a Serginho i acaba jugada fora", "players": ["Ivan Mico", "Chengzhi Li", "Serginho"]},
@@ -95,6 +93,15 @@ export default {
       {"time": "45:52", "type": "bona", "text": "La baralla entre Serginho i el 10. Jutgeu vosaltres mateixos", "players": ["Serginho"]},
       {"time": "47:19", "type": "bona", "text": "Penal a favor. Jugada aèria embarullada on Coro acaba habilitant de manera brillant a Chengzhi a qui només poden agafar de la camiseta per aturar.", "players": ["Coro", "Chengzhi Li"]},
       {"time": "49:02", "type": "bona", "text": "Seqüència llarga on sortim jugant amb criteri però no amb massa finura, made in Real Tiesada. Acaba amb xut a porta de Coro a pase de Medina", "players": ["Joan Medina", "Coro"]},
+      {"time": "49:39", "type": "bona", "text": "Per a un cop que Joan confia en Pau, aquest ens regala un taconazo al aire. Arnau la salva amb una croqueta entre 2 digna dels millors 8s", "players": ["Joan Ribes", "Pau Ibañez", "Arnau Sentis"]},
+      {"time": "50:17", "type": "bona", "text": "Pinchadita recuperant-la de Iván i casi completa un regat de fantasia", "players": ["Ivan Mico"]},
+      {"time": "50:39", "type": "bona", "text": "Saque de banda que rescata Pau que fa un globito per a les altures de Coro i aquest la deixa pel Miró que xuta a porta", "players": ["Pau Ibañez", "Coro", "Roger Miro"]},
+      {"time": "50:52", "type": "bona", "text": "Aquest canvi ens deixa amb una alineació purament de OGs. Què pot sortir malament? De primeres, siusplau que algu cobreixi al 10", "players": []},
+      {"time": "51:12", "type": "bona", "text": "Mistet de Pau totalment sol al mig camp que genera una ocasió pels rivals. Talla el reinventat Sentís a la defensa", "players": ["Pau Ibañez", "Arnau Sentis"]},
+      {"time": "53:00", "type": "bona", "text": "Ens xuten aporta amb molta facilitat, però Coro envia el rebuig amunt per Miró que connecta un gran xut a porta.", "players": ["Coro", "Roger Miro"]},
+      {"time": "53:56", "type": "bona", "text": "Saque de banda de Coro per Arnau que fa la seva volea reglamentària de cada partit", "players": ["Coro", "Arnau Sentis"]},
+      {"time": "54:39", "type": "bona", "text": "Patim, no sortim del nostre camp i en aquest córner casi ens empaten. Menys mal de Iván i Ribes", "players": ["Ivan Mico", "Joan Ribes"]},
+      {"time": "54:54", "type": "bona", "text": "Fins l’últim instant hem d’aguantar. Un altre córner que ens aconsegueixen generar perill, xuten i casi ens fan gol. Això s’acaba aquí però, CELEBREU PERQUÈ AIXÒ ÉS LA GRAN REMUNTADA.", "players": []},
     ],
   },
 };
