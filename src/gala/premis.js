@@ -59,7 +59,7 @@ export const AWARDS = [
     ],
   },
   {
-    id: 'tieso-tiesos', kind: 'player', format: 'single', finalists: 5,
+    id: 'tieso-tiesos', kind: 'player', format: 'top3', finalists: 5,
     name: 'Tieso de Tiesos', desc: 'Dins i fora del camp',
   },
   {
