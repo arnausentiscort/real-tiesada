@@ -27,13 +27,13 @@ const play = (id, match, time, title, players = [], extra = {}) => ({ id, match,
 export const AWARDS = [
   {
     id: 'xinada', kind: 'play', format: 'top3', finalists: 3,
-    name: "Xinada de l'any", desc: 'La més pilla de la temporada',
+    name: "Xinada de l'any", desc: 'El pique més calent de la temporada',
     candidates: [
+      play('xin-j8-sergi',    's3-j8-josefas-fc',      '33:53', 'La tangana de Serginho amb el Josefas', ['Serginho']),
+      play('xin-j11-miro',    's3-j11-star-warros-fc', '41:09', 'La vermella de Miró', ['Roger Miro']),
+      play('xin-j11-pau',     's3-j11-star-warros-fc', '37:25', 'Pau, calent com mai', ['Pau Ibañez']),
+      play('xin-j12-sergi',   's3-j12-fc-manguito',    '45:50', 'Serginho contra el 10', ['Serginho']),
       play('xin-j7-coro',     's3-j7-pozito-murcia',   '47:09', "La xinada d'en Coro", ['Coro', 'Pau Ibañez']),
-      play('xin-j11-ivan',    's3-j11-star-warros-fc', '24:43', "La colzada que l'àrbit no veu", ['Ivan Mico']),
-      play('xin-j11-miro',    's3-j11-star-warros-fc', '24:37', "Falta de Miró i ningú l'ha vista", ['Roger Miro']),
-      play('xin-j12-pau',     's3-j12-fc-manguito',    '16:34', "L'hombrito de Pau", ['Pau Ibañez']),
-      play('xin-j12-sergi',   's3-j12-fc-manguito',    '38:53', 'Serginho contra el 10', ['Serginho']),
     ],
   },
   {
