@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronLeft,
+  Smartphone,
   CloudOff,
   Download,
   Heart,
@@ -332,6 +333,7 @@ function JugadaSlide({
   stageH,
   wide,
   reducedMotion,
+  uiOn,
   registerSlide,
   onSelectMark,
   onCommitCrop,
@@ -344,6 +346,7 @@ function JugadaSlide({
   const [now, setNow] = useState(play.start);
   const [trimOpen, setTrimOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const show = uiOn || trimOpen || editOpen || paused;
   const gestureRef = useRef(null);
   const apiRef = useRef(null);
   const progress = clamp((now - play.start) / Math.max(1, play.end - play.start), 0, 1);
@@ -404,6 +407,7 @@ function JugadaSlide({
       startCrop: draftCrop,
       latestCrop: draftCrop,
       axis: null,
+      uiWasOn: uiOn,
     };
   };
 
@@ -446,7 +450,7 @@ function JugadaSlide({
       } catch {
       }
       onCommitCrop(play.id, g.latestCrop);
-    } else if (!g.axis && isActive) {
+    } else if (!g.axis && isActive && g.uiWasOn) {
       setPaused((p) => !p);
     }
   };
@@ -528,7 +532,7 @@ function JugadaSlide({
           </div>
         )}
 
-        <div className="absolute inset-x-0 bottom-0 z-20 pt-24 pb-5 pl-4 pr-20 bg-gradient-to-t from-black/85 via-black/45 to-transparent pointer-events-none">
+        <div className={`absolute inset-x-0 bottom-0 z-20 pt-24 pb-5 pl-4 pr-20 bg-gradient-to-t from-black/85 via-black/45 to-transparent pointer-events-none transition-opacity duration-300 ${show ? 'opacity-100' : 'opacity-0 [&_*]:!pointer-events-none'}`}>
           {isActive && (
             <div className="pointer-events-auto mb-3 flex flex-col gap-2">
               {trimOpen && (
@@ -580,7 +584,7 @@ function JugadaSlide({
           )}
         </div>
 
-        <div className="absolute right-3 bottom-7 z-30 flex flex-col items-center gap-3.5">
+        <div className={`absolute right-3 bottom-7 z-30 flex flex-col items-center gap-3.5 transition-opacity duration-300 ${show ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
           <button type="button" onClick={(e) => { e.stopPropagation(); setEditOpen(true); }}
             className="flex flex-col items-center gap-1 min-w-[48px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C07B] rounded-xl"
             aria-label="Editar">
@@ -642,6 +646,15 @@ export default function Jugades({ db, playerName, onClose }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [muted, setMuted] = useState(true);
   const [isSynced, setIsSynced] = useState(true);
+  const [uiOn, setUiOn] = useState(true);
+  const uiTimer = useRef(null);
+  const poke = useCallback(() => {
+    setUiOn(true);
+    window.clearTimeout(uiTimer.current);
+    uiTimer.current = window.setTimeout(() => setUiOn(false), 3500);
+  }, []);
+  useEffect(() => { poke(); return () => window.clearTimeout(uiTimer.current); }, [poke]);
+  const [hideRotate, setHideRotate] = useState(() => localStorage.getItem('rt:jugades:girar') === '1');
   const [wide, setWide] = useState(() => localStorage.getItem('rt:jugades:mode') !== 'vertical');
   const toggleWide = () => setWide((w) => {
     localStorage.setItem('rt:jugades:mode', w ? 'vertical' : 'horitzontal');
@@ -897,12 +910,23 @@ export default function Jugades({ db, playerName, onClose }) {
     <div
       ref={rootRef}
       className="fixed inset-0 z-50 bg-black text-white select-none overflow-hidden"
+      onPointerDownCapture={poke}
+      onKeyDownCapture={poke}
       style={{
         fontFamily:
           '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif',
       }}
     >
-      <header className="fixed top-0 inset-x-0 z-40 pointer-events-none bg-gradient-to-b from-black/80 via-black/35 to-transparent">
+      {wide && !hideRotate && viewport.h > viewport.w && (
+        <div className={`fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 rounded-full bg-[#1E1E1E]/90 border border-white/10 pl-4 pr-1 py-1 text-sm text-white transition-opacity duration-300 ${uiOn ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          style={{ top: Math.max(130, (viewport.h - (viewport.w * 9) / 16) / 2 - 56) }}>
+          <Smartphone className="w-4 h-4 rotate-90 text-[#E5C07B]" /> Gira el mòbil per veure-ho gran
+          <button type="button" aria-label="Amagar" onClick={() => { localStorage.setItem('rt:jugades:girar', '1'); setHideRotate(true); }}
+            className="w-9 h-9 flex items-center justify-center text-white/60"><X className="w-4 h-4" /></button>
+        </div>
+      )}
+
+      <header className={`fixed top-0 inset-x-0 z-40 pointer-events-none bg-gradient-to-b from-black/80 via-black/35 to-transparent transition-opacity duration-300 ${uiOn ? 'opacity-100' : 'opacity-0 [&_*]:!pointer-events-none'}`}>
         <div
           className="mx-auto flex items-center justify-between gap-2 px-2 py-2.5"
           style={{ maxWidth: Math.max(stageW, 480) }}
@@ -1059,6 +1083,7 @@ export default function Jugades({ db, playerName, onClose }) {
               onCommitCrop={handleCommitCrop}
               onTrim={handleTrim}
               onInfo={handleInfo}
+              uiOn={uiOn}
             />
           ))}
         </div>
