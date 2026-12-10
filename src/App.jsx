@@ -15,9 +15,15 @@ import VictoryOverlay   from './components/VictoryOverlay.jsx';
 // Carrega diferida: nomes hi arriba qui fa triple clic al logo
 const AdminPanel = lazy(() => import('./components/AdminPanel.jsx'));
 const Gala = lazy(() => import('./components/gala/Gala.jsx'));
+const Jugades = lazy(() => import('./components/jugades/Jugades.jsx'));
+
+function JugadesRoute({ player }) {
+  const { db } = useSeason();
+  return <Jugades db={db} playerName={player} onClose={() => goTo('/plantilla')} />;
+}
 import { DATABASE }     from './data.js';
 import { SEASONS, CURRENT_SEASON_ID, getSeason, findMatchById } from './seasons/index.js';
-import { SeasonProvider } from './SeasonContext.jsx';
+import { SeasonProvider, useSeason } from './SeasonContext.jsx';
 import { HASH_FOR, parseHash, goTo } from './router.js';
 
 const BASE = import.meta.env.BASE_URL;
@@ -157,6 +163,14 @@ export default function App() {
     navTo(ids[j]);
   };
   useEffect(() => { if (swipeDir) { const t = setTimeout(() => setSwipeDir(null), 400); return () => clearTimeout(t); } }, [swipeDir]);
+
+  if (route.view === 'jugades' && route.player) return (
+    <SeasonProvider seasonId={season}>
+      <Suspense fallback={<div className="min-h-screen bg-black" />}>
+        <JugadesRoute player={route.player} />
+      </Suspense>
+    </SeasonProvider>
+  );
 
   if (route.view === 'gala') return (
     <Suspense fallback={<div className="min-h-screen bg-[#121212]" />}>

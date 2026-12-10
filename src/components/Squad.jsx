@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { calcGlobalStats, calcGoalkeeperStints, calcMatchStats, formatTime, parseTime } from '../utils.js';
 import { useSeason } from '../SeasonContext.jsx';
+import { Play } from 'lucide-react';
+import { goTo } from '../router.js';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -550,6 +552,12 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
             <div className="text-sm mt-0.5" style={{color:'rgba(255,255,255,0.45)'}}>{player.name}</div>
             <div className="text-4xl font-black mt-1" style={{color:'rgba(255,255,255,0.07)'}}>#{player.number}</div>
           </div>
+
+          <button onClick={() => goTo(`/jugades/${encodeURIComponent(player.name)}`)}
+            className="absolute top-4 right-4 flex items-center gap-1.5 h-11 px-4 rounded-full text-sm font-bold"
+            style={{background:'#E5C07B', color:'#121212'}}>
+            <Play size={16} fill="#121212"/> Jugades
+          </button>
         </div>
 
         {/* ── Panell dret: Tabs + contingut ── */}

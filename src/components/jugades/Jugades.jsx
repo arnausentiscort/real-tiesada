@@ -1,0 +1,759 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ChevronLeft,
+  Download,
+  Heart,
+  Laugh,
+  Play,
+  VideoOff,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
+import { buildFeed } from '../../jugades/feed.js';
+import {
+  exportList,
+  loadMarks,
+  setCrop,
+  setMark,
+  syncMarks,
+} from '../../jugades/marques.js';
+
+let ytApiPromise = null;
+function loadYTApi() {
+  if (window.YT?.Player) return Promise.resolve(window.YT);
+  if (ytApiPromise) return ytApiPromise;
+  ytApiPromise = new Promise((resolve) => {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (typeof prev === 'function') prev(); resolve(window.YT); };
+    if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+      const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+    }
+  });
+  return ytApiPromise;
+}
+
+const FILTERS = [
+  { key: 'totes', label: 'Totes' },
+  { key: 'mola', label: 'Mola' },
+  { key: 'cagada', label: 'Cagades' },
+  { key: 'malgravada', label: 'Mal gravades' },
+  { key: 'arxivades', label: 'Arxivades' },
+];
+
+const ACTIONS = [
+  { key: 'mola', label: 'Mola', Icon: Heart },
+  { key: 'cagada', label: 'Cagada', Icon: Laugh },
+  { key: 'malgravada', label: 'Mal gravada', Icon: VideoOff },
+  { key: 'no', label: 'No val', Icon: X },
+];
+
+function slugifyPlayer(name) {
+  return (name || 'jugador')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '') || 'jugador';
+}
+
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+function YouTubeClipPlayer({ play, muted, paused, onReadyChange, onProgress }) {
+  const hostRef = useRef(null);
+  const playerRef = useRef(null);
+  const readyRef = useRef(false);
+  const mutedRef = useRef(muted);
+  const pausedRef = useRef(paused);
+
+  mutedRef.current = muted;
+  pausedRef.current = paused;
+
+  useEffect(() => {
+    let cancelled = false;
+    let pollId = null;
+    const host = hostRef.current;
+    if (!host) return undefined;
+
+    onReadyChange(false);
+    onProgress(0);
+
+    loadYTApi().then((YT) => {
+      if (cancelled || !hostRef.current) return;
+
+      const mount = document.createElement('div');
+      hostRef.current.innerHTML = '';
+      hostRef.current.appendChild(mount);
+
+      const player = new YT.Player(mount, {
+        videoId: play.youtubeId,
+        width: '100%',
+        height: '100%',
+        playerVars: {
+          start: play.start,
+          end: play.end,
+          autoplay: 1,
+          mute: 1,
+          controls: 0,
+          rel: 0,
+          playsinline: 1,
+          modestbranding: 1,
+        },
+        events: {
+          onReady: (event) => {
+            if (cancelled) return;
+            readyRef.current = true;
+            const iframe = event.target.getIframe?.();
+            if (iframe) {
+              iframe.style.width = '100%';
+              iframe.style.height = '100%';
+              iframe.style.pointerEvents = 'none';
+            }
+            if (mutedRef.current) {
+              event.target.mute();
+            } else {
+              event.target.unMute();
+            }
+            if (pausedRef.current) {
+              event.target.pauseVideo();
+            } else {
+              event.target.playVideo();
+            }
+          },
+          onStateChange: (event) => {
+            if (cancelled) return;
+            if (event.data === YT.PlayerState.PLAYING) {
+              onReadyChange(true);
+            } else if (event.data === YT.PlayerState.ENDED) {
+              event.target.seekTo(play.start, true);
+              if (!pausedRef.current) event.target.playVideo();
+              onProgress(0);
+            }
+          },
+        },
+      });
+
+      playerRef.current = player;
+
+      const duration = Math.max(1, play.end - play.start);
+      pollId = window.setInterval(() => {
+        if (cancelled || !readyRef.current || !playerRef.current) return;
+        try {
+          const current = playerRef.current.getCurrentTime?.();
+          if (typeof current !== 'number' || Number.isNaN(current)) return;
+          if (current >= play.end - 0.15) {
+            playerRef.current.seekTo(play.start, true);
+            if (!pausedRef.current) playerRef.current.playVideo();
+            onProgress(0);
+          } else {
+            onProgress(clamp((current - play.start) / duration, 0, 1));
+          }
+        } catch {
+        }
+      }, 100);
+    });
+
+    return () => {
+      cancelled = true;
+      readyRef.current = false;
+      if (pollId !== null) window.clearInterval(pollId);
+      if (playerRef.current) {
+        try {
+          playerRef.current.destroy();
+        } catch {
+        }
+        playerRef.current = null;
+      }
+      if (host) host.innerHTML = '';
+    };
+  }, [play.id, play.youtubeId, play.start, play.end, onReadyChange, onProgress]);
+
+  useEffect(() => {
+    if (!readyRef.current || !playerRef.current) return;
+    try {
+      if (muted) {
+        playerRef.current.mute();
+      } else {
+        playerRef.current.unMute();
+      }
+    } catch {
+    }
+  }, [muted]);
+
+  useEffect(() => {
+    if (!readyRef.current || !playerRef.current) return;
+    try {
+      if (paused) {
+        playerRef.current.pauseVideo();
+      } else {
+        playerRef.current.playVideo();
+      }
+    } catch {
+    }
+  }, [paused]);
+
+  return <div ref={hostRef} className="w-full h-full pointer-events-none" />;
+}
+
+function JugadaSlide({
+  play,
+  index,
+  isActive,
+  isDismissing,
+  mark,
+  savedCrop,
+  muted,
+  stageW,
+  stageH,
+  reducedMotion,
+  registerSlide,
+  onSelectMark,
+  onCommitCrop,
+}) {
+  const [draftCrop, setDraftCrop] = useState(savedCrop);
+  const [paused, setPaused] = useState(false);
+  const [playerReady, setPlayerReady] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const gestureRef = useRef(null);
+
+  useEffect(() => {
+    setDraftCrop(savedCrop);
+  }, [savedCrop]);
+
+  useEffect(() => {
+    if (!isActive) {
+      setPaused(false);
+      setPlayerReady(false);
+      setProgress(0);
+    }
+  }, [isActive]);
+
+  const videoH = stageH;
+  const videoW = Math.max(stageW, (stageH * 16) / 9);
+  const overflowX = Math.max(0, videoW - stageW);
+  const leftPx = -overflowX * draftCrop;
+
+  const handlePointerDown = (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    gestureRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startCrop: draftCrop,
+      latestCrop: draftCrop,
+      axis: null,
+    };
+  };
+
+  const handlePointerMove = (e) => {
+    const g = gestureRef.current;
+    if (!g || g.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - g.startX;
+    const dy = e.clientY - g.startY;
+
+    if (!g.axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        g.axis = 'x';
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+        }
+      } else {
+        g.axis = 'y';
+        return;
+      }
+    }
+
+    if (g.axis === 'x' && overflowX > 0) {
+      const nextCrop = clamp(g.startCrop - dx / overflowX, 0, 1);
+      g.latestCrop = nextCrop;
+      setDraftCrop(nextCrop);
+    }
+  };
+
+  const handlePointerUp = (e) => {
+    const g = gestureRef.current;
+    if (!g || g.pointerId !== e.pointerId) return;
+    gestureRef.current = null;
+
+    if (g.axis === 'x') {
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+      }
+      onCommitCrop(play.id, g.latestCrop);
+    } else if (!g.axis && isActive) {
+      setPaused((p) => !p);
+    }
+  };
+
+  const handlePointerCancel = (e) => {
+    const g = gestureRef.current;
+    if (!g || g.pointerId !== e.pointerId) return;
+    gestureRef.current = null;
+    if (g.axis === 'x') {
+      onCommitCrop(play.id, g.latestCrop);
+    }
+  };
+
+  return (
+    <section
+      ref={(el) => registerSlide(index, el)}
+      data-index={index}
+      className={`relative h-[100dvh] w-full snap-start snap-always flex items-center justify-center overflow-hidden bg-black ${
+        reducedMotion ? '' : 'transition-all duration-200 ease-out'
+      } ${isDismissing ? 'opacity-0 -translate-x-10 scale-95' : 'opacity-100 translate-x-0 scale-100'}`}
+    >
+      <div
+        className="relative h-full overflow-hidden bg-[#121212]"
+        style={{ width: stageW, height: stageH }}
+      >
+        <div
+          className="absolute top-0 pointer-events-none"
+          style={{ width: videoW, height: videoH, left: leftPx }}
+        >
+          <img
+            src={`https://i.ytimg.com/vi/${play.youtubeId}/hqdefault.jpg`}
+            alt={play.title}
+            draggable={false}
+            className="w-full h-full object-cover select-none"
+          />
+          {isActive && (
+            <div
+              className={`absolute inset-0 ${
+                reducedMotion ? '' : 'transition-opacity duration-200'
+              } ${playerReady ? 'opacity-100' : 'opacity-0'}`}
+            >
+              <YouTubeClipPlayer
+                key={play.id}
+                play={play}
+                muted={muted}
+                paused={paused}
+                onReadyChange={setPlayerReady}
+                onProgress={setProgress}
+              />
+            </div>
+          )}
+        </div>
+
+        <div
+          className="absolute inset-0 z-10 cursor-grab active:cursor-grabbing"
+          style={{ touchAction: 'pan-y' }}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerCancel}
+          aria-label="Arrossega horitzontalment per enquadrar o toca per pausar"
+        />
+
+        {isActive && paused && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+            <div className="w-16 h-16 rounded-full bg-black/55 border border-white/20 flex items-center justify-center">
+              <Play className="w-8 h-8 text-[#E5C07B] fill-[#E5C07B] ml-1" />
+            </div>
+          </div>
+        )}
+
+        <div className="absolute inset-x-0 bottom-0 z-20 pt-24 pb-5 pl-4 pr-20 bg-gradient-to-t from-black/85 via-black/45 to-transparent pointer-events-none">
+          <h2 className="text-xl font-bold leading-tight text-white drop-shadow">
+            {play.title}
+          </h2>
+          {play.subtitle && (
+            <p className="text-xs text-white/75 mt-1 tracking-wide">
+              {play.subtitle}
+            </p>
+          )}
+          {play.description && (
+            <p className="text-sm text-white/90 mt-1.5 leading-snug line-clamp-2">
+              {play.description}
+            </p>
+          )}
+        </div>
+
+        <div className="absolute right-3 bottom-7 z-30 flex flex-col items-center gap-3.5">
+          {ACTIONS.map(({ key, label, Icon }) => {
+            const active = mark === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectMark(play.id, key);
+                }}
+                className="flex flex-col items-center gap-1 min-w-[48px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C07B] rounded-xl"
+                aria-pressed={active}
+                aria-label={label}
+              >
+                <span
+                  className={`w-12 h-12 rounded-full flex items-center justify-center border ${
+                    reducedMotion ? '' : 'transition-colors duration-150'
+                  } ${
+                    active
+                      ? 'bg-[#E5C07B] text-[#121212] border-[#E5C07B]'
+                      : 'bg-[#1E1E1E]/80 text-white border-white/15 hover:bg-[#1E1E1E]'
+                  }`}
+                >
+                  <Icon className="w-5 h-5" strokeWidth={2} />
+                </span>
+                <span className="text-[11px] font-medium leading-none text-white drop-shadow">
+                  {label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="absolute inset-x-0 bottom-0 z-30 h-[3px] bg-white/20 pointer-events-none">
+          <div
+            className="h-full bg-[#E5C07B]"
+            style={{ width: `${(isActive ? progress : 0) * 100}%` }}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function Jugades({ db, playerName, onClose }) {
+  const allPlays = useMemo(() => buildFeed(db, playerName), [db, playerName]);
+  const [marks, setMarks] = useState(() => loadMarks());
+  const [filterIndex, setFilterIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [muted, setMuted] = useState(true);
+  const [dismissingId, setDismissingId] = useState(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 390,
+    h: typeof window !== 'undefined' ? window.innerHeight : 844,
+  }));
+
+  const rootRef = useRef(null);
+  const scrollRef = useRef(null);
+  const slideRefs = useRef([]);
+  const dismissTimerRef = useRef(null);
+
+  const currentFilter = FILTERS[filterIndex];
+
+  const visiblePlays = useMemo(() => {
+    return allPlays.filter((play) => {
+      const m = marks[play.id]?.mark || null;
+      if (currentFilter.key === 'totes') return m !== 'no';
+      if (currentFilter.key === 'arxivades') return m === 'no';
+      return m === currentFilter.key;
+    });
+  }, [allPlays, marks, currentFilter.key]);
+
+  useEffect(() => {
+    let mounted = true;
+    syncMarks().then((merged) => {
+      if (mounted) setMarks(merged);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(mq.matches);
+    update();
+    mq.addEventListener?.('change', update);
+    return () => mq.removeEventListener?.('change', update);
+  }, []);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (rect && rect.width > 0 && rect.height > 0) {
+        setViewport({ w: rect.width, h: rect.height });
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => () => {
+    if (dismissTimerRef.current) window.clearTimeout(dismissTimerRef.current);
+  }, []);
+
+  useEffect(() => {
+    if (visiblePlays.length === 0) {
+      setActiveIndex(0);
+    } else if (activeIndex >= visiblePlays.length) {
+      setActiveIndex(visiblePlays.length - 1);
+    }
+  }, [visiblePlays.length, activeIndex]);
+
+  const slidesSignature = useMemo(
+    () => visiblePlays.map((p) => p.id).join('|'),
+    [visiblePlays]
+  );
+
+  useEffect(() => {
+    const container = scrollRef.current;
+    if (!container || visiblePlays.length === 0) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+            const idx = Number(entry.target.dataset.index);
+            if (!Number.isNaN(idx)) setActiveIndex(idx);
+          }
+        }
+      },
+      { root: container, threshold: 0.6 }
+    );
+
+    slideRefs.current.slice(0, visiblePlays.length).forEach((el) => {
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [slidesSignature, visiblePlays.length]);
+
+  const registerSlide = useCallback((idx, el) => {
+    slideRefs.current[idx] = el;
+  }, []);
+
+  const scrollToIndex = useCallback(
+    (idx) => {
+      const clamped = clamp(idx, 0, Math.max(0, visiblePlays.length - 1));
+      const target = slideRefs.current[clamped];
+      if (target) {
+        target.scrollIntoView({
+          behavior: reducedMotion ? 'auto' : 'smooth',
+          block: 'start',
+        });
+      }
+    },
+    [visiblePlays.length, reducedMotion]
+  );
+
+  const handleSelectMark = useCallback(
+    (id, kind) => {
+      const current = marks[id]?.mark || null;
+      const next = current === kind ? null : kind;
+
+      if (next === 'no' && currentFilter.key !== 'arxivades') {
+        if (dismissTimerRef.current) window.clearTimeout(dismissTimerRef.current);
+        if (reducedMotion) {
+          setMarks(setMark(id, 'no'));
+          return;
+        }
+        setDismissingId(id);
+        dismissTimerRef.current = window.setTimeout(() => {
+          setMarks(setMark(id, 'no'));
+          setDismissingId(null);
+        }, 200);
+        return;
+      }
+
+      setMarks(setMark(id, next));
+    },
+    [marks, currentFilter.key, reducedMotion]
+  );
+
+  const handleCommitCrop = useCallback((id, crop) => {
+    setMarks(setCrop(id, crop));
+  }, []);
+
+  const handleCycleFilter = () => {
+    setFilterIndex((i) => (i + 1) % FILTERS.length);
+    setActiveIndex(0);
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  };
+
+  const handleDownload = () => {
+    const payload = exportList(allPlays, marks, playerName);
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `jugades-${slugifyPlayer(playerName)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose?.();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        scrollToIndex(activeIndex + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        scrollToIndex(activeIndex - 1);
+      } else if (e.key === 'l' || e.key === 'L') {
+        const currentPlay = visiblePlays[activeIndex];
+        if (currentPlay) {
+          e.preventDefault();
+          handleSelectMark(currentPlay.id, 'mola');
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeIndex, visiblePlays, onClose, scrollToIndex, handleSelectMark]);
+
+  const stageH = viewport.h;
+  const stageW = Math.min(viewport.w, (viewport.h * 9) / 16);
+
+  return (
+    <div
+      ref={rootRef}
+      className="fixed inset-0 z-50 bg-black text-white select-none overflow-hidden"
+      style={{
+        fontFamily:
+          '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif',
+      }}
+    >
+      <header className="fixed top-0 inset-x-0 z-40 pointer-events-none bg-gradient-to-b from-black/80 via-black/35 to-transparent">
+        <div
+          className="mx-auto flex items-center justify-between gap-2 px-2 py-2.5"
+          style={{ maxWidth: Math.max(stageW, 480) }}
+        >
+          <div className="flex items-center gap-1.5 min-w-0 pointer-events-auto">
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center bg-[#1E1E1E]/75 border border-white/15 hover:bg-[#1E1E1E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C07B]"
+              aria-label="Tornar"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <div className="min-w-0 px-1">
+              <div className="text-sm font-semibold truncate leading-tight">
+                {playerName}
+              </div>
+              <div className="text-xs text-white/70 tabular-nums leading-tight">
+                {visiblePlays.length > 0
+                  ? `${Math.min(activeIndex + 1, visiblePlays.length)} / ${visiblePlays.length}`
+                  : '0 / 0'}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0 pointer-events-auto">
+            <button
+              type="button"
+              onClick={handleCycleFilter}
+              className={`min-h-[44px] px-3 rounded-full text-xs font-medium border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C07B] ${
+                currentFilter.key !== 'totes'
+                  ? 'bg-[#E5C07B] text-[#121212] border-[#E5C07B]'
+                  : 'bg-[#1E1E1E]/75 text-white border-white/15 hover:bg-[#1E1E1E]'
+              }`}
+              aria-label={`Filtre: ${currentFilter.label}`}
+            >
+              {currentFilter.label}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="w-11 h-11 rounded-full flex items-center justify-center bg-[#1E1E1E]/75 border border-white/15 hover:bg-[#1E1E1E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C07B]"
+              aria-label="Descarregar selecció JSON"
+            >
+              <Download className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMuted((m) => !m)}
+              className={`w-11 h-11 rounded-full flex items-center justify-center border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C07B] ${
+                muted
+                  ? 'bg-[#1E1E1E]/75 text-white border-white/15 hover:bg-[#1E1E1E]'
+                  : 'bg-[#E5C07B] text-[#121212] border-[#E5C07B]'
+              }`}
+              aria-label={muted ? 'Activar so' : 'Silenciar'}
+            >
+              {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {visiblePlays.length === 0 ? (
+        <div className="h-[100dvh] w-full flex flex-col items-center justify-center px-6 text-center bg-[#121212]">
+          <p className="text-base font-medium text-white max-w-xs">
+            {allPlays.length === 0
+              ? 'No hi ha jugades amb vídeo per a aquest jugador.'
+              : `No hi ha cap jugada a «${currentFilter.label}».`}
+          </p>
+          <div className="mt-5 flex items-center gap-3">
+            {allPlays.length > 0 && currentFilter.key !== 'totes' && (
+              <button
+                type="button"
+                onClick={() => setFilterIndex(0)}
+                className="min-h-[44px] px-5 rounded-full text-sm font-semibold bg-[#E5C07B] text-[#121212]"
+              >
+                Veure totes
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[44px] px-5 rounded-full text-sm font-medium bg-[#1E1E1E] text-white border border-white/15"
+            >
+              Tornar
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div
+          ref={scrollRef}
+          className="h-[100dvh] w-full overflow-y-scroll snap-y snap-mandatory [&::-webkit-scrollbar]:hidden"
+          style={{ scrollbarWidth: 'none' }}
+        >
+          {visiblePlays.map((play, idx) => (
+            <JugadaSlide
+              key={play.id}
+              play={play}
+              index={idx}
+              isActive={idx === activeIndex}
+              isDismissing={dismissingId === play.id}
+              mark={marks[play.id]?.mark || null}
+              savedCrop={
+                typeof marks[play.id]?.crop === 'number'
+                  ? marks[play.id].crop
+                  : 0.5
+              }
+              muted={muted}
+              stageW={stageW}
+              stageH={stageH}
+              reducedMotion={reducedMotion}
+              registerSlide={registerSlide}
+              onSelectMark={handleSelectMark}
+              onCommitCrop={handleCommitCrop}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
