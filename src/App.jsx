@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import GlobalDashboard  from './components/GlobalDashboard.jsx';
 import MatchDetail      from './components/MatchDetail.jsx';
 import Squad            from './components/Squad.jsx';
@@ -19,7 +19,11 @@ const Jugades = lazy(() => import('./components/jugades/Jugades.jsx'));
 
 function JugadesRoute({ player }) {
   const { db } = useSeason();
-  return <Jugades db={db} playerName={player} onClose={() => goTo('/plantilla')} />;
+  const all = useMemo(() => ({
+    roster: db.roster,
+    matches: SEASONS.flatMap((s) => (s.db?.matches || []).map((m) => ({ ...m, split: s.label.replace('Split ', 'S') }))),
+  }), [db]);
+  return <Jugades db={all} playerName={player} onClose={() => goTo('/plantilla')} />;
 }
 import { DATABASE }     from './data.js';
 import { SEASONS, CURRENT_SEASON_ID, getSeason, findMatchById } from './seasons/index.js';

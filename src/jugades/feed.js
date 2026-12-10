@@ -59,6 +59,7 @@ function getPlayerEntries(map, playerName) {
 
 function formatSubtitle(match) {
   const parts = [];
+  if (match.split) parts.push(match.split);
   if (match.jornada) {
     const m = String(match.jornada).trim().match(/^jornada\s+(\d+)$/i);
     parts.push(m ? `J${m[1]}` : String(match.jornada).trim());
@@ -146,6 +147,23 @@ function collectMatchEvents(match, playerName) {
   for (const d of getPlayerEntries(match.dribbles, playerName)) {
     if (!d) continue;
     pushEvent(d.time, 'regat', KINDS.regat, [playerName]);
+  }
+
+  const urlTime = (url) => {
+    const t = Number(String(url || '').match(/[?&]t=(\d+)/)?.[1]);
+    return Number.isFinite(t) && t > 0 ? `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}` : null;
+  };
+  const words = playerName.split(' ');
+  const isOld = (n) => typeof n === 'string' && (n === words[0] || n === words[words.length - 1]);
+  if (Array.isArray(match.highlights)) {
+    for (const g of match.goals || []) {
+      if (g?.type !== 'favor') continue;
+      if (isOld(g.scorer)) pushEvent(urlTime(g.videoUrl), 'gol', 'Gol', [playerName, g.assist], g.details);
+      if (isOld(g.assist)) pushEvent(urlTime(g.videoUrl), 'assistencia', g.scorer ? `Assistència a ${g.scorer}` : 'Assistència', [playerName, g.scorer], g.details);
+    }
+    for (const h of match.highlights) {
+      if (isOld(h?.player)) pushEvent(urlTime(h.videoUrl), 'moment', 'Moment destacat', [playerName], h.details);
+    }
   }
 
   const cronica = match.events?.retransmissio;
