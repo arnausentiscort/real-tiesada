@@ -5,6 +5,8 @@ import {
   Heart,
   Laugh,
   Play,
+  RectangleHorizontal,
+  RectangleVertical,
   VideoOff,
   Volume2,
   VolumeX,
@@ -207,6 +209,7 @@ function JugadaSlide({
   muted,
   stageW,
   stageH,
+  wide,
   reducedMotion,
   registerSlide,
   onSelectMark,
@@ -230,10 +233,11 @@ function JugadaSlide({
     }
   }, [isActive]);
 
-  const videoH = stageH;
-  const videoW = Math.max(stageW, (stageH * 16) / 9);
-  const overflowX = Math.max(0, videoW - stageW);
-  const leftPx = -overflowX * draftCrop;
+  const videoW = wide ? Math.min(stageW, (stageH * 16) / 9) : Math.max(stageW, (stageH * 16) / 9);
+  const videoH = wide ? (videoW * 9) / 16 : stageH;
+  const overflowX = wide ? 0 : Math.max(0, videoW - stageW);
+  const leftPx = wide ? (stageW - videoW) / 2 : -overflowX * draftCrop;
+  const topPx = wide ? (stageH - videoH) / 2 : 0;
 
   const handlePointerDown = (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -312,9 +316,18 @@ function JugadaSlide({
         className="relative h-full overflow-hidden bg-[#121212]"
         style={{ width: stageW, height: stageH }}
       >
+        {wide && (
+          <img
+            src={`https://i.ytimg.com/vi/${play.youtubeId}/hqdefault.jpg`}
+            alt=""
+            aria-hidden
+            draggable={false}
+            className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-40 pointer-events-none"
+          />
+        )}
         <div
-          className="absolute top-0 pointer-events-none"
-          style={{ width: videoW, height: videoH, left: leftPx }}
+          className="absolute pointer-events-none"
+          style={{ width: videoW, height: videoH, left: leftPx, top: topPx }}
         >
           <img
             src={`https://i.ytimg.com/vi/${play.youtubeId}/hqdefault.jpg`}
@@ -341,7 +354,7 @@ function JugadaSlide({
         </div>
 
         <div
-          className="absolute inset-0 z-10 cursor-grab active:cursor-grabbing"
+          className={`absolute inset-0 z-10 ${wide ? '' : 'cursor-grab active:cursor-grabbing'}`}
           style={{ touchAction: 'pan-y' }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
@@ -425,6 +438,11 @@ export default function Jugades({ db, playerName, onClose }) {
   const [filterIndex, setFilterIndex] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [muted, setMuted] = useState(true);
+  const [wide, setWide] = useState(() => localStorage.getItem('rt:jugades:mode') !== 'vertical');
+  const toggleWide = () => setWide((w) => {
+    localStorage.setItem('rt:jugades:mode', w ? 'vertical' : 'horitzontal');
+    return !w;
+  });
   const [dismissingId, setDismissingId] = useState(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [viewport, setViewport] = useState(() => ({
@@ -622,7 +640,7 @@ export default function Jugades({ db, playerName, onClose }) {
   }, [activeIndex, visiblePlays, onClose, scrollToIndex, handleSelectMark]);
 
   const stageH = viewport.h;
-  const stageW = Math.min(viewport.w, (viewport.h * 9) / 16);
+  const stageW = wide ? viewport.w : Math.min(viewport.w, (viewport.h * 9) / 16);
 
   return (
     <div
@@ -671,6 +689,15 @@ export default function Jugades({ db, playerName, onClose }) {
               aria-label={`Filtre: ${currentFilter.label}`}
             >
               {currentFilter.label}
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleWide}
+              className="w-11 h-11 rounded-full flex items-center justify-center bg-[#1E1E1E]/75 border border-white/15 hover:bg-[#1E1E1E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C07B]"
+              aria-label={wide ? 'Veure en vertical' : 'Veure en horitzontal'}
+            >
+              {wide ? <RectangleVertical className="w-4 h-4" /> : <RectangleHorizontal className="w-4 h-4" />}
             </button>
 
             <button
@@ -746,6 +773,7 @@ export default function Jugades({ db, playerName, onClose }) {
               muted={muted}
               stageW={stageW}
               stageH={stageH}
+              wide={wide}
               reducedMotion={reducedMotion}
               registerSlide={registerSlide}
               onSelectMark={handleSelectMark}
