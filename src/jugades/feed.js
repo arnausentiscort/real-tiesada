@@ -171,7 +171,8 @@ function collectMatchEvents(match, playerName) {
     for (const r of cronica) {
       if (!r || !Array.isArray(r.players)) continue;
       if (r.players.some((p) => samePlayer(p, playerName))) {
-        pushEvent(r.time, 'moment', 'Moment destacat', r.players, r.text);
+        const k = KINDS[r.kind] ? r.kind : 'moment';
+        pushEvent(r.time, k, k === 'moment' ? 'Moment destacat' : KINDS[k], r.players, r.text);
       }
     }
   }

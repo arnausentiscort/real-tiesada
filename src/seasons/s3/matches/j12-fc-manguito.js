@@ -77,6 +77,7 @@ export default {
       {"time": "20:27", "type": "bona", "text": "Intercepta Li al mig i Medina surt molt bé cap amunt. Ens liem i no fem res.", "players": ["Chengzhi Li", "Joan Medina"]},
       {"time": "20:39", "type": "bona", "text": "Arnau recupera i passa a l’hora per Serginho que xuta fora", "players": ["Arnau Sentis", "Serginho"]},
       {"time": "21:54", "type": "bona", "text": "El rival xuta una falta, la intercepten i Serginho condueix fins xutar massa alt", "players": ["Serginho"]},
+      {"time": "29:06", "type": "bona", "kind": "sortida", "text": "Sortida de pilota d’Arnau des de darrere que mola", "players": ["Arnau Sentis"]},
       {"time": "31:51", "type": "bona", "text": "Jugada a trompicons que acaba en xut de Roi que marxa per poc després de pase de Pau", "players": ["Roi Seoane", "Pau Ibañez"]},
       {"time": "32:38", "type": "bona", "text": "400 comença i acaba la jugada, imparable. Se’n va de dos després de fer-nos pensar que la perdia, tira paret amb Arnau i només el poden parar amb una falta al borde de l’àrea", "players": ["Ivan Mico", "Arnau Sentis"]},
       {"time": "33:33", "type": "bona", "text": "Xut d’Ivan a porta de la falta i de Serginho al rebot", "players": ["Ivan Mico", "Serginho"]},
