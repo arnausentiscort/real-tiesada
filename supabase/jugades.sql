@@ -2,6 +2,8 @@ create table if not exists jugades_marques (
   id text primary key,
   mark text check (mark in ('mola', 'cagada', 'malgravada', 'no')),
   crop real default 0.5,
+  start_s real,
+  end_s real,
   updated_at timestamptz default now()
 );
 

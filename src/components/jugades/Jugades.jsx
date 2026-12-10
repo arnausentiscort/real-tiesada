@@ -4,7 +4,11 @@ import {
   Download,
   Heart,
   Laugh,
+  Pause,
   Play,
+  RotateCcw,
+  RotateCw,
+  Scissors,
   RectangleHorizontal,
   RectangleVertical,
   VideoOff,
@@ -18,7 +22,9 @@ import {
   loadMarks,
   setCrop,
   setMark,
+  setTrim,
   syncMarks,
+  withTrim,
 } from '../../jugades/marques.js';
 
 let ytApiPromise = null;
@@ -63,15 +69,67 @@ function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
 }
 
-function YouTubeClipPlayer({ play, muted, paused, onReadyChange, onProgress }) {
+const mmss = (t) => {
+  const v = Math.max(0, Math.round(t));
+  return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`;
+};
+
+function Ctl({ onClick, label, children, active = false, wide: w = false }) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => { e.stopPropagation(); onClick(); }}
+      aria-label={label}
+      className={`h-11 ${w ? 'px-3' : 'w-11'} shrink-0 rounded-full flex items-center justify-center gap-1 text-xs font-semibold border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C07B] ${
+        active ? 'bg-[#E5C07B] text-[#121212] border-[#E5C07B]' : 'bg-[#1E1E1E]/80 text-white border-white/15 hover:bg-[#1E1E1E]'
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function TrimRow({ label, value, onMinus, onPlus, onHere }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="w-12 flex flex-col leading-tight">
+        <span className="text-[11px] text-white/60">{label}</span>
+        <span className="text-sm font-semibold tabular-nums text-[#E5C07B]">{mmss(value)}</span>
+      </span>
+      <Ctl onClick={onMinus} label={`${label} 2 segons abans`}>−2</Ctl>
+      <Ctl onClick={onPlus} label={`${label} 2 segons després`}>+2</Ctl>
+      <Ctl onClick={onHere} label={`${label} on és ara el vídeo`} wide>Aquí</Ctl>
+    </div>
+  );
+}
+
+function YouTubeClipPlayer({ play, muted, paused, onReadyChange, onTime, apiRef }) {
   const hostRef = useRef(null);
   const playerRef = useRef(null);
   const readyRef = useRef(false);
   const mutedRef = useRef(muted);
   const pausedRef = useRef(paused);
 
+  const startRef = useRef(play.start);
+  const endRef = useRef(play.end);
+
   mutedRef.current = muted;
   pausedRef.current = paused;
+  startRef.current = play.start;
+  endRef.current = play.end;
+
+  useEffect(() => {
+    if (!apiRef) return undefined;
+    const now = () => playerRef.current?.getCurrentTime?.() ?? startRef.current;
+    const seekTo = (t) => {
+      if (!readyRef.current || !playerRef.current) return;
+      const target = Math.max(0, t);
+      playerRef.current.seekTo(target, true);
+      onTime(target);
+    };
+    apiRef.current = { now, seekTo, seekBy: (d) => seekTo(now() + d) };
+    return () => { apiRef.current = null; };
+  }, [apiRef, onTime]);
 
   useEffect(() => {
     let cancelled = false;
@@ -80,7 +138,7 @@ function YouTubeClipPlayer({ play, muted, paused, onReadyChange, onProgress }) {
     if (!host) return undefined;
 
     onReadyChange(false);
-    onProgress(0);
+    onTime(play.start);
 
     loadYTApi().then((YT) => {
       if (cancelled || !hostRef.current) return;
@@ -94,8 +152,7 @@ function YouTubeClipPlayer({ play, muted, paused, onReadyChange, onProgress }) {
         width: '100%',
         height: '100%',
         playerVars: {
-          start: play.start,
-          end: play.end,
+          start: Math.floor(play.start),
           autoplay: 1,
           mute: 1,
           controls: 0,
@@ -129,9 +186,9 @@ function YouTubeClipPlayer({ play, muted, paused, onReadyChange, onProgress }) {
             if (event.data === YT.PlayerState.PLAYING) {
               onReadyChange(true);
             } else if (event.data === YT.PlayerState.ENDED) {
-              event.target.seekTo(play.start, true);
+              event.target.seekTo(startRef.current, true);
               if (!pausedRef.current) event.target.playVideo();
-              onProgress(0);
+              onTime(startRef.current);
             }
           },
         },
@@ -139,18 +196,16 @@ function YouTubeClipPlayer({ play, muted, paused, onReadyChange, onProgress }) {
 
       playerRef.current = player;
 
-      const duration = Math.max(1, play.end - play.start);
       pollId = window.setInterval(() => {
         if (cancelled || !readyRef.current || !playerRef.current) return;
         try {
           const current = playerRef.current.getCurrentTime?.();
           if (typeof current !== 'number' || Number.isNaN(current)) return;
-          if (current >= play.end - 0.15) {
-            playerRef.current.seekTo(play.start, true);
-            if (!pausedRef.current) playerRef.current.playVideo();
-            onProgress(0);
+          if (current >= endRef.current - 0.15 && !pausedRef.current) {
+            playerRef.current.seekTo(startRef.current, true);
+            onTime(startRef.current);
           } else {
-            onProgress(clamp((current - play.start) / duration, 0, 1));
+            onTime(current);
           }
         } catch {
         }
@@ -170,7 +225,7 @@ function YouTubeClipPlayer({ play, muted, paused, onReadyChange, onProgress }) {
       }
       if (host) host.innerHTML = '';
     };
-  }, [play.id, play.youtubeId, play.start, play.end, onReadyChange, onProgress]);
+  }, [play.id, play.youtubeId, onReadyChange, onTime]);
 
   useEffect(() => {
     if (!readyRef.current || !playerRef.current) return;
@@ -214,12 +269,43 @@ function JugadaSlide({
   registerSlide,
   onSelectMark,
   onCommitCrop,
+  onTrim,
 }) {
   const [draftCrop, setDraftCrop] = useState(savedCrop);
   const [paused, setPaused] = useState(false);
   const [playerReady, setPlayerReady] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [now, setNow] = useState(play.start);
+  const [trimOpen, setTrimOpen] = useState(false);
   const gestureRef = useRef(null);
+  const apiRef = useRef(null);
+  const progress = clamp((now - play.start) / Math.max(1, play.end - play.start), 0, 1);
+
+  const seekBy = (d) => apiRef.current?.seekBy(d);
+  const seekTo = (t) => apiRef.current?.seekTo(t);
+  const curr = () => apiRef.current?.now() ?? now;
+  const trim = (start, end) => onTrim(play.id, start, end);
+  const trimStart = (t) => {
+    const start = clamp(t, 0, play.end - 1);
+    trim(start, play.end);
+    seekTo(start);
+  };
+  const trimEnd = (t) => {
+    const end = Math.max(play.start + 1, t);
+    trim(play.start, end);
+    seekTo(Math.max(play.start, end - 3));
+  };
+
+  useEffect(() => {
+    if (!isActive) return undefined;
+    const onKey = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === ' ') { e.preventDefault(); setPaused((p) => !p); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); seekBy(-5); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); seekBy(5); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isActive]);
 
   useEffect(() => {
     setDraftCrop(savedCrop);
@@ -229,7 +315,8 @@ function JugadaSlide({
     if (!isActive) {
       setPaused(false);
       setPlayerReady(false);
-      setProgress(0);
+      setTrimOpen(false);
+      setNow(play.start);
     }
   }, [isActive]);
 
@@ -313,7 +400,7 @@ function JugadaSlide({
       } ${isDismissing ? 'opacity-0 -translate-x-10 scale-95' : 'opacity-100 translate-x-0 scale-100'}`}
     >
       <div
-        className="relative h-full overflow-hidden bg-[#121212]"
+        className="relative h-full overflow-clip bg-[#121212]"
         style={{ width: stageW, height: stageH }}
       >
         {wide && (
@@ -347,7 +434,8 @@ function JugadaSlide({
                 muted={muted}
                 paused={paused}
                 onReadyChange={setPlayerReady}
-                onProgress={setProgress}
+                onTime={setNow}
+                apiRef={apiRef}
               />
             </div>
           )}
@@ -372,6 +460,37 @@ function JugadaSlide({
         )}
 
         <div className="absolute inset-x-0 bottom-0 z-20 pt-24 pb-5 pl-4 pr-20 bg-gradient-to-t from-black/85 via-black/45 to-transparent pointer-events-none">
+          {isActive && (
+            <div className="pointer-events-auto mb-3 flex flex-col gap-2">
+              {trimOpen && (
+                <div className="flex flex-col gap-1.5 self-start rounded-2xl bg-black/60 border border-white/10 p-2.5 backdrop-blur">
+                  <TrimRow label="Inici" value={play.start}
+                    onMinus={() => trimStart(play.start - 2)} onPlus={() => trimStart(play.start + 2)}
+                    onHere={() => trimStart(curr())} />
+                  <TrimRow label="Final" value={play.end}
+                    onMinus={() => trimEnd(play.end - 2)} onPlus={() => trimEnd(play.end + 2)}
+                    onHere={() => trimEnd(curr())} />
+                  {play.trimmed && (
+                    <button type="button" onClick={(e) => { e.stopPropagation(); trim(null, null); }}
+                      className="self-start min-h-[44px] px-1 text-xs text-white/60 underline underline-offset-2">
+                      Tornar a l'original
+                    </button>
+                  )}
+                </div>
+              )}
+              <div className="flex items-center gap-1.5">
+                <Ctl onClick={() => seekBy(-5)} label="5 segons enrere"><RotateCcw className="w-4 h-4" /></Ctl>
+                <Ctl onClick={() => setPaused((p) => !p)} label={paused ? 'Reprendre' : 'Pausar'}>
+                  {paused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+                </Ctl>
+                <Ctl onClick={() => seekBy(5)} label="5 segons endavant"><RotateCw className="w-4 h-4" /></Ctl>
+                <Ctl onClick={() => setTrimOpen((o) => !o)} label="Retallar" active={trimOpen || play.trimmed} wide>
+                  <Scissors className="w-4 h-4" /> Retallar
+                </Ctl>
+                <span className="ml-1 text-xs tabular-nums text-white/70">{mmss(now)}</span>
+              </div>
+            </div>
+          )}
           <h2 className="text-xl font-bold leading-tight text-white drop-shadow">
             {play.title}
           </h2>
@@ -591,6 +710,10 @@ export default function Jugades({ db, playerName, onClose }) {
     setMarks(setCrop(id, crop));
   }, []);
 
+  const handleTrim = useCallback((id, start, end) => {
+    setMarks(setTrim(id, start, end));
+  }, []);
+
   const handleCycleFilter = () => {
     setFilterIndex((i) => (i + 1) % FILTERS.length);
     setActiveIndex(0);
@@ -760,7 +883,7 @@ export default function Jugades({ db, playerName, onClose }) {
           {visiblePlays.map((play, idx) => (
             <JugadaSlide
               key={play.id}
-              play={play}
+              play={withTrim(play, marks[play.id])}
               index={idx}
               isActive={idx === activeIndex}
               isDismissing={dismissingId === play.id}
@@ -778,6 +901,7 @@ export default function Jugades({ db, playerName, onClose }) {
               registerSlide={registerSlide}
               onSelectMark={handleSelectMark}
               onCommitCrop={handleCommitCrop}
+              onTrim={handleTrim}
             />
           ))}
         </div>

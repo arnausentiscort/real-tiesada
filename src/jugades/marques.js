@@ -5,44 +5,50 @@ const TABLE = 'jugades_marques';
 const VALID_MARKS = new Set(['mola', 'cagada', 'malgravada', 'no']);
 const EXPORT_MARKS = new Set(['mola', 'cagada', 'malgravada']);
 
-function clampCrop(value) {
+const clampCrop = (value) => {
   const num = Number(value);
   if (!Number.isFinite(num)) return 0.5;
-  const clamped = Math.max(0, Math.min(1, num));
-  return Math.round(clamped * 10000) / 10000;
-}
+  return Math.round(Math.max(0, Math.min(1, num)) * 10000) / 10000;
+};
 
-function toTimestampMs(value) {
-  if (typeof value === 'number') return value;
-  if (typeof value === 'string') {
-    const parsed = Date.parse(value);
-    return Number.isNaN(parsed) ? 0 : parsed;
-  }
-  return 0;
-}
+const sec = (v) => (Number.isFinite(Number(v)) && v !== null ? Math.max(0, Math.round(Number(v) * 10) / 10) : null);
+
+const toMs = (v) => {
+  const t = typeof v === 'number' ? v : Date.parse(v || '');
+  return Number.isNaN(t) ? 0 : t;
+};
+
+const toRow = (id, e) => ({
+  id,
+  mark: VALID_MARKS.has(e.mark) ? e.mark : null,
+  crop: clampCrop(e.crop),
+  start_s: sec(e.start),
+  end_s: sec(e.end),
+  updated_at: e.at || new Date().toISOString(),
+});
+
+const fromRow = (row) => ({
+  mark: VALID_MARKS.has(row.mark) ? row.mark : null,
+  crop: clampCrop(row.crop),
+  start: sec(row.start_s),
+  end: sec(row.end_s),
+  at: row.updated_at || new Date(0).toISOString(),
+});
 
 function saveLocal(marks) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(marks));
-  } catch {
-  }
+  } catch { /* sense espai: es queda en memòria */ }
 }
 
 function pushRemote(rows) {
   if (!supabase || !rows.length) return;
-  try {
-    Promise.resolve(
-      supabase.from(TABLE).upsert(rows, { onConflict: 'id' })
-    ).catch(() => {});
-  } catch {
-  }
+  Promise.resolve(supabase.from(TABLE).upsert(rows, { onConflict: 'id' })).catch(() => {});
 }
 
 export function loadMarks() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
   } catch {
     return {};
@@ -52,111 +58,57 @@ export function loadMarks() {
 export async function syncMarks() {
   const local = loadMarks();
   if (!supabase) return local;
-
   try {
-    const { data, error } = await supabase
-      .from(TABLE)
-      .select('id, mark, crop, updated_at');
-
+    const { data, error } = await supabase.from(TABLE).select('id, mark, crop, start_s, end_s, updated_at');
     if (error || !Array.isArray(data)) return local;
-
     const merged = { ...local };
-    const remoteIds = new Set();
+    const seen = new Set();
     const toPush = [];
-
     for (const row of data) {
       if (!row?.id) continue;
-      remoteIds.add(row.id);
-      const remoteEntry = {
-        mark: VALID_MARKS.has(row.mark) ? row.mark : null,
-        crop: clampCrop(row.crop),
-        at: row.updated_at || new Date(0).toISOString(),
-      };
-      const localEntry = local[row.id];
-
-      if (!localEntry || toTimestampMs(remoteEntry.at) >= toTimestampMs(localEntry.at)) {
-        merged[row.id] = remoteEntry;
-      } else {
-        toPush.push({
-          id: row.id,
-          mark: localEntry.mark ?? null,
-          crop: clampCrop(localEntry.crop),
-          updated_at: localEntry.at || new Date().toISOString(),
-        });
-      }
+      seen.add(row.id);
+      const remote = fromRow(row);
+      const mine = local[row.id];
+      if (!mine || toMs(remote.at) >= toMs(mine.at)) merged[row.id] = remote;
+      else toPush.push(toRow(row.id, mine));
     }
-
     for (const [id, entry] of Object.entries(local)) {
-      if (!remoteIds.has(id) && entry) {
-        toPush.push({
-          id,
-          mark: entry.mark ?? null,
-          crop: clampCrop(entry.crop),
-          updated_at: entry.at || new Date().toISOString(),
-        });
-      }
+      if (!seen.has(id) && entry) toPush.push(toRow(id, entry));
     }
-
     saveLocal(merged);
-    if (toPush.length > 0) pushRemote(toPush);
+    pushRemote(toPush);
     return merged;
   } catch {
     return local;
   }
 }
 
-export function setMark(id, mark) {
+function update(id, patch) {
   const marks = loadMarks();
-  const prev = marks[id] || {};
-  const nextMark = mark && VALID_MARKS.has(mark) ? mark : null;
-  const at = new Date().toISOString();
-  const entry = {
-    mark: nextMark,
-    crop: clampCrop(prev.crop),
-    at,
-  };
+  const entry = { ...(marks[id] || {}), ...patch, at: new Date().toISOString() };
   marks[id] = entry;
   saveLocal(marks);
-  pushRemote([{ id, mark: entry.mark, crop: entry.crop, updated_at: entry.at }]);
+  pushRemote([toRow(id, entry)]);
   return marks;
 }
 
-export function setCrop(id, crop) {
-  const marks = loadMarks();
-  const prev = marks[id] || {};
-  const at = new Date().toISOString();
-  const entry = {
-    mark: prev.mark && VALID_MARKS.has(prev.mark) ? prev.mark : null,
-    crop: clampCrop(crop),
-    at,
-  };
-  marks[id] = entry;
-  saveLocal(marks);
-  pushRemote([{ id, mark: entry.mark, crop: entry.crop, updated_at: entry.at }]);
-  return marks;
+export const setMark = (id, mark) => update(id, { mark: VALID_MARKS.has(mark) ? mark : null });
+export const setCrop = (id, crop) => update(id, { crop: clampCrop(crop) });
+export const setTrim = (id, start, end) => update(id, { start: sec(start), end: sec(end) });
+
+export function withTrim(play, entry) {
+  const start = entry?.start ?? play.start;
+  const end = entry?.end ?? play.end;
+  return { ...play, start, end: Math.max(end, start + 1), trimmed: entry?.start != null || entry?.end != null };
 }
 
 export function exportList(feed = [], marks = {}, playerName = '') {
-  const map = marks || {};
   const clips = [];
-
   for (const item of feed) {
-    const entry = map[item.id];
+    const entry = marks?.[item.id];
     if (!entry || !EXPORT_MARKS.has(entry.mark)) continue;
-    clips.push({
-      id: item.id,
-      youtubeId: item.youtubeId,
-      start: item.start,
-      end: item.end,
-      crop: clampCrop(entry.crop),
-      mark: entry.mark,
-      title: item.title,
-    });
+    const { start, end } = withTrim(item, entry);
+    clips.push({ id: item.id, youtubeId: item.youtubeId, start, end, crop: clampCrop(entry.crop), mark: entry.mark, title: item.title });
   }
-
-  return {
-    player: playerName || feed[0]?.players?.[0] || '',
-    generated: new Date().toISOString(),
-    clips,
-  };
+  return { player: playerName || feed[0]?.players?.[0] || '', generated: new Date().toISOString(), clips };
 }
