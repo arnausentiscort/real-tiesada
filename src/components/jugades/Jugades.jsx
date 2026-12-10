@@ -4,8 +4,8 @@ import {
   Smartphone,
   CloudOff,
   Download,
-  Heart,
-  Laugh,
+  ThumbsUp,
+  ThumbsDown,
   ListOrdered,
   Pause,
   Pencil,
@@ -50,8 +50,8 @@ function loadYTApi() {
 
 const FILTERS = [
   { key: 'totes', label: 'Marques' },
-  { key: 'mola', label: 'Mola' },
-  { key: 'cagada', label: 'Cagades' },
+  { key: 'mola', label: 'Bones' },
+  { key: 'cagada', label: 'Dolentes' },
   { key: 'malgravada', label: 'Mal gravades' },
   { key: 'arxivades', label: 'Arxivades' },
 ];
@@ -117,8 +117,8 @@ function EditSheet({ play, onInfo, onClose }) {
 }
 
 const ACTIONS = [
-  { key: 'mola', label: 'Mola', Icon: Heart },
-  { key: 'cagada', label: 'Cagada', Icon: Laugh },
+  { key: 'mola', label: 'Bona', Icon: ThumbsUp },
+  { key: 'cagada', label: 'Dolenta', Icon: ThumbsDown },
   { key: 'malgravada', label: 'Mal gravada', Icon: VideoOff },
   { key: 'no', label: 'No val', Icon: X },
 ];
