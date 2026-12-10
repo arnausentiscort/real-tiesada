@@ -61,12 +61,16 @@ export function loadMarks() {
   }
 }
 
+export let synced = false;
+
 export async function syncMarks() {
   const local = loadMarks();
+  synced = false;
   if (!supabase) return local;
   try {
     const { data, error } = await supabase.from(TABLE).select('id, mark, crop, start_s, end_s, title, kind, stars, updated_at');
     if (error || !Array.isArray(data)) return local;
+    synced = true;
     const merged = { ...local };
     const seen = new Set();
     const toPush = [];

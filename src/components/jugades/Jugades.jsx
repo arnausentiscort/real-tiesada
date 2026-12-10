@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronLeft,
+  CloudOff,
   Download,
   Heart,
   Laugh,
@@ -28,6 +29,7 @@ import {
   setInfo,
   setTrim,
   syncMarks,
+  synced,
   withTrim,
 } from '../../jugades/marques.js';
 
@@ -639,6 +641,7 @@ export default function Jugades({ db, playerName, onClose }) {
   const [filterIndex, setFilterIndex] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [muted, setMuted] = useState(true);
+  const [isSynced, setIsSynced] = useState(true);
   const [wide, setWide] = useState(() => localStorage.getItem('rt:jugades:mode') !== 'vertical');
   const toggleWide = () => setWide((w) => {
     localStorage.setItem('rt:jugades:mode', w ? 'vertical' : 'horitzontal');
@@ -706,7 +709,9 @@ export default function Jugades({ db, playerName, onClose }) {
   useEffect(() => {
     let mounted = true;
     syncMarks().then((merged) => {
-      if (mounted) setMarks(merged);
+      if (!mounted) return;
+      setMarks(merged);
+      setIsSynced(synced);
     });
     return () => {
       mounted = false;
@@ -920,6 +925,11 @@ export default function Jugades({ db, playerName, onClose }) {
                   ? `${Math.min(activeIndex + 1, visiblePlays.length)} / ${visiblePlays.length}`
                   : '0 / 0'}
               </div>
+              {!isSynced && (
+                <div className="flex items-center gap-1 text-[11px] text-[#E5C07B] leading-tight mt-0.5" title="Les marques i retalls no es comparteixen amb altres dispositius">
+                  <CloudOff className="w-3 h-3" /> Només en aquest navegador
+                </div>
+              )}
             </div>
           </div>
 
