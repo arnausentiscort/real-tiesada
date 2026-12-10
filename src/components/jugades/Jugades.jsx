@@ -661,12 +661,21 @@ export default function Jugades({ db, playerName, onClose }) {
   const [typeKey, setTypeKey] = useState('tots');
   const [starSnap, setStarSnap] = useState(null);
 
-  const byMark = useMemo(() => allPlays.filter((play) => {
+  const marked = useMemo(() => allPlays.filter((play) => {
     const m = marks[play.id]?.mark || null;
     if (currentFilter.key === 'totes') return m !== 'no';
     if (currentFilter.key === 'arxivades') return m === 'no';
     return m === currentFilter.key;
   }), [allPlays, marks, currentFilter.key]);
+
+  const splits = useMemo(() => [...new Set(allPlays.map((p) => p.split).filter(Boolean))].sort().reverse(), [allPlays]);
+  const [splitKey, setSplitKey] = useState(() => splits[0] || 'tots');
+  const splitCounts = useMemo(() => {
+    const c = { tots: marked.length };
+    for (const s of splits) c[s] = marked.filter((p) => p.split === s).length;
+    return c;
+  }, [marked, splits]);
+  const byMark = useMemo(() => (splitKey === 'tots' ? marked : marked.filter((p) => p.split === splitKey)), [marked, splitKey]);
 
   const kindOf = useCallback((play) => marks[play.id]?.kind || play.kind, [marks]);
 
@@ -688,6 +697,7 @@ export default function Jugades({ db, playerName, onClose }) {
     scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   };
   const pickType = (k) => { setTypeKey(k); goTop(); };
+  const pickSplit = (k) => { setSplitKey(k); setTypeKey('tots'); goTop(); };
   const toggleSort = () => {
     setStarSnap((s) => (s ? null : Object.fromEntries(Object.entries(marks).map(([id, e]) => [id, e?.stars || 0]))));
     goTop();
@@ -961,6 +971,16 @@ export default function Jugades({ db, playerName, onClose }) {
         </div>
         <div className="mx-auto flex items-center gap-1.5 px-2 pb-2 overflow-x-auto pointer-events-auto [&::-webkit-scrollbar]:hidden"
           style={{ maxWidth: Math.max(stageW, 480), scrollbarWidth: 'none' }}>
+          {splits.length > 1 && (
+            <div className="flex shrink-0 rounded-full bg-[#1E1E1E]/75 border border-white/15 p-0.5 mr-1">
+              {[...splits, 'tots'].map((k) => (
+                <button key={k} type="button" onClick={() => pickSplit(k)}
+                  className={`h-8 px-3 rounded-full text-xs font-semibold ${splitKey === k ? 'bg-[#E5C07B] text-[#121212]' : 'text-white/80'}`}>
+                  {k === 'tots' ? 'Tots' : k} <span className="opacity-60 tabular-nums">{splitCounts[k]}</span>
+                </button>
+              ))}
+            </div>
+          )}
           <button type="button" onClick={toggleSort} aria-label="Ordenar per valoració"
             className={`h-9 shrink-0 px-3 rounded-full text-xs font-medium border flex items-center gap-1.5 ${starSnap ? 'bg-[#E5C07B] text-[#121212] border-[#E5C07B]' : 'bg-[#1E1E1E]/75 text-white border-white/15'}`}>
             <ListOrdered className="w-3.5 h-3.5" /> Millors

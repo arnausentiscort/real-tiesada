@@ -243,6 +243,7 @@ export function buildFeed(db, playerName) {
       const play = {
         id: `${match.id}@${Math.round(primary.t)}`,
         matchId: match.id,
+        split: match.split || null,
         youtubeId: match.youtubeId,
         time: primary.time,
         t: primary.t + offset,
