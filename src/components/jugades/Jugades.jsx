@@ -4,7 +4,10 @@ import {
   Download,
   Heart,
   Laugh,
+  ListOrdered,
   Pause,
+  Pencil,
+  Star,
   Play,
   RotateCcw,
   RotateCw,
@@ -16,12 +19,13 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { buildFeed } from '../../jugades/feed.js';
+import { buildFeed, KINDS } from '../../jugades/feed.js';
 import {
   exportList,
   loadMarks,
   setCrop,
   setMark,
+  setInfo,
   setTrim,
   syncMarks,
   withTrim,
@@ -42,12 +46,72 @@ function loadYTApi() {
 }
 
 const FILTERS = [
-  { key: 'totes', label: 'Totes' },
+  { key: 'totes', label: 'Marques' },
   { key: 'mola', label: 'Mola' },
   { key: 'cagada', label: 'Cagades' },
   { key: 'malgravada', label: 'Mal gravades' },
   { key: 'arxivades', label: 'Arxivades' },
 ];
+
+const TYPES = [
+  { key: 'tots', label: 'Totes' },
+  { key: 'gol', label: 'Gols', kinds: ['gol'] },
+  { key: 'assistencia', label: 'Assistències', kinds: ['assistencia'] },
+  { key: 'passada', label: 'Passades clau', kinds: ['passada'] },
+  { key: 'xut', label: 'Xuts', kinds: ['pal', 'porta', 'fora'] },
+  { key: 'regat', label: 'Regats', kinds: ['regat'] },
+  { key: 'sortida', label: 'Sortides jugant', kinds: ['sortida'] },
+  { key: 'moment', label: 'Moments', kinds: ['moment'] },
+];
+
+const STARS = ['', 'Bona', 'Molt bona', 'Top'];
+
+const typing = (e) => ['INPUT', 'TEXTAREA'].includes(e.target?.tagName);
+
+function EditSheet({ play, onInfo, onClose }) {
+  const [title, setTitle] = useState(play.title === play.autoTitle ? '' : play.title);
+  const save = (info) => onInfo(play.id, info);
+  const close = () => {
+    save({ title: title.trim() || null });
+    onClose();
+  };
+  return (
+    <div className="absolute inset-0 z-40 flex items-end bg-black/50" onClick={(e) => { e.stopPropagation(); close(); }}>
+      <div className="w-full max-h-[80%] overflow-y-auto rounded-t-3xl bg-[#1E1E1E] border-t border-white/10 p-5 pb-8 flex flex-col gap-5"
+        onClick={(e) => e.stopPropagation()}>
+        <label className="flex flex-col gap-2">
+          <span className="text-sm text-white/60">Títol</span>
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={play.autoTitle} maxLength={70}
+            onKeyDown={(e) => { if (e.key === 'Enter') close(); }}
+            className="h-12 rounded-xl bg-[#121212] border border-white/15 px-4 text-base text-white placeholder:text-white/35 focus:outline-none focus:border-[#E5C07B]" />
+        </label>
+        <div className="flex flex-col gap-2">
+          <span className="text-sm text-white/60">Tipus</span>
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(KINDS).map(([k, label]) => (
+              <button key={k} type="button" onClick={() => save({ kind: k })}
+                className={`h-11 px-4 rounded-full text-sm border ${play.kind === k ? 'bg-[#E5C07B] text-[#121212] border-[#E5C07B] font-semibold' : 'bg-[#121212] text-white border-white/15'}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <span className="text-sm text-white/60">Valoració{play.stars ? ` · ${STARS[play.stars]}` : ''}</span>
+          <div className="flex gap-1">
+            {[1, 2, 3].map((n) => (
+              <button key={n} type="button" onClick={() => save({ stars: play.stars === n ? 0 : n })} aria-label={STARS[n]}
+                className="w-12 h-12 flex items-center justify-center">
+                <Star className={`w-8 h-8 ${n <= play.stars ? 'text-[#E5C07B] fill-[#E5C07B]' : 'text-white/30'}`} />
+              </button>
+            ))}
+          </div>
+        </div>
+        <button type="button" onClick={close} className="h-12 rounded-full bg-[#E5C07B] text-[#121212] font-bold">Fet</button>
+      </div>
+    </div>
+  );
+}
 
 const ACTIONS = [
   { key: 'mola', label: 'Mola', Icon: Heart },
@@ -270,12 +334,14 @@ function JugadaSlide({
   onSelectMark,
   onCommitCrop,
   onTrim,
+  onInfo,
 }) {
   const [draftCrop, setDraftCrop] = useState(savedCrop);
   const [paused, setPaused] = useState(false);
   const [playerReady, setPlayerReady] = useState(false);
   const [now, setNow] = useState(play.start);
   const [trimOpen, setTrimOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const gestureRef = useRef(null);
   const apiRef = useRef(null);
   const progress = clamp((now - play.start) / Math.max(1, play.end - play.start), 0, 1);
@@ -298,7 +364,7 @@ function JugadaSlide({
   useEffect(() => {
     if (!isActive) return undefined;
     const onKey = (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
       if (e.key === ' ') { e.preventDefault(); setPaused((p) => !p); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); seekBy(-5); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); seekBy(5); }
@@ -316,6 +382,7 @@ function JugadaSlide({
       setPaused(false);
       setPlayerReady(false);
       setTrimOpen(false);
+      setEditOpen(false);
       setNow(play.start);
     }
   }, [isActive]);
@@ -491,8 +558,13 @@ function JugadaSlide({
               </div>
             </div>
           )}
-          <h2 className="text-xl font-bold leading-tight text-white drop-shadow">
-            {play.title}
+          <h2 className="text-xl font-bold leading-tight text-white drop-shadow flex items-center gap-2">
+            <span>{play.title}</span>
+            {play.stars > 0 && (
+              <span className="flex shrink-0" aria-label={STARS[play.stars]}>
+                {Array.from({ length: play.stars }, (_, i) => <Star key={i} className="w-4 h-4 text-[#E5C07B] fill-[#E5C07B]" />)}
+              </span>
+            )}
           </h2>
           {play.subtitle && (
             <p className="text-xs text-white/75 mt-1 tracking-wide">
@@ -507,6 +579,14 @@ function JugadaSlide({
         </div>
 
         <div className="absolute right-3 bottom-7 z-30 flex flex-col items-center gap-3.5">
+          <button type="button" onClick={(e) => { e.stopPropagation(); setEditOpen(true); }}
+            className="flex flex-col items-center gap-1 min-w-[48px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C07B] rounded-xl"
+            aria-label="Editar">
+            <span className={`w-12 h-12 rounded-full flex items-center justify-center border ${play.stars || play.title !== play.autoTitle ? 'bg-[#1E1E1E] text-[#E5C07B] border-[#E5C07B]/60' : 'bg-[#1E1E1E]/80 text-white border-white/15'}`}>
+              <Pencil className="w-5 h-5" strokeWidth={2} />
+            </span>
+            <span className="text-[11px] font-medium leading-none text-white drop-shadow">Editar</span>
+          </button>
           {ACTIONS.map(({ key, label, Icon }) => {
             const active = mark === key;
             return (
@@ -539,6 +619,8 @@ function JugadaSlide({
             );
           })}
         </div>
+
+        {editOpen && <EditSheet play={play} onInfo={onInfo} onClose={() => setEditOpen(false)} />}
 
         <div className="absolute inset-x-0 bottom-0 z-30 h-[3px] bg-white/20 pointer-events-none">
           <div
@@ -576,14 +658,40 @@ export default function Jugades({ db, playerName, onClose }) {
 
   const currentFilter = FILTERS[filterIndex];
 
+  const [typeKey, setTypeKey] = useState('tots');
+  const [starSnap, setStarSnap] = useState(null);
+
+  const byMark = useMemo(() => allPlays.filter((play) => {
+    const m = marks[play.id]?.mark || null;
+    if (currentFilter.key === 'totes') return m !== 'no';
+    if (currentFilter.key === 'arxivades') return m === 'no';
+    return m === currentFilter.key;
+  }), [allPlays, marks, currentFilter.key]);
+
+  const kindOf = useCallback((play) => marks[play.id]?.kind || play.kind, [marks]);
+
+  const typeCounts = useMemo(() => {
+    const c = {};
+    for (const t of TYPES) c[t.key] = t.kinds ? byMark.filter((p) => t.kinds.includes(kindOf(p))).length : byMark.length;
+    return c;
+  }, [byMark, kindOf]);
+
   const visiblePlays = useMemo(() => {
-    return allPlays.filter((play) => {
-      const m = marks[play.id]?.mark || null;
-      if (currentFilter.key === 'totes') return m !== 'no';
-      if (currentFilter.key === 'arxivades') return m === 'no';
-      return m === currentFilter.key;
-    });
-  }, [allPlays, marks, currentFilter.key]);
+    const t = TYPES.find((x) => x.key === typeKey);
+    const list = t?.kinds ? byMark.filter((p) => t.kinds.includes(kindOf(p))) : byMark;
+    if (!starSnap) return list;
+    return [...list].sort((a, b) => (starSnap[b.id] || 0) - (starSnap[a.id] || 0));
+  }, [byMark, typeKey, kindOf, starSnap]);
+
+  const goTop = () => {
+    setActiveIndex(0);
+    scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+  };
+  const pickType = (k) => { setTypeKey(k); goTop(); };
+  const toggleSort = () => {
+    setStarSnap((s) => (s ? null : Object.fromEntries(Object.entries(marks).map(([id, e]) => [id, e?.stars || 0]))));
+    goTop();
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -714,6 +822,10 @@ export default function Jugades({ db, playerName, onClose }) {
     setMarks(setTrim(id, start, end));
   }, []);
 
+  const handleInfo = useCallback((id, info) => {
+    setMarks(setInfo(id, info));
+  }, []);
+
   const handleCycleFilter = () => {
     setFilterIndex((i) => (i + 1) % FILTERS.length);
     setActiveIndex(0);
@@ -723,7 +835,8 @@ export default function Jugades({ db, playerName, onClose }) {
   };
 
   const handleDownload = () => {
-    const payload = exportList(allPlays, marks, playerName);
+    const p = db?.roster?.find((r) => r.name === playerName) || {};
+    const payload = exportList(allPlays, marks, { name: playerName, shirtName: p.shirtName || playerName, number: p.number ?? null, photo: p.photo || null });
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: 'application/json',
     });
@@ -739,7 +852,7 @@ export default function Jugades({ db, playerName, onClose }) {
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose?.();
@@ -846,6 +959,19 @@ export default function Jugades({ db, playerName, onClose }) {
             </button>
           </div>
         </div>
+        <div className="mx-auto flex items-center gap-1.5 px-2 pb-2 overflow-x-auto pointer-events-auto [&::-webkit-scrollbar]:hidden"
+          style={{ maxWidth: Math.max(stageW, 480), scrollbarWidth: 'none' }}>
+          <button type="button" onClick={toggleSort} aria-label="Ordenar per valoració"
+            className={`h-9 shrink-0 px-3 rounded-full text-xs font-medium border flex items-center gap-1.5 ${starSnap ? 'bg-[#E5C07B] text-[#121212] border-[#E5C07B]' : 'bg-[#1E1E1E]/75 text-white border-white/15'}`}>
+            <ListOrdered className="w-3.5 h-3.5" /> Millors
+          </button>
+          {TYPES.filter((t) => t.key === 'tots' || typeCounts[t.key] > 0 || t.key === typeKey).map((t) => (
+            <button key={t.key} type="button" onClick={() => pickType(t.key)}
+              className={`h-9 shrink-0 px-3 rounded-full text-xs font-medium border ${typeKey === t.key ? 'bg-white text-[#121212] border-white' : 'bg-[#1E1E1E]/75 text-white border-white/15'}`}>
+              {t.label} <span className="opacity-60 tabular-nums">{typeCounts[t.key]}</span>
+            </button>
+          ))}
+        </div>
       </header>
 
       {visiblePlays.length === 0 ? (
@@ -902,6 +1028,7 @@ export default function Jugades({ db, playerName, onClose }) {
               onSelectMark={handleSelectMark}
               onCommitCrop={handleCommitCrop}
               onTrim={handleTrim}
+              onInfo={handleInfo}
             />
           ))}
         </div>

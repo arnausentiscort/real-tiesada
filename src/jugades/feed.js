@@ -11,6 +11,7 @@ export const KINDS = {
   fora: 'Xut fora',
   passada: 'Passada clau',
   regat: 'Regat',
+  sortida: 'Sortida jugant',
   moment: 'Moment',
 };
 
@@ -21,6 +22,7 @@ const WEIGHTS = {
   porta: 55,
   regat: 45,
   passada: 40,
+  sortida: 50,
   moment: 35,
   fora: 20,
 };
@@ -225,6 +227,7 @@ export function buildFeed(db, playerName) {
         matchId: match.id,
         youtubeId: match.youtubeId,
         time: primary.time,
+        t: primary.t + offset,
         start,
         end,
         kind: primary.kind,

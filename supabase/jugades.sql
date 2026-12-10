@@ -4,6 +4,9 @@ create table if not exists jugades_marques (
   crop real default 0.5,
   start_s real,
   end_s real,
+  title text,
+  kind text,
+  stars int default 0,
   updated_at timestamptz default now()
 );
 
