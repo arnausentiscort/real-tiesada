@@ -495,8 +495,8 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
   }).filter(r => r.campSecs > 0 || r.gkSecs > 0);
 
   // Stats avançades
-  const goalsPerNinety = minSecs > 0 ? ((goals / minSecs) * 90 * 60).toFixed(2) : '0.00';
-  const savesPerNinety = gkSecs > 0 ? ((saves / gkSecs) * 90 * 60).toFixed(1) : '0.0';
+  const goalsPerNinety = minSecs > 0 ? ((goals / minSecs) * 50 * 60).toFixed(2) : '0.00';
+  const savesPerNinety = gkSecs > 0 ? ((saves / gkSecs) * 50 * 60).toFixed(1) : '0.0';
   const defEff = campSecs > 0 ? (ga / (campSecs / 60 / 20)).toFixed(2) : '0.00'; // gols encaixats per 20 min al camp
 
   // Moments
@@ -621,7 +621,7 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                   {!isGK && (
                     <div className="rounded-xl p-3" style={{background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)'}}>
                       <div className="text-lg font-black" style={{color:'#F59E0B'}}>{goalsPerNinety}</div>
-                      <div className="text-[9px] mt-0.5" style={{color:'rgba(255,255,255,0.35)'}}>Gols per 90 min</div>
+                      <div className="text-[9px] mt-0.5" style={{color:'rgba(255,255,255,0.35)'}}>Gols per 50 min</div>
                     </div>
                   )}
                   <div className="rounded-xl p-3" style={{background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)'}}>
@@ -641,7 +641,7 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                   {isGK && gkSecs > 0 && (
                     <div className="rounded-xl p-3" style={{background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)'}}>
                       <div className="text-lg font-black" style={{color:'#10B981'}}>{savesPerNinety}</div>
-                      <div className="text-[9px] mt-0.5" style={{color:'rgba(255,255,255,0.35)'}}>Aturades per 90 min</div>
+                      <div className="text-[9px] mt-0.5" style={{color:'rgba(255,255,255,0.35)'}}>Aturades per 50 min</div>
                     </div>
                   )}
                 </div>
