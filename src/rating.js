@@ -1,0 +1,97 @@
+// Valoració dels jugadors de camp (plantilla). Tot per 50 minuts jugats i comparat amb la mitjana de la plantilla:
+// per sobre suma, per sota resta. Amb pocs minuts, el valor s'acosta a la mitjana (no hi ha bonus per jugar més).
+// Decisions d'Arnau (14/12/2026): regats fora de la nota; tirs = tots, els a porta/pal valen el doble; defensa amb pesos;
+// pèrdua perillosa fora; el porter, a part.
+import { calcMatchStats } from './utils.js';
+import { DEFENSE_WEIGHT } from './defensa.js';
+
+export const RATING = {
+  centre: 70,        // nota d'un jugador exactament a la mitjana
+  punts: 12,         // punts per cada desviació estàndard
+  frenMinuts: 100,   // "minuts virtuals" a la mitjana: amb menys d'aquests minuts pesa més la mitjana
+  frenEquip: 200,    // la diferència de gols és la dada més sorollosa: frè més fort
+  minDefensaPle: 150, // minuts apuntats de defensa (de mitjana per jugador) per tenir-hi tota la confiança
+  minMinuts: 60,     // amb menys minuts jugats no es dona nota (mostra massa petita)
+  blocs: { atac: 0.45, defensa: 0.40, equip: 0.15 },
+  atac: { gols: 0.35 + 0.05, assist: 0.25, xuts: 0.20, passClau: 0.15 }, // gols 40, assist. 25, xuts 20, pas clau 15
+  xutFora: 0.5,      // un xut fora val la meitat d'un a porta o al pal
+};
+
+const cache = new WeakMap();
+const mean = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+
+export function buildRatings(db, format) {
+  if (cache.has(db)) return cache.get(db);
+  const names = db.roster.filter(p => p.position !== 'Porter' && p.status !== 'baixa').map(p => p.name);
+  const R = Object.fromEntries(names.map(n => [n, { min: 0, minDef: 0, g: 0, a: 0, xuts: 0, kp: 0, gf: 0, ga: 0, def: 0 }]));
+  let hiHaDefensa = false;
+
+  for (const m of db.matches) {
+    const hasDef = Object.keys(m.defense || {}).length > 0;
+    if (hasDef) hiHaDefensa = true;
+    const { totals } = calcMatchStats(m, format);
+    for (const n of names) {
+      const mn = (totals[n] || 0) / 60;
+      R[n].min += mn;
+      if (hasDef) R[n].minDef += mn;
+    }
+    for (const g of m.events?.goals || []) {
+      if (g.type === 'favor') {
+        if (R[g.scorer]) R[g.scorer].g++;
+        if (g.assist && R[g.assist]) R[g.assist].a++;
+      }
+      for (const p of g.onPitch || []) if (R[p]) { if (g.type === 'favor') R[p].gf++; else R[p].ga++; }
+    }
+    for (const [n, evs] of Object.entries(m.shots || {}))
+      if (R[n]) R[n].xuts += evs.reduce((a, e) => a + (e.onTarget || e.post ? 1 : RATING.xutFora), 0);
+    for (const [n, evs] of Object.entries(m.keyPasses || {})) if (R[n]) R[n].kp += evs.length;
+    for (const [n, evs] of Object.entries(m.defense || {}))
+      if (R[n]) R[n].def += evs.reduce((a, e) => a + (DEFENSE_WEIGHT[e.type] ?? 1), 0);
+  }
+
+  // Una mètrica per 50 min, acostada a la mitjana segons els minuts, i en desviacions respecte a la plantilla
+  const zscores = (valor, minuts, tots, K = RATING.frenMinuts) => {
+    const jug = tots.filter(n => R[n][minuts] > 0);
+    const totalMin = jug.reduce((a, n) => a + R[n][minuts], 0);
+    const mu = totalMin ? jug.reduce((a, n) => a + valor(R[n]), 0) * 50 / totalMin : 0;
+    const adj = Object.fromEntries(tots.map(n => {
+      const mn = R[n][minuts];
+      return [n, ((valor(R[n]) + mu * K / 50) * 50) / (mn + K)];
+    }));
+    const m0 = mean(jug.map(n => adj[n]));
+    const sd = Math.sqrt(mean(jug.map(n => (adj[n] - m0) ** 2))) || 1;
+    return Object.fromEntries(tots.map(n => [n, R[n][minuts] > 0 ? Math.max(-2.5, Math.min(2.5, (adj[n] - m0) / sd)) : 0]));
+  };
+
+  const zG = zscores(r => r.g, 'min', names);
+  const zA = zscores(r => r.a, 'min', names);
+  const zX = zscores(r => r.xuts, 'min', names);
+  const zK = zscores(r => r.kp, 'min', names);
+  const zE = zscores(r => r.gf - r.ga, 'min', names, RATING.frenEquip);
+  const zD = hiHaDefensa ? zscores(r => r.def, 'minDef', names) : null;
+  // Confiança de la defensa: amb pocs partits apuntats (poca mostra) pesa poc; arriba al 100 % quan cada jugador
+  // té de mitjana RATING.minDefensaPle minuts apuntats. Així un sol partit no mou la nota com si fos tota la temporada.
+  const amb = names.filter(n => R[n].minDef > 0);
+  const confDef = Math.min(1, (amb.reduce((a, n) => a + R[n].minDef, 0) / (amb.length || 1)) / RATING.minDefensaPle);
+
+  const w = RATING.blocs, a = RATING.atac;
+  // Si encara no hi ha defensa apuntada enlloc, el seu pes es reparteix entre atac i equip
+  const wAtac = zD ? w.atac : w.atac / (w.atac + w.equip), wEq = zD ? w.equip : w.equip / (w.atac + w.equip), wDef = zD ? w.defensa : 0;
+
+  const out = {};
+  for (const n of names) {
+    const atac = a.gols * zG[n] + a.assist * zA[n] + a.xuts * zX[n] + a.passClau * zK[n];
+    // Els pesos es reescalen perquè sumin 1: com més defensa apuntada (confDef), més pesa; mentrestant, atac i equip omplen el buit
+    const wD = wDef * confDef, total = wAtac + wEq + wD;
+    const z = (wAtac * atac + wEq * zE[n] + wD * (zD && R[n].minDef > 0 ? zD[n] : 0)) / total;
+    out[n] = {
+      defensaMin: Math.round(R[n].minDef),
+      rating: R[n].min >= RATING.minMinuts ? Math.min(99, Math.max(50, Math.round(RATING.centre + RATING.punts * z))) : null,
+      blocs: { atac, equip: zE[n], defensa: zD ? zD[n] : null },
+    };
+  }
+  out._meta = { partitsDefensa: db.matches.filter(m => Object.keys(m.defense || {}).length > 0).length, partits: db.matches.length,
+    pendents: db.matches.filter(m => !Object.keys(m.defense || {}).length).map(m => String(m.jornada || '').replace('Jornada ', 'J')) };
+  cache.set(db, out);
+  return out;
+}

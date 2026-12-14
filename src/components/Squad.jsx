@@ -3,6 +3,7 @@ import { calcGlobalStats, calcGoalkeeperStints, calcMatchStats, formatTime, pars
 import { useSeason } from '../SeasonContext.jsx';
 import { Play } from 'lucide-react';
 import { goTo } from '../router.js';
+import { buildRatings } from '../rating.js';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -75,8 +76,10 @@ const POS_CONFIG = {
 };
 
 // ── Calcula rating 0-99 ───────────────────────────────────────────
-function calcRating(player, stats) {
+// Jugadors de camp: src/rating.js (per 50 min, comparat amb la plantilla). Porter: fórmula pròpia, a part.
+function calcRating(player, stats, db) {
   const isGK = player.position === 'Porter';
+  if (!isGK) return buildRatings(db)[player.name]?.rating ?? null;
   const goals    = stats.topScorers.find(([n])=>n===player.name)?.[1] || 0;
   const assists  = stats.topAssists.find(([n])=>n===player.name)?.[1] || 0;
   const minSecs  = stats.totalMinutes.find(([n])=>n===player.name)?.[1] || 0;
@@ -106,6 +109,7 @@ function calcRating(player, stats) {
 
 // ── Color del rating ──────────────────────────────────────────────
 function ratingColor(r) {
+  if (r == null) return '#6B7280';
   if (r >= 85) return '#FFD700';
   if (r >= 75) return '#C0C0C0';
   if (r >= 65) return '#CD7F32';
@@ -114,6 +118,7 @@ function ratingColor(r) {
 
 // Marc de la carta segons la valoració: or, plata, bronze o res
 function cardTier(r) {
+  if (r == null) return null;
   if (r >= 85) return { color: '#FFD700', glow: 'rgba(255,215,0,0.35)', shine: true };
   if (r >= 75) return { color: '#C8CCD2', glow: 'rgba(200,204,210,0.22)', shine: false };
   if (r >= 65) return { color: '#CD7F32', glow: 'rgba(205,127,50,0.20)', shine: false };
@@ -156,7 +161,7 @@ function PlayerCard({ player, stats, onClick, db }) {
   const [flipped,  setFlipped]  = useState(false);
   const [hovered,  setHovered]  = useState(false);
   const pos = POS_CONFIG[player.position] || POS_CONFIG['Migcampista'];
-  const rating = useMemo(() => calcRating(player, stats), [player, stats]);
+  const rating = useMemo(() => calcRating(player, stats, db), [player, stats, db]);
   const rColor = ratingColor(rating);
   const goals    = stats.topScorers.find(([n])=>n===player.name)?.[1] || 0;
   const assists  = stats.topAssists.find(([n])=>n===player.name)?.[1] || 0;
@@ -231,7 +236,7 @@ function PlayerCard({ player, stats, onClick, db }) {
 
           <div className="absolute top-3 left-3 flex flex-col items-center">
             <div className="text-2xl font-black leading-none" style={{color: rColor, textShadow:`0 0 20px ${rColor}60`}}>
-              {rating}
+              {rating ?? "—"}
             </div>
             <div className="text-[8px] font-bold mt-0.5" style={{color: pos.accent}}>{pos.badge}</div>
           </div>
@@ -302,7 +307,7 @@ function PlayerCard({ player, stats, onClick, db }) {
             </div>
 
             <div className="flex items-center gap-3 mb-4 p-3 rounded-xl" style={{background:'rgba(255,255,255,0.04)'}}>
-              <div className="text-4xl font-black" style={{color: rColor, textShadow:`0 0 30px ${rColor}50`}}>{rating}</div>
+              <div className="text-4xl font-black" style={{color: rColor, textShadow:`0 0 30px ${rColor}50`}}>{rating ?? "—"}</div>
               <div>
                 <div className="text-[9px] font-bold" style={{color:'rgba(255,255,255,0.4)'}}>RATING</div>
                 <div className="flex gap-0.5 mt-1">
@@ -460,7 +465,7 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
   });
   const pos = POS_CONFIG[player.position] || POS_CONFIG['Migcampista'];
   const isGK = player.position === 'Porter';
-  const rating = calcRating(player, stats);
+  const rating = calcRating(player, stats, db);
   const rColor = ratingColor(rating);
 
   const goals    = stats.topScorers.find(([n])=>n===player.name)?.[1] || 0;
@@ -541,8 +546,15 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
           {/* Rating badge */}
           <div className="absolute top-4 left-4 flex flex-col items-center px-3 py-2 rounded-2xl"
             style={{background:'rgba(0,0,0,0.75)', border:`1px solid ${rColor}50`, backdropFilter:'blur(12px)'}}>
-            <span className="text-3xl font-black leading-none" style={{color:rColor}}>{rating}</span>
+            <span className="text-3xl font-black leading-none" style={{color:rColor}}>{rating ?? "—"}</span>
             <span className="text-[8px] font-bold mt-0.5" style={{color:pos.accent}}>{pos.badge}</span>
+            {!isGK && rating != null && (
+              <span className="text-[7px] text-gray-500 mt-1 text-center leading-tight">
+                {(buildRatings(db)[player.name]?.defensaMin || 0) > 0
+                  ? `defensa: ${buildRatings(db)[player.name].defensaMin} min apuntats`
+                  : 'defensa: mitjana de l\'equip'}
+              </span>
+            )}
           </div>
 
           {/* Info jugador (visible a mòbil sota la foto, a desktop a baix del panel) */}
@@ -946,6 +958,14 @@ export default function Squad() {
         <h2 className="text-3xl font-black text-white mb-1">La Plantilla</h2>
         <p className="text-gray-500 text-sm">{activeRoster.length} jugadors · Clica per girar · Usa el botó per veure el perfil</p>
       </div>
+
+      {/* Com es calcula la valoració */}
+      {(() => { const meta = buildRatings(DATABASE)._meta; return (
+        <p className="text-[10px] text-gray-500 leading-relaxed mb-4 max-w-2xl">
+          <b className="text-gray-400">Valoració</b> (jugadors de camp): atac 45 % · defensa 40 % · equip 15 %, tot per 50 minuts i comparat amb la mitjana de la plantilla
+          (70 = mitjana; per sobre suma, per sota resta). La defensa només està apuntada a {meta.partitsDefensa} de {meta.partits} partits:
+          de moment hi pesa poc, i qui no hi era té la mitjana de l'equip. Anirà pesant més a mesura que s'apunti. Sense nota amb menys de 60 minuts.
+        </p>); })()}
 
       {/* Filtre per posició */}
       <div className="flex gap-1.5 mb-6 flex-wrap">

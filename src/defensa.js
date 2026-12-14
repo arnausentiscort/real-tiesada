@@ -44,3 +44,7 @@ export const countDefense = (map) => {
   Object.values(map || {}).forEach(evs => (evs || []).forEach(e => { if (out[e.type] !== undefined) out[e.type]++; }));
   return out;
 };
+
+// Pes de cada acció a la valoració de la plantilla. Proporcional al valor en gols (1 gol = 1): salvada de gol 0,9,
+// salvada 0,45, recuperació per acció 0,2 (una mica més que un pas clau, 0,15), resta 0,05. Per a la pèrdua perillosa: fora de la nota.
+export const DEFENSE_WEIGHT = { salvadaGol: 20, salvada: 10, recAccio: 4, recPos: 1, despeig: 1, inter: 1, presio: 1, perdua: 0 };
