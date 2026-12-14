@@ -11,6 +11,7 @@ export const RATING = {
   frenMinuts: 100,   // "minuts virtuals" a la mitjana: amb menys d'aquests minuts pesa més la mitjana
   frenEquip: 200,    // la diferència de gols és la dada més sorollosa: frè més fort
   minDefensaPle: 150, // minuts apuntats de defensa (de mitjana per jugador) per tenir-hi tota la confiança
+  solAtac: -0.3,     // el bloc d'atac no pot baixar de -0,3 desviacions (≈ -2 punts a la nota)
   minMinuts: 60,     // amb menys minuts jugats no es dona nota (mostra massa petita)
   blocs: { atac: 0.45, defensa: 0.40, equip: 0.15 },
   atac: { gols: 0.35 + 0.05, assist: 0.25, xuts: 0.20, passClau: 0.15 }, // gols 40, assist. 25, xuts 20, pas clau 15
@@ -82,7 +83,9 @@ export function buildRatings(db, format) {
 
   const out = {};
   for (const n of names) {
-    const atac = a.gols * zG[n] + a.assist * zA[n] + a.xuts * zX[n] + a.passClau * zK[n];
+    // Sòl al càstig d'atac: no marcar no hauria de restar gaire (els gols són rars i la posició canvia de partit a partit).
+    // Els premis per dalt no tenen límit (fins a +2,5 desviacions).
+    const atac = Math.max(RATING.solAtac, a.gols * zG[n] + a.assist * zA[n] + a.xuts * zX[n] + a.passClau * zK[n]);
     // Els pesos es reescalen perquè sumin 1: com més defensa apuntada (confDef), més pesa; mentrestant, atac i equip omplen el buit
     const wD = wDef * confDef, total = wAtac + wEq + wD;
     const z = (wAtac * atac + wEq * zE[n] + wD * (zD && R[n].minDef > 0 ? zD[n] : 0)) / total;
