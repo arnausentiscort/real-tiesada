@@ -9,22 +9,27 @@ export const DEFENSE_TYPES = [
     hint: 'Està ben col·locat a propòsit (tanca la línia de passada) i la pilota li arriba per això.' },
   { key: 'despeig',    label: 'Despeig',                 short: 'Despeig',      color: '#61AFEF',
     hint: 'Allunya la pilota del perill sense buscar company: fora, amunt o lluny, a prop de la nostra àrea.' },
+  { key: 'inter',      label: 'Intercepció',             short: 'Intercepció',  color: '#A78BFA',
+    hint: 'Talla una passada o jugada (ben col·locat o s\'avança) però no ens quedem la pilota: queda morta, la recupera el rival o surt.' },
   { key: 'salvada',    label: 'Salvada',                 short: 'Salvada',      color: '#E5C07B',
     hint: 'Tir clar del rival que evita un jugador de camp, però el porter encara tenia opcions de parar-lo.' },
   { key: 'salvadaGol', label: 'Salvada de gol',          short: 'Salv. gol',    color: '#E8833A',
     hint: 'Si no hi és, és gol quasi segur (porter superat, pilota entrant, porteria buida).' },
-  { key: 'perdua',     label: 'Pèrdua perillosa',        short: 'Pèrdua',       color: '#C0392B',
+  { key: 'perdua',     label: 'Pèrdua perillosa',        short: 'Pèrdua',       color: '#C0392B', fora: true,
     hint: 'Un error nostre (mal passe, pilota perduda) acaba en tir o gol del rival.' },
 ];
+
+// La pèrdua perillosa va a part: no és una acció defensiva i no suma al total de defensa
+export const DEFENSE_GOOD = DEFENSE_TYPES.filter(t => !t.fora);
 
 export const DEFENSE_KEYS = DEFENSE_TYPES.map(t => t.key);
 export const defenseType = (key) => DEFENSE_TYPES.find(t => t.key === key);
 
 // Passos per decidir (es mostren al mode admin)
 export const DEFENSE_GUIDE = [
-  'Si el jugador no actua, el rival té un tir clar al següent toc? NO → recuperació o despeig. SÍ → salvada.',
+  'Si el jugador no actua, el rival té un tir clar al següent toc? NO → recuperació, intercepció o despeig. SÍ → salvada.',
   'Salvada: era gol quasi segur (porter ja superat)? SÍ → salvada de gol. NO → salvada.',
-  'Recuperació: el jugador fa un moviment per treure-la → per acció. Estava clarament a la línia de passada → per posició.',
+  'Si ens quedem la pilota: recuperació (per acció si fa un moviment; per posició si estava clarament a la línia de passada). Si no ens la quedem però el tall és bo: intercepció.',
   'Si la pilota arriba regalada i no cobria res: no s\'apunta. Si dubtes entre salvada i recuperació: recuperació.',
 ];
 

@@ -203,19 +203,24 @@ function DefenseType({ player, sn, onSave }) {
   useKeys(Object.fromEntries(DEFENSE_TYPES.map((t, i) => [String(i + 1), () => onSave(t.key)])), []);
   return <>
     <p className="text-sm text-white">Defensa d'en <b className="text-[#10B981]">{sn(player)}</b></p>
-    <div className="grid grid-cols-2 gap-2">
-      {DEFENSE_TYPES.map((t, i) => (
-        <button key={t.key} onClick={() => onSave(t.key)}
-          className="text-left px-3 py-2.5 rounded-xl border bg-white/[0.04] hover:bg-white/[0.09] transition-all"
-          style={{ borderColor: `${t.color}55` }}>
-          <span className="flex items-center gap-2">
-            <span className="text-xs font-bold flex-1" style={{ color: t.color }}>{t.label}</span>
-            <kbd className="text-[10px] font-mono text-gray-500 border border-white/10 rounded px-1.5 py-0.5">{i + 1}</kbd>
-          </span>
-          <span className="block text-[9px] text-gray-500 leading-snug mt-1">{t.hint}</span>
-        </button>
-      ))}
-    </div>
+    {[DEFENSE_TYPES.filter(t => !t.fora), DEFENSE_TYPES.filter(t => t.fora)].map((grup, gi) => (
+      <div key={gi} className={gi ? 'pt-2 mt-1 border-t border-white/10' : ''}>
+        {gi === 1 && <p className="text-[9px] text-gray-600 uppercase tracking-wider mb-1.5">A part (no és defensa)</p>}
+        <div className="grid grid-cols-2 gap-2">
+          {grup.map(t => (
+            <button key={t.key} onClick={() => onSave(t.key)}
+              className="text-left px-3 py-2.5 rounded-xl border bg-white/[0.04] hover:bg-white/[0.09] transition-all"
+              style={{ borderColor: `${t.color}55` }}>
+              <span className="flex items-center gap-2">
+                <span className="text-xs font-bold flex-1" style={{ color: t.color }}>{t.label}</span>
+                <kbd className="text-[10px] font-mono text-gray-500 border border-white/10 rounded px-1.5 py-0.5">{DEFENSE_TYPES.indexOf(t) + 1}</kbd>
+              </span>
+              <span className="block text-[9px] text-gray-500 leading-snug mt-1">{t.hint}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    ))}
     <button onClick={() => setGuide(g => !g)} className="text-[10px] text-gray-500 underline">{guide ? 'Amagar criteris' : 'Com decidir?'}</button>
     {guide && <div className="text-[10px] text-gray-400 space-y-1">{DEFENSE_GUIDE.map((g, i) => <p key={i}>{i + 1}. {g}</p>)}</div>}
   </>;

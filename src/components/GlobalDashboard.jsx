@@ -2,7 +2,7 @@ import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { Trophy, Target, Shield, TrendingUp, Users, X, ChevronRight, ChevronLeft, ChevronDown, Clock, Calendar } from 'lucide-react';
 import { calcGlobalStats, formatTime, calcMatchRating } from '../utils.js';
 import { useSeason } from '../SeasonContext.jsx';
-import { DEFENSE_TYPES } from '../defensa.js';
+import { DEFENSE_TYPES, DEFENSE_GOOD } from '../defensa.js';
 import ExportExcelButton from './ExportExcel.jsx';
 import DuoStats from './DuoStats.jsx';
 import LineupStats from './LineupStats.jsx';
@@ -815,16 +815,16 @@ export default function GlobalDashboard({ onSelectMatch }) {
             {(() => {
               const val = (key, name) => (stats.defense[key] || []).find(([n]) => n === name)?.[1] ?? 0;
               const names = new Set(DEFENSE_TYPES.flatMap(t => (stats.defense[t.key] || []).map(([n]) => n)));
-              const good = ['recAccio', 'recPos', 'despeig', 'salvada', 'salvadaGol'];
+              const good = DEFENSE_GOOD.map(t => t.key);
               const rows = [...names].map(name => ({
                 name, total: good.reduce((a, k) => a + val(k, name), 0),
               })).sort((a, b) => b.total - a.total);
               return (
                 <div className="bg-[#1E1E1E] rounded-2xl p-4 border border-white/5 overflow-x-auto">
-                  <div className="min-w-[420px]">
+                  <div className="min-w-[480px]">
                     <div className="flex items-center gap-2 mb-3 pb-2 border-b border-white/5 text-[9px] uppercase tracking-wider">
                       <span className="flex-1 text-gray-600">Jugador</span>
-                      {DEFENSE_TYPES.map(t => <span key={t.key} className="w-14 text-center leading-tight" style={{ color: t.color }}>{t.short}</span>)}
+                      {DEFENSE_TYPES.map(t => <span key={t.key} className={`w-14 text-center leading-tight ${t.fora ? 'ml-2 pl-2 border-l border-white/10' : ''}`} style={{ color: t.color }}>{t.short}</span>)}
                     </div>
                     <div className="space-y-2">
                       {rows.map(r => (
@@ -832,7 +832,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
                           <span className="flex-1 text-xs text-gray-400 truncate">{sName(DATABASE, r.name)}</span>
                           {DEFENSE_TYPES.map(t => {
                             const v = val(t.key, r.name);
-                            return <span key={t.key} className="w-14 text-center text-sm font-black" style={{ color: v ? t.color : '#374151' }}>{v || '·'}</span>;
+                            return <span key={t.key} className={`w-14 text-center text-sm font-black ${t.fora ? 'ml-2 pl-2 border-l border-white/10' : ''}`} style={{ color: v ? t.color : '#374151' }}>{v || '·'}</span>;
                           })}
                         </div>
                       ))}

@@ -1031,7 +1031,9 @@ function DefenseSection({ data, onChange, rosterProp }) {
                 className="w-16 bg-[#1a1a1a] border border-white/10 rounded-lg px-2 py-1 text-xs text-white placeholder-gray-600 focus:border-[#E5C07B]/40 outline-none font-mono"/>
               <select value={inp.type} onChange={e => setInp(pl.name, { ...inp, type: e.target.value })}
                 className="bg-[#1a1a1a] border border-white/10 rounded-lg px-2 py-1 text-[10px] text-gray-300 focus:border-[#E5C07B]/40 outline-none">
-                {DEFENSE_TYPES.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
+                {DEFENSE_TYPES.filter(t => !t.fora).map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
+                <option disabled>──────────</option>
+                {DEFENSE_TYPES.filter(t => t.fora).map(t => <option key={t.key} value={t.key}>{t.label} (a part)</option>)}
               </select>
               <button onClick={() => addEvent(pl.name)}
                 className="w-6 h-6 rounded-lg bg-[#E5C07B]/15 border border-[#E5C07B]/30 text-[#E5C07B] flex items-center justify-center hover:bg-[#E5C07B]/25 transition-all shrink-0">
