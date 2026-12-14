@@ -11,6 +11,8 @@ export const DEFENSE_TYPES = [
     hint: 'Allunya la pilota del perill sense buscar company: fora, amunt o lluny, a prop de la nostra àrea.' },
   { key: 'inter',      label: 'Intercepció',             short: 'Intercepció',  color: '#A78BFA',
     hint: 'Talla una passada o jugada (ben col·locat o s\'avança) però no ens quedem la pilota: queda morta, la recupera el rival o surt.' },
+  { key: 'presio',     label: 'Pressió',                 short: 'Pressió',      color: '#F59E0B',
+    hint: 'Pressiona el rival i, per això, perd la pilota o la dona malament (encara que no la toqui). Si ell mateix la guanya, és recuperació.' },
   { key: 'salvada',    label: 'Salvada',                 short: 'Salvada',      color: '#E5C07B',
     hint: 'Tir clar del rival que evita un jugador de camp, però el porter encara tenia opcions de parar-lo.' },
   { key: 'salvadaGol', label: 'Salvada de gol',          short: 'Salv. gol',    color: '#E8833A',
@@ -22,14 +24,17 @@ export const DEFENSE_TYPES = [
 // La pèrdua perillosa va a part: no és una acció defensiva i no suma al total de defensa
 export const DEFENSE_GOOD = DEFENSE_TYPES.filter(t => !t.fora);
 
+// Les recuperacions i intercepcions pregunten "qui ha pressionat?" (es guarda la pressió en el mateix gest)
+export const DEFENSE_WITH_PRESS = ['recAccio', 'recPos', 'inter'];
+
 export const DEFENSE_KEYS = DEFENSE_TYPES.map(t => t.key);
 export const defenseType = (key) => DEFENSE_TYPES.find(t => t.key === key);
 
 // Passos per decidir (es mostren al mode admin)
 export const DEFENSE_GUIDE = [
-  'Si el jugador no actua, el rival té un tir clar al següent toc? NO → recuperació, intercepció o despeig. SÍ → salvada.',
+  'Si el jugador no actua, el rival té un tir clar al següent toc? NO → recuperació, intercepció, pressió o despeig. SÍ → salvada.',
   'Salvada: era gol quasi segur (porter ja superat)? SÍ → salvada de gol. NO → salvada.',
-  'Si ens quedem la pilota: recuperació (per acció si fa un moviment; per posició si estava clarament a la línia de passada). Si no ens la quedem però el tall és bo: intercepció.',
+  'Si ens quedem la pilota: recuperació (per acció si fa un moviment; per posició si estava clarament a la línia de passada). Si no ens la quedem però el tall és bo: intercepció. Si el rival la perd perquè el pressionen: pressió (al qui pressiona).',
   'Si la pilota arriba regalada i no cobria res: no s\'apunta. Si dubtes entre salvada i recuperació: recuperació.',
 ];
 

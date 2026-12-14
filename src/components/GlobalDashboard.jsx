@@ -821,7 +821,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
               })).sort((a, b) => b.total - a.total);
               return (
                 <div className="bg-[#1E1E1E] rounded-2xl p-4 border border-white/5 overflow-x-auto">
-                  <div className="min-w-[480px]">
+                  <div className="min-w-[540px]">
                     <div className="flex items-center gap-2 mb-3 pb-2 border-b border-white/5 text-[9px] uppercase tracking-wider">
                       <span className="flex-1 text-gray-600">Jugador</span>
                       {DEFENSE_TYPES.map(t => <span key={t.key} className={`w-14 text-center leading-tight ${t.fora ? 'ml-2 pl-2 border-l border-white/10' : ''}`} style={{ color: t.color }}>{t.short}</span>)}

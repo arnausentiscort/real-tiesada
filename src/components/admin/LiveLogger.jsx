@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Pauses from './Pauses.jsx';
 import { normTime, toSec, lineupAt } from './matchTime.js';
-import { DEFENSE_TYPES, DEFENSE_GUIDE, defenseType } from '../../defensa.js';
+import { DEFENSE_TYPES, DEFENSE_GUIDE, DEFENSE_WITH_PRESS, defenseType } from '../../defensa.js';
 
 // ── Mode partit ───────────────────────────────────────────────────
 // Per apuntar el partit mentre es mira el vídeo: cada botó agafa el minut
@@ -146,7 +146,16 @@ function Dialog({ dlg, ctx, onSave, onCancel }) {
   } else if (kind === 'defensa') {
     body = step === 0
       ? <PlayerGrid names={pickFrom} sn={sn} onPick={n => { set({ player: n }); setStep(1); }}/>
-      : <DefenseType player={data.player} sn={sn} onSave={(type) => onSave({ ...data, type })}/>;
+      : step === 1
+        ? <DefenseType player={data.player} sn={sn}
+            onSave={(type) => DEFENSE_WITH_PRESS.includes(type) ? (set({ type }), setStep(2)) : onSave({ ...data, type })}/>
+        : <>
+            <p className="text-sm text-white">{defenseType(data.type)?.label} d'en <b className="text-[#10B981]">{sn(data.player)}</b></p>
+            <p className="text-[11px] text-gray-400">Algú ha pressionat el rival abans? <span className="text-gray-600">(es desa també la pressió)</span></p>
+            <PlayerGrid names={pickFrom.filter(n => n !== data.player)} sn={sn} onPick={n => onSave({ ...data, pressBy: n })}/>
+            <div className="flex gap-2"><Btn tone="gold" k="↵" onClick={() => onSave({ ...data, pressBy: null })}>Sense pressió</Btn></div>
+            <EnterKey fn={() => onSave({ ...data, pressBy: null })}/>
+          </>;
   } else if (kind === 'parada') {
     body = gk && !data.pickGk
       ? <>
@@ -599,6 +608,7 @@ export default function LiveLogger({ match, setMatch, roster, fieldN, onExit, on
         pushEv(m, 'dribbles', d.player, { time: t });
       } else if (kind === 'defensa') {
         pushEv(m, 'defense', d.player, { time: t, type: d.type });
+        if (d.pressBy) pushEv(m, 'defense', d.pressBy, { time: t, type: 'presio' });
       } else if (kind === 'parada') {
         m.savesManual = { ...(m.savesManual || {}), [d.gk]: ((m.savesManual || {})[d.gk] || 0) + 1 };
         m._saveLog = [...(m._saveLog || []), { time: t, gk: d.gk }];

@@ -6,7 +6,7 @@ import Pitch from './pitch/Pitch.jsx';
 import SubstitutionTimeline from './SubstitutionTimeline';
 import { normTime, toSec, sameSet, lineupAt } from './admin/matchTime.js';
 import LiveLogger from './admin/LiveLogger.jsx';
-import { DEFENSE_TYPES, DEFENSE_GUIDE, defenseType } from '../defensa.js';
+import { DEFENSE_TYPES, DEFENSE_GUIDE, DEFENSE_WITH_PRESS, defenseType } from '../defensa.js';
 
 // El panel treballa sempre sobre la temporada activa: plantilla, calendari,
 // format (fs5/f7) i fitxers de destí surten d'aquí.
@@ -991,14 +991,18 @@ function DefenseSection({ data, onChange, rosterProp }) {
   const roster = rosterProp || ctx.roster;
   const [inputs, setInputs] = useState({});
   const [guide, setGuide] = useState(false);
-  const getInp = (name) => inputs[name] || { time: '', type: 'recAccio' };
+  const getInp = (name) => inputs[name] || { time: '', type: 'recAccio', press: '' };
   const setInp = (name, val) => setInputs(p => ({ ...p, [name]: val }));
 
   const addEvent = (name) => {
     const inp = getInp(name);
     if (!inp.time) return;
-    onChange({ ...data, [name]: [...(data[name] || []), { time: inp.time, type: inp.type }] });
-    setInp(name, { time: '', type: inp.type });
+    const next = { ...data, [name]: [...(data[name] || []), { time: inp.time, type: inp.type }] };
+    // recuperació amb pressió: es desen totes dues en un sol gest
+    if (inp.press && DEFENSE_WITH_PRESS.includes(inp.type))
+      next[inp.press] = [...(next[inp.press] || []), { time: inp.time, type: 'presio' }];
+    onChange(next);
+    setInp(name, { time: '', type: inp.type, press: '' });
   };
   const removeEvent = (name, i) => {
     const evs = (data[name] || []).filter((_, j) => j !== i);
@@ -1035,6 +1039,13 @@ function DefenseSection({ data, onChange, rosterProp }) {
                 <option disabled>──────────</option>
                 {DEFENSE_TYPES.filter(t => t.fora).map(t => <option key={t.key} value={t.key}>{t.label} (a part)</option>)}
               </select>
+              {DEFENSE_WITH_PRESS.includes(inp.type) && (
+                <select value={inp.press || ''} onChange={e => setInp(pl.name, { ...inp, press: e.target.value })}
+                  className="bg-[#1a1a1a] border border-white/10 rounded-lg px-2 py-1 text-[9px] text-gray-400 focus:border-[#E5C07B]/40 outline-none">
+                  <option value="">Sense pressió</option>
+                  {roster.filter(p => p.name !== pl.name).map(p => <option key={p.name} value={p.name}>Pressió de {p.shirtName}</option>)}
+                </select>
+              )}
               <button onClick={() => addEvent(pl.name)}
                 className="w-6 h-6 rounded-lg bg-[#E5C07B]/15 border border-[#E5C07B]/30 text-[#E5C07B] flex items-center justify-center hover:bg-[#E5C07B]/25 transition-all shrink-0">
                 <Plus className="w-3 h-3"/>
