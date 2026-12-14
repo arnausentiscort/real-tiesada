@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Pauses from './Pauses.jsx';
 import { normTime, toSec, lineupAt } from './matchTime.js';
+import { DEFENSE_TYPES, DEFENSE_GUIDE, defenseType } from '../../defensa.js';
 
 // ── Mode partit ───────────────────────────────────────────────────
 // Per apuntar el partit mentre es mira el vídeo: cada botó agafa el minut
@@ -31,6 +32,7 @@ const ACTIONS = [
   { kind: 'xut',     key: 'x', icon: '🎯', label: 'Xut',           color: '#E5C07B' },
   { kind: 'pas',     key: 'p', icon: '🔑', label: 'Pas clau',      color: '#E5C07B' },
   { kind: 'regat',   key: 'r', icon: '🪄', label: 'Regat',         color: '#E5C07B' },
+  { kind: 'defensa', key: 'd', icon: '🛡️', label: 'Defensa',       color: '#10B981' },
   { kind: 'parada',  key: 'a', icon: '🧤', label: 'Aturada',       color: '#5B8DEF' },
   { kind: 'canvi',   key: 'c', icon: '🔄', label: 'Canvi',         color: '#A78BFA' },
   { kind: 'targeta', key: 't', icon: '🟨', label: 'Targeta',       color: '#EAB308' },
@@ -141,6 +143,10 @@ function Dialog({ dlg, ctx, onSave, onCancel }) {
           onSave={(r) => onSave({ ...data, ...r })}/>;
   } else if (kind === 'pas' || kind === 'regat') {
     body = <PlayerGrid names={pickFrom} sn={sn} onPick={n => onSave({ player: n })}/>;
+  } else if (kind === 'defensa') {
+    body = step === 0
+      ? <PlayerGrid names={pickFrom} sn={sn} onPick={n => { set({ player: n }); setStep(1); }}/>
+      : <DefenseType player={data.player} sn={sn} onSave={(type) => onSave({ ...data, type })}/>;
   } else if (kind === 'parada') {
     body = gk && !data.pickGk
       ? <>
@@ -189,6 +195,30 @@ function Dialog({ dlg, ctx, onSave, onCancel }) {
 function EnterKey({ fn, extra = {} }) {
   useKeys({ ...(fn ? { enter: fn } : {}), ...extra }, [fn, ...Object.values(extra)]);
   return null;
+}
+
+// Tots els tipus de defensa en un sol bloc (tecles 1–6)
+function DefenseType({ player, sn, onSave }) {
+  const [guide, setGuide] = useState(false);
+  useKeys(Object.fromEntries(DEFENSE_TYPES.map((t, i) => [String(i + 1), () => onSave(t.key)])), []);
+  return <>
+    <p className="text-sm text-white">Defensa d'en <b className="text-[#10B981]">{sn(player)}</b></p>
+    <div className="grid grid-cols-2 gap-2">
+      {DEFENSE_TYPES.map((t, i) => (
+        <button key={t.key} onClick={() => onSave(t.key)}
+          className="text-left px-3 py-2.5 rounded-xl border bg-white/[0.04] hover:bg-white/[0.09] transition-all"
+          style={{ borderColor: `${t.color}55` }}>
+          <span className="flex items-center gap-2">
+            <span className="text-xs font-bold flex-1" style={{ color: t.color }}>{t.label}</span>
+            <kbd className="text-[10px] font-mono text-gray-500 border border-white/10 rounded px-1.5 py-0.5">{i + 1}</kbd>
+          </span>
+          <span className="block text-[9px] text-gray-500 leading-snug mt-1">{t.hint}</span>
+        </button>
+      ))}
+    </div>
+    <button onClick={() => setGuide(g => !g)} className="text-[10px] text-gray-500 underline">{guide ? 'Amagar criteris' : 'Com decidir?'}</button>
+    {guide && <div className="text-[10px] text-gray-400 space-y-1">{DEFENSE_GUIDE.map((g, i) => <p key={i}>{i + 1}. {g}</p>)}</div>}
+  </>;
 }
 
 function ShotResult({ shooter, others, sn, onSave }) {
@@ -562,6 +592,8 @@ export default function LiveLogger({ match, setMatch, roster, fieldN, onExit, on
         pushEv(m, 'keyPasses', d.player, { time: t });
       } else if (kind === 'regat') {
         pushEv(m, 'dribbles', d.player, { time: t });
+      } else if (kind === 'defensa') {
+        pushEv(m, 'defense', d.player, { time: t, type: d.type });
       } else if (kind === 'parada') {
         m.savesManual = { ...(m.savesManual || {}), [d.gk]: ((m.savesManual || {})[d.gk] || 0) + 1 };
         m._saveLog = [...(m._saveLog || []), { time: t, gk: d.gk }];
@@ -685,6 +717,8 @@ export default function LiveLogger({ match, setMatch, roster, fieldN, onExit, on
       t: ev.time, icon: '🔑', text: `Pas clau d'en ${sn(pl)}`, del: evDel('keyPasses', pl, ev) })));
     Object.entries(match.dribbles || {}).forEach(([pl, evs]) => evs.forEach(ev => out.push({
       t: ev.time, icon: '🪄', text: `Regat d'en ${sn(pl)}`, del: evDel('dribbles', pl, ev) })));
+    Object.entries(match.defense || {}).forEach(([pl, evs]) => evs.forEach(ev => out.push({
+      t: ev.time, icon: '🛡️', text: `${defenseType(ev.type)?.label || ev.type} · ${sn(pl)}`, del: evDel('defense', pl, ev) })));
     (match.cards || []).forEach(c => out.push({
       t: c.time, icon: c.color === 'red' ? '🟥' : '🟨', text: `Targeta per a ${sn(c.player)}`,
       del: () => upd(m => ({ ...m, cards: m.cards.filter(x => x !== c) })) }));
