@@ -50,7 +50,8 @@ export function buildRatings(db, format) {
   }
 
   // Una mètrica per 50 min, acostada a la mitjana segons els minuts, i en desviacions respecte a la plantilla
-  const zscores = (valor, minuts, tots, K = RATING.frenMinuts) => {
+  const mitjanes = {};
+  const zscores = (valor, minuts, tots, K = RATING.frenMinuts, clau = null) => {
     const jug = tots.filter(n => R[n][minuts] > 0);
     const totalMin = jug.reduce((a, n) => a + R[n][minuts], 0);
     const mu = totalMin ? jug.reduce((a, n) => a + valor(R[n]), 0) * 50 / totalMin : 0;
@@ -58,17 +59,18 @@ export function buildRatings(db, format) {
       const mn = R[n][minuts];
       return [n, ((valor(R[n]) + mu * K / 50) * 50) / (mn + K)];
     }));
+    if (clau) mitjanes[clau] = mu;
     const m0 = mean(jug.map(n => adj[n]));
     const sd = Math.sqrt(mean(jug.map(n => (adj[n] - m0) ** 2))) || 1;
     return Object.fromEntries(tots.map(n => [n, R[n][minuts] > 0 ? Math.max(-2.5, Math.min(2.5, (adj[n] - m0) / sd)) : 0]));
   };
 
-  const zG = zscores(r => r.g, 'min', names);
-  const zA = zscores(r => r.a, 'min', names);
-  const zX = zscores(r => r.xuts, 'min', names);
-  const zK = zscores(r => r.kp, 'min', names);
-  const zE = zscores(r => r.gf - r.ga, 'min', names, RATING.frenEquip);
-  const zD = hiHaDefensa ? zscores(r => r.def, 'minDef', names) : null;
+  const zG = zscores(r => r.g, 'min', names, undefined, 'gols');
+  const zA = zscores(r => r.a, 'min', names, undefined, 'assist');
+  const zX = zscores(r => r.xuts, 'min', names, undefined, 'xuts');
+  const zK = zscores(r => r.kp, 'min', names, undefined, 'passClau');
+  const zE = zscores(r => r.gf - r.ga, 'min', names, RATING.frenEquip, 'equip');
+  const zD = hiHaDefensa ? zscores(r => r.def, 'minDef', names, undefined, 'defensa') : null;
   // Confiança de la defensa: amb pocs partits apuntats (poca mostra) pesa poc; arriba al 100 % quan cada jugador
   // té de mitjana RATING.minDefensaPle minuts apuntats. Així un sol partit no mou la nota com si fos tota la temporada.
   const amb = names.filter(n => R[n].minDef > 0);
@@ -88,6 +90,21 @@ export function buildRatings(db, format) {
       defensaMin: Math.round(R[n].minDef),
       rating: R[n].min >= RATING.minMinuts ? Math.min(99, Math.max(50, Math.round(RATING.centre + RATING.punts * z))) : null,
       blocs: { atac, equip: zE[n], defensa: zD ? zD[n] : null },
+      // Per a explicar la nota a la web: punts que aporta cada bloc sobre el 70 i cada mètrica per 50 min vs la plantilla
+      explica: {
+        punts: { atac: RATING.punts * wAtac * atac / total, equip: RATING.punts * wEq * zE[n] / total,
+                 defensa: RATING.punts * wD * (zD && R[n].minDef > 0 ? zD[n] : 0) / total },
+        pesos: { atac: wAtac / total, equip: wEq / total, defensa: wD / total },
+        mesures: [
+          { bloc: 'atac', nom: 'Gols', v: R[n].g * 50 / R[n].min, m: mitjanes.gols },
+          { bloc: 'atac', nom: 'Assistències', v: R[n].a * 50 / R[n].min, m: mitjanes.assist },
+          { bloc: 'atac', nom: 'Tirs (els fora valen la meitat)', v: R[n].xuts * 50 / R[n].min, m: mitjanes.xuts },
+          { bloc: 'atac', nom: 'Passes clau', v: R[n].kp * 50 / R[n].min, m: mitjanes.passClau },
+          ...(zD && R[n].minDef > 0 ? [{ bloc: 'defensa', nom: 'Accions defensives (en gols equivalents)', v: R[n].def * 50 / R[n].minDef / 22, m: mitjanes.defensa / 22 }] : []),
+          { bloc: 'equip', nom: 'Gols a favor – en contra', v: (R[n].gf - R[n].ga) * 50 / R[n].min, m: mitjanes.equip },
+        ].map(x => ({ ...x, v: +x.v.toFixed(2), m: +(x.m ?? 0).toFixed(2) })),
+        defensaApuntada: !!(zD && R[n].minDef > 0),
+      },
     };
   }
   out._meta = { partitsDefensa: db.matches.filter(m => Object.keys(m.defense || {}).length > 0).length, partits: db.matches.length,

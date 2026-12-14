@@ -626,6 +626,36 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                 ))}
               </div>
 
+              {/* Per què aquesta nota */}
+              {!isGK && buildRatings(db)[player.name]?.rating != null && (() => {
+                const ex = buildRatings(db)[player.name].explica;
+                const NOM = { atac: 'Atac', defensa: 'Defensa', equip: 'Equip' };
+                return (
+                  <div className="rounded-xl p-3" style={{background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)'}}>
+                    <p className="text-[10px] text-gray-600 uppercase tracking-wider font-semibold mb-2">🧮 Per què aquesta nota ({rating})</p>
+                    <p className="text-[10px] text-gray-500 mb-3">Mitjana de la plantilla = 70. Tot per 50 minuts, comparat amb la resta de l'equip.</p>
+                    {['atac', 'defensa', 'equip'].map(b => {
+                      const p = ex.punts[b];
+                      return (
+                        <div key={b} className="mb-3 last:mb-0">
+                          <div className="flex justify-between text-xs font-bold">
+                            <span style={{color:'rgba(255,255,255,0.8)'}}>{NOM[b]} <span className="text-[10px] font-normal text-gray-500">({Math.round(ex.pesos[b]*100)} % de la nota)</span></span>
+                            <span style={{color: p > 0.5 ? '#10B981' : p < -0.5 ? '#EF4444' : '#9CA3AF'}}>{p > 0 ? '+' : ''}{p.toFixed(1)} punts</span>
+                          </div>
+                          {b === 'defensa' && !ex.defensaApuntada && <div className="text-[10px] text-gray-500">Sense defensa apuntada: compta com la mitjana de l'equip.</div>}
+                          {ex.mesures.filter(x => x.bloc === b).map(x => (
+                            <div key={x.nom} className="flex justify-between text-[10px] text-gray-400 pl-2">
+                              <span>{x.nom}</span>
+                              <span>{x.v} <span className="text-gray-600">/ mitjana {x.m}</span> <span style={{color: x.v > x.m ? '#10B981' : x.v < x.m ? '#EF4444' : '#6B7280'}}>{x.v > x.m ? '▲' : x.v < x.m ? '▼' : '='}</span></span>
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
+
               {/* Stats avançades */}
               <div>
                 <p className="text-[10px] text-gray-600 uppercase tracking-wider font-semibold mb-3">📊 Stats avançades</p>
