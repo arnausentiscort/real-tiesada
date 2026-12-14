@@ -1,4 +1,5 @@
 import { FORMATS } from './formats.js';
+import { DEFENSE_KEYS } from './defensa.js';
 
 export const parseTime = (timeStr) => {
   if (!timeStr) return 0;
@@ -123,6 +124,7 @@ export const calcGlobalStats = (database, format = FORMATS.fs5) => {
   const goalsFor = {}, goalsAgainst = {}, yellowCards = {}, saves = {};
   const goalsForGK = {}, goalsAgainstGK = {};
   const shotsTotal = {}, shotsOnTarget = {}, shotsPost = {}, keyPassesMap = {}, dribblesMap = {};
+  const defenseMap = Object.fromEntries(DEFENSE_KEYS.map(k => [k, {}]));
 
   const names = database.roster.map(p => typeof p === 'string' ? p : p.name);
   names.forEach(p => {
@@ -130,6 +132,7 @@ export const calcGlobalStats = (database, format = FORMATS.fs5) => {
     goalsFor[p] = 0; goalsAgainst[p] = 0; yellowCards[p] = 0; saves[p] = 0;
     goalsForGK[p] = 0; goalsAgainstGK[p] = 0;
     shotsTotal[p] = 0; shotsOnTarget[p] = 0; shotsPost[p] = 0; keyPassesMap[p] = 0; dribblesMap[p] = 0;
+    DEFENSE_KEYS.forEach(k => { defenseMap[k][p] = 0; });
   });
 
   database.matches.forEach(match => {
@@ -180,6 +183,9 @@ export const calcGlobalStats = (database, format = FORMATS.fs5) => {
     countEvents(match.shots,     shotsTotal);
     countEvents(match.keyPasses, keyPassesMap);
     countEvents(match.dribbles,  dribblesMap);
+    Object.entries(match.defense || {}).forEach(([name, evs]) => (evs || []).forEach(e => {
+      if (defenseMap[e.type] && defenseMap[e.type][name] !== undefined) defenseMap[e.type][name]++;
+    }));
     Object.entries(match.shots || {}).forEach(([name, evs]) => {
       if (shotsOnTarget[name] === undefined) return;
       // El pal es compta a part: no ha entrat ni l'ha aturat ningu
@@ -227,6 +233,7 @@ export const calcGlobalStats = (database, format = FORMATS.fs5) => {
     shotsPost:     sortDesc(shotsPost).filter(([,v]) => v > 0),
     keyPasses:     sortDesc(keyPassesMap).filter(([,v]) => v > 0),
     dribbles:      sortDesc(dribblesMap).filter(([,v]) => v > 0),
+    defense:       Object.fromEntries(DEFENSE_KEYS.map(k => [k, sortDesc(defenseMap[k]).filter(([,v]) => v > 0)])),
   };
 };
 

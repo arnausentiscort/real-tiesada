@@ -2,6 +2,7 @@ import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { Trophy, Target, Shield, TrendingUp, Users, X, ChevronRight, ChevronLeft, ChevronDown, Clock, Calendar } from 'lucide-react';
 import { calcGlobalStats, formatTime, calcMatchRating } from '../utils.js';
 import { useSeason } from '../SeasonContext.jsx';
+import { DEFENSE_TYPES } from '../defensa.js';
 import ExportExcelButton from './ExportExcel.jsx';
 import DuoStats from './DuoStats.jsx';
 import LineupStats from './LineupStats.jsx';
@@ -580,7 +581,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
   const [collapsed, setCollapsed] = useState(() => ({
     timeline: false, rankings: false,
     barres: typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches,
-    tirs: true, chances: true, lineup: true, impact: true,
+    tirs: true, defensa: true, chances: true, lineup: true, impact: true,
     minutsCamp: true, porter: true, targetes: false, matches: false, notes: false,
   }));
   const toggle = k => setCollapsed(p => ({ ...p, [k]: !p[k] }));
@@ -808,6 +809,40 @@ export default function GlobalDashboard({ onSelectMatch }) {
               );
             })()}
           </Sec>
+
+          {Object.values(stats.defense || {}).some(l => l.length > 0) && (
+          <Sec id="defensa" title="🛡️ Defensa" collapsed={collapsed.defensa} onToggle={toggle}>
+            {(() => {
+              const val = (key, name) => (stats.defense[key] || []).find(([n]) => n === name)?.[1] ?? 0;
+              const names = new Set(DEFENSE_TYPES.flatMap(t => (stats.defense[t.key] || []).map(([n]) => n)));
+              const good = ['recAccio', 'recPos', 'despeig', 'salvada', 'salvadaGol'];
+              const rows = [...names].map(name => ({
+                name, total: good.reduce((a, k) => a + val(k, name), 0),
+              })).sort((a, b) => b.total - a.total);
+              return (
+                <div className="bg-[#1E1E1E] rounded-2xl p-4 border border-white/5 overflow-x-auto">
+                  <div className="min-w-[420px]">
+                    <div className="flex items-center gap-2 mb-3 pb-2 border-b border-white/5 text-[9px] uppercase tracking-wider">
+                      <span className="flex-1 text-gray-600">Jugador</span>
+                      {DEFENSE_TYPES.map(t => <span key={t.key} className="w-14 text-center leading-tight" style={{ color: t.color }}>{t.short}</span>)}
+                    </div>
+                    <div className="space-y-2">
+                      {rows.map(r => (
+                        <div key={r.name} className="flex items-center gap-2">
+                          <span className="flex-1 text-xs text-gray-400 truncate">{sName(DATABASE, r.name)}</span>
+                          {DEFENSE_TYPES.map(t => {
+                            const v = val(t.key, r.name);
+                            return <span key={t.key} className="w-14 text-center text-sm font-black" style={{ color: v ? t.color : '#374151' }}>{v || '·'}</span>;
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+          </Sec>
+          )}
 
           <Sec id="impact" title={`⚡ Impacte Gols / ${format.totalMinutes} min`} collapsed={collapsed.impact} onToggle={toggle}>
             {(() => {

@@ -6,6 +6,7 @@ import Pitch from './pitch/Pitch.jsx';
 import SubstitutionTimeline from './SubstitutionTimeline';
 import { normTime, toSec, sameSet, lineupAt } from './admin/matchTime.js';
 import LiveLogger from './admin/LiveLogger.jsx';
+import { DEFENSE_TYPES, DEFENSE_GUIDE, defenseType } from '../defensa.js';
 
 // El panel treballa sempre sobre la temporada activa: plantilla, calendari,
 // format (fs5/f7) i fitxers de destí surten d'aquí.
@@ -444,7 +445,7 @@ function reviewMatch(match, fieldN) {
   const add = (level, text) => out.push({ level, text });
   const subs  = match.subs  || [];
   const goals = match.goals || [];
-  const ACTIONS = [['shots', 'xut'], ['keyPasses', 'pas clau'], ['dribbles', 'regat']];
+  const ACTIONS = [['shots', 'xut'], ['keyPasses', 'pas clau'], ['dribbles', 'regat'], ['defense', 'acció defensiva']];
 
   const times = [
     ...subs.map(s => ['canvi', s.time]),
@@ -591,6 +592,7 @@ function eventMapToCode(map) {
   if (entries.length === 0) return '{}';
   const inner = entries.map(([name, evs]) => {
     const evStrs = evs.map(ev => {
+      if (ev.type) return `{ time: "${T(ev.time)}", type: "${ev.type}" }`;
       if (ev.onTarget === undefined) return `{ time: "${T(ev.time)}" }`;
       const pal = ev.post ? ', post: true' : '';
       return `{ time: "${T(ev.time)}", onTarget: ${ev.onTarget}${pal} }`;
@@ -625,6 +627,7 @@ function buildMatchCode(match, originalId) {
   const shotsCode    = `  shots: ${eventMapToCode(match.shots || {})},\n`;
   const keyPassCode  = `  keyPasses: ${eventMapToCode(match.keyPasses || {})},\n`;
   const dribblesCode2 = `  dribbles: ${eventMapToCode(match.dribbles || {})},\n`;
+  const defenseCode = Object.keys(match.defense || {}).length ? `  defense: ${eventMapToCode(match.defense)},\n` : '';
   const ytStr = ytId ? `"${ytId}"` : 'null';
   const ideal = match.idealMinutesPerPlayer ? match.idealMinutesPerPlayer : null;
 
@@ -643,7 +646,7 @@ ${match.cut ? `  cut: ${JSON.stringify(match.cut)},
 ` : ''}${(match.pauses || []).length ? `  pauses: ${JSON.stringify(match.pauses)},
 ` : ''}${match.videoOffset ? `  videoOffset: ${match.videoOffset},
 ` : ''}  idealMinutesPerPlayer: ${ideal},
-${savesCode}${shotsCode}${keyPassCode}${dribblesCode2}  events: {
+${savesCode}${shotsCode}${keyPassCode}${dribblesCode2}${defenseCode}  events: {
     substitutions: [
 ${subsCode}
     ],
@@ -738,6 +741,7 @@ function matchToForm(m) {
   const shots    = m.shots     ? {...m.shots}     : {};
   const keyPasses = m.keyPasses ? {...m.keyPasses} : {};
   const dribbles  = m.dribbles  ? {...m.dribbles}  : {};
+  const defense   = m.defense   ? {...m.defense}   : {};
   return {
     _id: m.id,
     _isEdit: true,
@@ -758,7 +762,7 @@ function matchToForm(m) {
       const same = a && a.goalkeeper === g.goalkeeper && sameSet(a.onPitch, g.onPitch);
       return { ...g, _manual: g.onPitch.length > 0 && !same };
     }),
-    subs, cards, moments, savesManual, shots, keyPasses, dribbles,
+    subs, cards, moments, savesManual, shots, keyPasses, dribbles, defense,
     guestPlayers: m.guestPlayers || [],
   };
 }
@@ -981,6 +985,80 @@ function PlayerEventSection({ title, hasOnTarget = false, data, onChange, linked
   );
 }
 
+// ── Defensa: recuperacions, despeigs, salvades i pèrdues perilloses ──
+function DefenseSection({ data, onChange, rosterProp }) {
+  const ctx = useAdmin();
+  const roster = rosterProp || ctx.roster;
+  const [inputs, setInputs] = useState({});
+  const [guide, setGuide] = useState(false);
+  const getInp = (name) => inputs[name] || { time: '', type: 'recAccio' };
+  const setInp = (name, val) => setInputs(p => ({ ...p, [name]: val }));
+
+  const addEvent = (name) => {
+    const inp = getInp(name);
+    if (!inp.time) return;
+    onChange({ ...data, [name]: [...(data[name] || []), { time: inp.time, type: inp.type }] });
+    setInp(name, { time: '', type: inp.type });
+  };
+  const removeEvent = (name, i) => {
+    const evs = (data[name] || []).filter((_, j) => j !== i);
+    if (evs.length === 0) { const { [name]: _, ...rest } = data; onChange(rest); }
+    else onChange({ ...data, [name]: evs });
+  };
+
+  return (
+    <div className="bg-[#111] rounded-xl p-3 border border-white/8 space-y-2">
+      <button onClick={() => setGuide(g => !g)} className="text-[10px] text-[#E5C07B] underline underline-offset-2">
+        {guide ? 'Amagar els criteris' : 'Veure els criteris (com decidir)'}
+      </button>
+      {guide && (
+        <div className="text-[10px] text-gray-400 space-y-1 bg-[#1a1a1a] rounded-lg p-2 border border-white/8">
+          {DEFENSE_GUIDE.map((g, i) => <p key={i}>{i + 1}. {g}</p>)}
+          <div className="pt-1 space-y-0.5">
+            {DEFENSE_TYPES.map(t => <p key={t.key}><b style={{ color: t.color }}>{t.label}:</b> {t.hint}</p>)}
+          </div>
+        </div>
+      )}
+      {roster.map(pl => {
+        const inp = getInp(pl.name);
+        const events = data[pl.name] || [];
+        return (
+          <div key={pl.name} className="space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[11px] w-20 shrink-0 text-gray-400 font-bold">{pl.shirtName}</span>
+              <input value={inp.time} onChange={e => setInp(pl.name, { ...inp, time: e.target.value })}
+                placeholder="MM:SS" onKeyDown={e => e.key === 'Enter' && addEvent(pl.name)}
+                className="w-16 bg-[#1a1a1a] border border-white/10 rounded-lg px-2 py-1 text-xs text-white placeholder-gray-600 focus:border-[#E5C07B]/40 outline-none font-mono"/>
+              <select value={inp.type} onChange={e => setInp(pl.name, { ...inp, type: e.target.value })}
+                className="bg-[#1a1a1a] border border-white/10 rounded-lg px-2 py-1 text-[10px] text-gray-300 focus:border-[#E5C07B]/40 outline-none">
+                {DEFENSE_TYPES.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
+              </select>
+              <button onClick={() => addEvent(pl.name)}
+                className="w-6 h-6 rounded-lg bg-[#E5C07B]/15 border border-[#E5C07B]/30 text-[#E5C07B] flex items-center justify-center hover:bg-[#E5C07B]/25 transition-all shrink-0">
+                <Plus className="w-3 h-3"/>
+              </button>
+            </div>
+            {events.length > 0 && (
+              <div className="flex flex-wrap gap-1" style={{ paddingLeft: '5.5rem' }}>
+                {events.map((ev, i) => {
+                  const t = defenseType(ev.type);
+                  return (
+                    <span key={i} className="flex items-center gap-1 bg-[#1a1a1a] border border-white/8 rounded-md px-1.5 py-0.5 text-[9px]">
+                      <span className="text-gray-300 font-mono">{ev.time}</span>
+                      <span style={{ color: t?.color || '#9ca3af' }}>{t?.short || ev.type}</span>
+                      <button onClick={() => removeEvent(pl.name, i)} className="text-gray-600 hover:text-red-400 ml-0.5">×</button>
+                    </span>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 // ── Formulari complet ─────────────────────────────────────────────
 function MatchForm({ match, setMatch, onPreview, onLive }) {
   const { roster, format } = useAdmin();
@@ -1157,6 +1235,16 @@ function MatchForm({ match, setMatch, onPreview, onLive }) {
           rosterProp={extRoster}/>
       </div>
 
+      {/* ── DEFENSA ── */}
+      <div className="space-y-3">
+        <p className="text-xs font-bold text-[#E5C07B]">🛡️ Defensa</p>
+        <p className="text-[10px] text-gray-600">Recuperacions, despeigs, salvades i pèrdues perilloses (la pèrdua, al jugador que perd la pilota).</p>
+        <DefenseSection
+          data={match.defense || {}}
+          onChange={v => setMatch(m => ({...m, defense: v}))}
+          rosterProp={extRoster}/>
+      </div>
+
       {/* ── SUBSTITUCIONS ── */}
       <div className="space-y-3">
         <SubstitutionTimeline subs={match.subs || []} onChange={updateSubs} extraPlayers={match.guestPlayers || []} />
@@ -1233,7 +1321,7 @@ export default function AdminPanel({ onClose }) {
     opponent: pending[0]?.opponent || '',
     date: '', result: '', youtubeUrl: '', videoOffset: 0,
     idealMinutesPerPlayer: defaultIdeal(),
-    goals: [], subs: [], cards: [], moments: [], savesManual: {}, shots: {}, keyPasses: {}, dribbles: {},
+    goals: [], subs: [], cards: [], moments: [], savesManual: {}, shots: {}, keyPasses: {}, dribbles: {}, defense: {},
     guestPlayers: [],
   });
   const [match, setMatch] = useState(emptyMatch);

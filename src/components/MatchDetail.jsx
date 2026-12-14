@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Clock, Star, XCircle, AlertCircle } from 'lu
 import { parseTime, formatTime, pausedSecs, calcMatchStats, calcMatchRating } from '../utils.js';
 import { useSeason } from '../SeasonContext.jsx';
 import MvpVoting from './MvpVoting.jsx';
+import { DEFENSE_TYPES, defenseType } from '../defensa.js';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -275,9 +276,10 @@ function MatchPlayerStats({ match, onJumpToVideo, db }) {
   const shots     = match.shots     || {};
   const keyPasses = match.keyPasses || {};
   const dribbles  = match.dribbles  || {};
+  const defense   = match.defense   || {};
   const hasVideo  = !!(match.youtubeId || match.vimeoId);
 
-  const hasData = Object.keys(shots).length > 0 || Object.keys(keyPasses).length > 0 || Object.keys(dribbles).length > 0;
+  const hasData = Object.keys(shots).length > 0 || Object.keys(keyPasses).length > 0 || Object.keys(dribbles).length > 0 || Object.keys(defense).length > 0;
   if (!hasData) return null;
 
   const shotStats = Object.entries(shots)
@@ -294,11 +296,16 @@ function MatchPlayerStats({ match, onJumpToVideo, db }) {
     .map(([name, evs]) => ({ name, evs, count: evs.length }))
     .sort((a, b) => b.count - a.count);
 
+  const defStats = Object.entries(defense)
+    .map(([name, evs]) => ({ name, evs, count: evs.filter(e => e.type !== 'perdua').length, lost: evs.filter(e => e.type === 'perdua').length }))
+    .sort((a, b) => b.count - a.count || a.lost - b.lost);
+  const defTotals = DEFENSE_TYPES.map(t => ({ ...t, n: Object.values(defense).flat().filter(e => e.type === t.key).length })).filter(t => t.n > 0);
+
   const maxShots = shotStats[0]?.total || 1;
   const maxKp    = kpStats[0]?.count   || 1;
   const maxDrib  = dribStats[0]?.count  || 1;
 
-  const Chip = ({ ev, accent, dot }) => (
+  const Chip = ({ ev, accent, dot, label }) => (
     <button
       onClick={() => hasVideo && onJumpToVideo && onJumpToVideo(ev.time)}
       className="text-[9px] font-mono px-1.5 py-0.5 rounded border transition-all"
@@ -311,7 +318,7 @@ function MatchPlayerStats({ match, onJumpToVideo, db }) {
       onMouseEnter={e => { if (hasVideo && onJumpToVideo) { e.currentTarget.style.borderColor = accent; e.currentTarget.style.color = accent; }}}
       onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'; e.currentTarget.style.color = hasVideo && onJumpToVideo ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.2)'; }}
     >
-      {ev.time}{ev.post ? ' ◆' : dot !== undefined ? (dot ? ' ●' : ' ○') : ''}
+      {ev.time}{ev.post ? ' ◆' : dot !== undefined ? (dot ? ' ●' : ' ○') : ''}{label ? ` ${label}` : ''}
     </button>
   );
 
@@ -403,6 +410,34 @@ function MatchPlayerStats({ match, onJumpToVideo, db }) {
         )}
 
       </div>
+      {defStats.length > 0 && (
+        <div className="p-4 border-t border-white/5">
+          <div className="flex items-center gap-3 flex-wrap mb-3">
+            <p className="text-[10px] text-gray-500 uppercase tracking-wider">🛡️ Defensa</p>
+            {defTotals.map(t => (
+              <span key={t.key} className="text-[9px] font-black px-1.5 py-0.5 rounded" style={{ background: `${t.color}1f`, color: t.color }}>
+                {t.n} {t.short.toLowerCase()}
+              </span>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            {defStats.map(({ name, evs, count, lost }) => (
+              <div key={name}>
+                <div className="flex justify-between mb-1">
+                  <span className="text-[11px] font-bold text-gray-300">{shirtName(db, name)}</span>
+                  <span className="text-[10px] font-mono text-emerald-400">{count}{lost > 0 && <span className="text-[#C0392B]"> · {lost}✗</span>}</span>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {evs.map((ev, i) => {
+                    const t = defenseType(ev.type);
+                    return <Chip key={i} ev={ev} accent={t?.color || '#9ca3af'} label={t?.short}/>;
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
