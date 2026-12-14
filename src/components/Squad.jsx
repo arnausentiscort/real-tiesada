@@ -963,8 +963,9 @@ export default function Squad() {
       {(() => { const meta = buildRatings(DATABASE)._meta; return (
         <p className="text-[10px] text-gray-500 leading-relaxed mb-4 max-w-2xl">
           <b className="text-gray-400">Valoració</b> (jugadors de camp): atac 45 % · defensa 40 % · equip 15 %, tot per 50 minuts i comparat amb la mitjana de la plantilla
-          (70 = mitjana; per sobre suma, per sota resta). La defensa només està apuntada a {meta.partitsDefensa} de {meta.partits} partits:
-          de moment hi pesa poc, i qui no hi era té la mitjana de l'equip. Anirà pesant més a mesura que s'apunti. Sense nota amb menys de 60 minuts.
+          (70 = mitjana; per sobre suma, per sota resta). <b className="text-amber-400/80">La defensa només està apuntada a {meta.partitsDefensa} de {meta.partits} partits</b>
+          {meta.pendents.length > 0 && <> (falten: {meta.pendents.join(', ')})</>}: de moment hi pesa poc, i qui no hi era té la mitjana de l'equip.
+          Es va actualitzant sola: cada partit que s'apunti a l'admin hi suma i la defensa anirà pesant més. Sense nota amb menys de 60 minuts.
         </p>); })()}
 
       {/* Filtre per posició */}
