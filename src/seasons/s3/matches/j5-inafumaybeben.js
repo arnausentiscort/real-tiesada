@@ -18,25 +18,10 @@ export default {
   vimeoId: null,
   idealMinutesPerPlayer: 26,
   savesManual: { "Joan Ribes": 5 },
-  shots: {
-    "Serginho":      [{ time: "05:08", onTarget: false }, { time: "28:58", onTarget: true }, { time: "48:09", onTarget: false }],
-    "Marc Farreras": [{ time: "12:35", onTarget: false }],
-    "Ivan Mico":     [{ time: "15:23", onTarget: false }],
-    "Roi Seoane":    [{ time: "20:47", onTarget: true }],
-    "Chengzhi Li":   [{ time: "21:55", onTarget: true }, { time: "36:03", onTarget: false }],
-    "Arnau Sentis":  [{ time: "27:15", onTarget: true }, { time: "32:06", onTarget: true }],
-    "Roger Miro":    [{ time: "34:14", onTarget: true }],
-    "Joan Medina":   [{ time: "39:47", onTarget: false }],
-    "Pau Ibañez":    [{ time: "41:18", onTarget: true }, { time: "48:11", onTarget: true }],
-  },
-  keyPasses: {
-    "Chengzhi Li":   [{ time: "15:23" }],
-    "Marc Farreras": [{ time: "20:47" }],
-    "Lluc":          [{ time: "21:55" }],
-    "Ivan Mico":     [{ time: "34:14" }, { time: "39:47" }],
-    "Roger Miro":    [{ time: "36:03" }],
-  },
+  shots: { "Serginho": [{ time: "05:08", onTarget: false }, { time: "28:58", onTarget: true }, { time: "48:09", onTarget: false }], "Marc Farreras": [{ time: "12:35", onTarget: false }], "Ivan Mico": [{ time: "15:23", onTarget: false }], "Roi Seoane": [{ time: "20:47", onTarget: true }], "Chengzhi Li": [{ time: "21:55", onTarget: true }, { time: "36:03", onTarget: false }], "Arnau Sentis": [{ time: "27:15", onTarget: true }, { time: "32:06", onTarget: true }], "Roger Miro": [{ time: "34:14", onTarget: true }], "Joan Medina": [{ time: "39:47", onTarget: false }], "Pau Ibañez": [{ time: "41:18", onTarget: true }, { time: "48:11", onTarget: true }] },
+  keyPasses: { "Chengzhi Li": [{ time: "15:23" }], "Marc Farreras": [{ time: "20:47" }], "Lluc": [{ time: "21:55" }], "Ivan Mico": [{ time: "34:14" }, { time: "39:47" }], "Roger Miro": [{ time: "36:03" }] },
   dribbles: {},
+  defense: { "Paco Montero": [{ time: "01:15", type: "despeig" }, { time: "25:30", type: "recPos" }, { time: "31:16", type: "recPos" }, { time: "33:11", type: "despeig" }, { time: "33:38", type: "recPos" }, { time: "35:57", type: "recPos" }, { time: "38:28", type: "despeig" }], "Roger Miro": [{ time: "02:18", type: "recPos" }, { time: "06:23", type: "inter" }, { time: "07:09", type: "despeig" }, { time: "10:50", type: "presio" }, { time: "13:56", type: "despeig" }, { time: "14:53", type: "recPos" }, { time: "14:56", type: "recAccio" }, { time: "27:17", type: "recPos" }, { time: "28:07", type: "recAccio" }], "Coro": [{ time: "04:39", type: "recPos" }, { time: "07:01", type: "despeig" }, { time: "07:35", type: "inter" }, { time: "24:58", type: "despeig" }, { time: "29:25", type: "despeig" }, { time: "29:59", type: "salvadaGol" }, { time: "41:10", type: "recPos" }, { time: "42:26", type: "recPos" }], "Ivan Mico": [{ time: "10:50", type: "recPos" }, { time: "14:40", type: "recPos" }, { time: "46:06", type: "despeig" }, { time: "46:13", type: "recPos" }, { time: "46:58", type: "recPos" }], "Joan Medina": [{ time: "13:32", type: "recPos" }, { time: "14:20", type: "recPos" }, { time: "14:36", type: "recAccio" }, { time: "38:11", type: "despeig" }], "Chengzhi Li": [{ time: "13:32", type: "presio" }, { time: "45:24", type: "recPos" }], "Arnau Sentis": [{ time: "14:40", type: "presio" }, { time: "32:51", type: "recPos" }], "Marc Farreras": [{ time: "15:28", type: "recPos" }, { time: "20:50", type: "recPos" }, { time: "34:47", type: "recPos" }, { time: "40:34", type: "inter" }], "Lluc": [{ time: "16:02", type: "despeig" }, { time: "16:27", type: "recAccio" }, { time: "16:43", type: "despeig" }, { time: "22:29", type: "despeig" }, { time: "36:30", type: "recPos" }, { time: "36:54", type: "recAccio" }, { time: "37:43", type: "salvada" }, { time: "37:47", type: "despeig" }, { time: "41:10", type: "presio" }, { time: "41:28", type: "recPos" }, { time: "41:58", type: "recPos" }, { time: "43:47", type: "recAccio" }, { time: "45:24", type: "presio" }], "Pau Ibañez": [{ time: "17:01", type: "recPos" }, { time: "20:06", type: "despeig" }], "Serginho": [{ time: "32:39", type: "recAccio" }] },
   events: {
     substitutions: [
       { time: "00:00", goalkeeper: "Joan Ribes", onPitch: ["Roi Seoane","Pau Ibañez","Roger Miro","Coro","Paco Montero","Serginho"] },
