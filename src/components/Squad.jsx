@@ -4,6 +4,7 @@ import { useSeason } from '../SeasonContext.jsx';
 import { Play } from 'lucide-react';
 import { goTo } from '../router.js';
 import { buildRatings } from '../rating.js';
+import { defenseType } from '../defensa.js';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -631,11 +632,13 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                 const ex = buildRatings(db)[player.name].explica;
                 const BLOCS = {
                   atac:    { nom: 'Atac',    icona: '⚽', color: '#F59E0B', frase: 'Gols, assistències, tirs i passes clau.' },
-                  defensa: { nom: 'Defensa', icona: '🛡️', color: '#61AFEF', frase: 'Recuperacions, despeigs, intercepcions, pressions i salvades.' },
+                  defensa: { nom: 'Defensa', icona: '🛡️', color: '#61AFEF', frase: 'Robatoris, pilotes regalades, talls, pressions i salvades.' },
                   equip:   { nom: 'Equip',   icona: '🤝', color: '#10B981', frase: 'Gols a favor menys gols en contra mentre ell és al camp.' },
                 };
-                const mots = (v, m) => v > m * 1.5 + 0.05 ? ['molt per sobre', '#10B981'] : v > m + 0.01 ? ['per sobre', '#10B981']
-                  : v < m * 0.5 - 0.05 ? ['molt per sota', '#EF4444'] : v < m - 0.01 ? ['per sota', '#EF4444'] : ['igual', '#9CA3AF'];
+                // Diferència respecte a la mitjana, en proporció a la mida de la mitjana (també funciona amb mitjanes negatives)
+                const mots = (v, m) => { const r = (v - m) / Math.max(Math.abs(m), 0.3);
+                  return r > 0.5 ? ['molt per sobre', '#10B981'] : r > 0.1 ? ['per sobre', '#10B981']
+                    : r < -0.5 ? ['molt per sota', '#EF4444'] : r < -0.1 ? ['per sota', '#EF4444'] : ['a la mitjana', '#9CA3AF']; };
                 const base = 70, total = Object.values(ex.punts).reduce((a, x) => a + x, 0);
                 return (
                   <div className="rounded-xl p-4" style={{background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)'}}>
@@ -666,6 +669,16 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                           <p className="text-[10px] text-gray-500">{B.frase} Pesa un <b className="text-gray-400">{w} %</b> de la nota{k === 'defensa' && ex.confDef < 1 ? ' (de moment poc: hi ha pocs partits apuntats)' : ''}.</p>
                           {k === 'defensa' && !ex.defensaApuntada && <p className="text-[10px] text-gray-400 mt-1">No hi ha defensa apuntada d'ell: compta com la mitjana de l'equip (0 punts).</p>}
                           {k === 'atac' && ex.solAplicat && <p className="text-[10px] text-gray-400 mt-1">No marcar o no tirar no resta més de 2 punts: aquest és el sòl.</p>}
+                          {k === 'defensa' && ex.defensaApuntada && (
+                            <div className="mt-2 mb-1 rounded-md p-2" style={{background:'rgba(255,255,255,0.03)'}}>
+                              <p className="text-[9px] text-gray-500 mb-1">Què ha fet (cada acció pesa diferent: una salvada de gol val molt més que un tall):</p>
+                              {ex.defensaDetall.map(d => { const t = defenseType(d.key); const [m, c] = mots(d.v, d.m); return (
+                                <div key={d.key} className="flex justify-between items-center gap-2 text-[10px] mt-1">
+                                  <span style={{color: t?.color}}><b>{d.n}</b> × {t?.label} <span className="text-gray-600">· pes {d.pes}</span></span>
+                                  <span className="text-right"><b className="text-gray-200">{d.v}</b> <span className="text-gray-600">vs {d.m}</span> <b style={{color:c}}>· {m}</b></span>
+                                </div>); })}
+                            </div>
+                          )}
                           {ex.mesures.filter(x => x.bloc === k).map(x => {
                             const [m, c] = mots(x.v, x.m);
                             return (

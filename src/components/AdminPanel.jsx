@@ -985,7 +985,7 @@ function PlayerEventSection({ title, hasOnTarget = false, data, onChange, linked
   );
 }
 
-// ── Defensa: recuperacions, despeigs, salvades i pèrdues perilloses ──
+// ── Defensa: robatoris, pilotes regalades, talls, pressions, salvades i pèrdues perilloses ──
 function DefenseSection({ data, onChange, rosterProp }) {
   const ctx = useAdmin();
   const roster = rosterProp || ctx.roster;
@@ -1251,7 +1251,7 @@ function MatchForm({ match, setMatch, onPreview, onLive }) {
       {/* ── DEFENSA ── */}
       <div className="space-y-3">
         <p className="text-xs font-bold text-[#E5C07B]">🛡️ Defensa</p>
-        <p className="text-[10px] text-gray-600">Recuperacions, despeigs, salvades i pèrdues perilloses (la pèrdua, al jugador que perd la pilota).</p>
+        <p className="text-[10px] text-gray-600">Robatoris, pilotes regalades, talls, pressions, salvades i pèrdues perilloses (la pèrdua, al jugador que perd la pilota).</p>
         <DefenseSection
           data={match.defense || {}}
           onChange={v => setMatch(m => ({...m, defense: v}))}

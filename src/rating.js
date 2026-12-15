@@ -24,7 +24,7 @@ const mean = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 export function buildRatings(db, format) {
   if (cache.has(db)) return cache.get(db);
   const names = db.roster.filter(p => p.position !== 'Porter' && p.status !== 'baixa').map(p => p.name);
-  const R = Object.fromEntries(names.map(n => [n, { min: 0, minDef: 0, g: 0, a: 0, xuts: 0, kp: 0, gf: 0, ga: 0, def: 0 }]));
+  const R = Object.fromEntries(names.map(n => [n, { min: 0, minDef: 0, g: 0, a: 0, xuts: 0, kp: 0, gf: 0, ga: 0, def: 0, tipus: {} }]));
   let hiHaDefensa = false;
 
   for (const m of db.matches) {
@@ -47,7 +47,10 @@ export function buildRatings(db, format) {
       if (R[n]) R[n].xuts += evs.reduce((a, e) => a + (e.onTarget || e.post ? 1 : RATING.xutFora), 0);
     for (const [n, evs] of Object.entries(m.keyPasses || {})) if (R[n]) R[n].kp += evs.length;
     for (const [n, evs] of Object.entries(m.defense || {}))
-      if (R[n]) R[n].def += evs.reduce((a, e) => a + (DEFENSE_WEIGHT[e.type] ?? 1), 0);
+      if (R[n]) {
+        R[n].def += evs.reduce((a, e) => a + (DEFENSE_WEIGHT[e.type] ?? 1), 0);
+        for (const e of evs) R[n].tipus[e.type] = (R[n].tipus[e.type] || 0) + 1;
+      }
   }
 
   // Una mètrica per 50 min, acostada a la mitjana segons els minuts, i en desviacions respecte a la plantilla
@@ -107,6 +110,12 @@ export function buildRatings(db, format) {
           ...(zD && R[n].minDef > 0 ? [{ bloc: 'defensa', nom: 'Accions defensives (en gols equivalents)', v: R[n].def * 50 / R[n].minDef / 22, m: mitjanes.defensa / 22 }] : []),
           { bloc: 'equip', nom: 'Gols a favor – en contra', v: (R[n].gf - R[n].ga) * 50 / R[n].min, m: mitjanes.equip },
         ].map(x => ({ ...x, v: +x.v.toFixed(2), m: +(x.m ?? 0).toFixed(2) })),
+        // Detall de la defensa: cada tipus d'acció amb els seus nombres, per 50 min i comparat amb la plantilla
+        defensaDetall: Object.keys(DEFENSE_WEIGHT).filter(k => DEFENSE_WEIGHT[k] > 0).map(k => {
+          const totalN = names.reduce((s, m) => s + (R[m].tipus[k] || 0), 0), totalMin = names.reduce((s, m) => s + R[m].minDef, 0);
+          const n_ = R[n].tipus[k] || 0;
+          return { key: k, n: n_, pes: DEFENSE_WEIGHT[k], v: R[n].minDef > 0 ? +(n_ * 50 / R[n].minDef).toFixed(2) : 0, m: totalMin ? +(totalN * 50 / totalMin).toFixed(2) : 0 };
+        }),
         solAplicat: atacCru < RATING.solAtac,
         confDef,
         defensaApuntada: !!(zD && R[n].minDef > 0),

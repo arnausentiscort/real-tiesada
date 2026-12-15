@@ -15,6 +15,7 @@ import j9GolaSecaFc from './matches/j9-gola-seca-fc.js';
 import j10PolancoFc from './matches/j10-polanco-fc.js';
 import j11StarWarrosFc from './matches/j11-star-warros-fc.js';
 import j12FcManguito from './matches/j12-fc-manguito.js';
+import { normDefenseMatch } from '../../defensa.js';
 
 export const DATABASE_S3 = {
   teamName: 'Real Tiesada',
@@ -75,5 +76,5 @@ export const DATABASE_S3 = {
     { id: 'ivan-mico',     name: 'Ivan Mico',     number: 4,    position: 'Davanter',    altPositions: ['Defensa'], status: 'actiu' },
   ],
 
-  matches: [j1Polanco, j2StarWarros, j3Manguito, j5Inafumaybeben, j6FcLucky, j7PozitoMurcia, j8JosefasFc, j9GolaSecaFc, j10PolancoFc, j11StarWarrosFc, j12FcManguito],
+  matches: [j1Polanco, j2StarWarros, j3Manguito, j5Inafumaybeben, j6FcLucky, j7PozitoMurcia, j8JosefasFc, j9GolaSecaFc, j10PolancoFc, j11StarWarrosFc, j12FcManguito].map(normDefenseMatch),
 };
