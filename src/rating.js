@@ -11,9 +11,10 @@ export const RATING = {
   frenMinuts: 100,   // "minuts virtuals" a la mitjana: amb menys d'aquests minuts pesa més la mitjana
   frenEquip: 200,    // la diferència de gols és la dada més sorollosa: frè més fort
   minDefensaPle: 150, // minuts apuntats de defensa (de mitjana per jugador) per tenir-hi tota la confiança
-  solAtac: -0.3,     // el bloc d'atac no pot baixar de -0,3 desviacions (≈ -2 punts a la nota)
+  difRol: 6,         // si la nota d'atac i la de defensa es diferencien menys d'això (i les dues són bones), és "Polivalent"
+  minPolivalent: 70, // nota mínima a les DUES (la mitjana de la plantilla) per ser Polivalent
   minMinuts: 60,     // amb menys minuts jugats no es dona nota (mostra massa petita)
-  blocs: { atac: 0.45, defensa: 0.40, equip: 0.15 },
+  blocs: { principal: 0.75, equip: 0.25 }, // cada nota: 75 % la seva (atac o defensa) + 25 % equip
   atac: { gols: 0.35 + 0.05, assist: 0.25, xuts: 0.20, passClau: 0.15 }, // gols 40, assist. 25, xuts 20, pas clau 15
   xutFora: 0.5,      // un xut fora val la meitat d'un a porta o al pal
 };
@@ -81,27 +82,32 @@ export function buildRatings(db, format) {
   const confDef = Math.min(1, (amb.reduce((a, n) => a + R[n].minDef, 0) / (amb.length || 1)) / RATING.minDefensaPle);
 
   const w = RATING.blocs, a = RATING.atac;
-  // Si encara no hi ha defensa apuntada enlloc, el seu pes es reparteix entre atac i equip
-  const wAtac = zD ? w.atac : w.atac / (w.atac + w.equip), wEq = zD ? w.equip : w.equip / (w.atac + w.equip), wDef = zD ? w.defensa : 0;
 
+  // Dues notes per jugador, cadascuna per separat: la d'ATAC i la de DEFENSA. Totes dues porten un tros d'equip.
+  // La que surt a la targeta és la més alta, i d'ella surt el rol (davanter / defensa / complet).
   const out = {};
   for (const n of names) {
-    // Sòl al càstig d'atac: no marcar no hauria de restar gaire (els gols són rars i la posició canvia de partit a partit).
-    // Els premis per dalt no tenen límit (fins a +2,5 desviacions).
-    const atacCru = a.gols * zG[n] + a.assist * zA[n] + a.xuts * zX[n] + a.passClau * zK[n];
-    const atac = Math.max(RATING.solAtac, atacCru);
-    // Els pesos es reescalen perquè sumin 1: com més defensa apuntada (confDef), més pesa; mentrestant, atac i equip omplen el buit
-    const wD = wDef * confDef, total = wAtac + wEq + wD;
-    const z = (wAtac * atac + wEq * zE[n] + wD * (zD && R[n].minDef > 0 ? zD[n] : 0)) / total;
+    const atac = a.gols * zG[n] + a.assist * zA[n] + a.xuts * zX[n] + a.passClau * zK[n];
+    const tDef = zD && R[n].minDef > 0 ? zD[n] : 0;
+    const pAtac = RATING.punts * w.principal * atac;                 // punts que dona l'atac
+    const pDef = RATING.punts * w.principal * confDef * tDef;         // punts que dona la defensa (pesa poc si hi ha pocs partits)
+    const pEq = RATING.punts * w.equip * zE[n];                       // punts de l'equip (compten a les dues notes)
+    const notaAtac = RATING.centre + pAtac + pEq, notaDef = RATING.centre + pDef + pEq;
+    const clip = (x) => Math.min(99, Math.max(50, Math.round(x)));
+    const dif = notaAtac - notaDef;
+    // Polivalent només si les dues notes són BONES (≥ minPolivalent) i semblants; si no, el rol és el de la nota més alta
+    const bones = Math.min(notaAtac, notaDef) >= RATING.minPolivalent;
+    const rol = bones && Math.abs(dif) < RATING.difRol ? 'Polivalent' : dif >= 0 ? 'Davanter' : 'Defensa';
     out[n] = {
       defensaMin: Math.round(R[n].minDef),
-      rating: R[n].min >= RATING.minMinuts ? Math.min(99, Math.max(50, Math.round(RATING.centre + RATING.punts * z))) : null,
+      rating: R[n].min >= RATING.minMinuts ? clip(Math.max(notaAtac, notaDef)) : null,
+      rol: R[n].min >= RATING.minMinuts ? rol : null,
       blocs: { atac, equip: zE[n], defensa: zD ? zD[n] : null },
       // Per a explicar la nota a la web: punts que aporta cada bloc sobre el 70 i cada mètrica per 50 min vs la plantilla
       explica: {
-        punts: { atac: RATING.punts * wAtac * atac / total, equip: RATING.punts * wEq * zE[n] / total,
-                 defensa: RATING.punts * wD * (zD && R[n].minDef > 0 ? zD[n] : 0) / total },
-        pesos: { atac: wAtac / total, equip: wEq / total, defensa: wD / total },
+        notes: { atac: clip(notaAtac), defensa: clip(notaDef) },
+        punts: { atac: pAtac, equip: pEq, defensa: pDef },
+        pesos: { atac: w.principal, equip: w.equip, defensa: w.principal * confDef },
         mesures: [
           { bloc: 'atac', pes: a.gols, nom: 'Gols', v: R[n].g * 50 / R[n].min, m: mitjanes.gols },
           { bloc: 'atac', pes: a.assist, nom: 'Assistències', v: R[n].a * 50 / R[n].min, m: mitjanes.assist },
@@ -116,7 +122,6 @@ export function buildRatings(db, format) {
           const n_ = R[n].tipus[k] || 0;
           return { key: k, n: n_, pes: DEFENSE_WEIGHT[k], v: R[n].minDef > 0 ? +(n_ * 50 / R[n].minDef).toFixed(2) : 0, m: totalMin ? +(totalN * 50 / totalMin).toFixed(2) : 0 };
         }),
-        solAplicat: atacCru < RATING.solAtac,
         confDef,
         defensaApuntada: !!(zD && R[n].minDef > 0),
       },

@@ -74,7 +74,18 @@ const POS_CONFIG = {
   'Defensa':     { gradient: 'from-blue-900 via-blue-800 to-blue-950',    accent: '#3B82F6', badge: 'DEF', emoji: '🛡️' },
   'Migcampista': { gradient: 'from-emerald-900 via-green-800 to-emerald-950', accent: '#10B981', badge: 'MIG', emoji: '⚙️' },
   'Davanter':    { gradient: 'from-red-900 via-rose-800 to-red-950',      accent: '#EF4444', badge: 'DAV', emoji: '⚽' },
+  'Polivalent':  { gradient: 'from-purple-900 via-violet-800 to-purple-950', accent: '#A78BFA', badge: 'POL', emoji: '⭐' },
 };
+
+// El rol que es veu a la plantilla surt de les notes (atac / defensa), no de la posició fixa del jugador:
+// "Davanter" o "Defensa" segons la nota més alta; "Polivalent" només si les dues notes són bones i semblants (o si abans era migcampista i encara no té nota).
+// El rol original es guarda a _posOriginal (per a l'edició i la pissarra tàctica).
+function rolDe(player, db) {
+  if (!player) return player;
+  if (player.position === 'Porter') return { ...player, _posOriginal: player.position };
+  const rol = buildRatings(db)[player.name]?.rol;
+  return { ...player, _posOriginal: player.position, position: rol || (player.position === 'Migcampista' ? 'Polivalent' : player.position) };
+}
 
 // ── Calcula rating 0-99 ───────────────────────────────────────────
 // Jugadors de camp: src/rating.js (per 50 min, comparat amb la plantilla). Porter: fórmula pròpia, a part.
@@ -460,7 +471,7 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
     name:      player.name,
     number:    player.number,
     shirtName: player.shirtName || '',
-    position:  player.position  || 'Migcampista',
+    position:  player._posOriginal || player.position  || 'Migcampista',
     photo:     player.photo     || '',
     photoCel:  player.photoCel  || '',
   });
@@ -633,42 +644,48 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                 const BLOCS = {
                   atac:    { nom: 'Atac',    icona: '⚽', color: '#F59E0B', frase: 'Gols, assistències, tirs i passes clau.' },
                   defensa: { nom: 'Defensa', icona: '🛡️', color: '#61AFEF', frase: 'Robatoris, recuperacions, talls, pressions i salvades.' },
-                  equip:   { nom: 'Equip',   icona: '🤝', color: '#10B981', frase: 'Gols a favor menys gols en contra mentre ell és al camp.' },
+                  equip:   { nom: 'Equip',   icona: '🤝', color: '#10B981', frase: 'Gols a favor menys gols en contra mentre ell és al camp. Compta a les dues notes.' },
                 };
                 // Diferència respecte a la mitjana, en proporció a la mida de la mitjana (també funciona amb mitjanes negatives)
                 const mots = (v, m) => { const r = (v - m) / Math.max(Math.abs(m), 0.3);
                   return r > 0.5 ? ['molt per sobre', '#10B981'] : r > 0.1 ? ['per sobre', '#10B981']
                     : r < -0.5 ? ['molt per sota', '#EF4444'] : r < -0.1 ? ['per sota', '#EF4444'] : ['a la mitjana', '#9CA3AF']; };
-                const base = 70, total = Object.values(ex.punts).reduce((a, x) => a + x, 0);
+                const dalt = ex.notes.atac >= ex.notes.defensa ? 'atac' : 'defensa';
+                const suma = (k) => (
+                  <div className="flex items-center gap-1.5 flex-wrap text-xs font-black">
+                    <span className="px-2 py-1 rounded-lg" style={{background:'rgba(255,255,255,0.07)', color:'#D1D5DB'}}>70 <span className="font-normal text-[9px] text-gray-500">jugador mitjà</span></span>
+                    {[k, 'equip'].map(b => (
+                      <React.Fragment key={b}>
+                        <span className="text-gray-600">{ex.punts[b] >= 0 ? '+' : '−'}</span>
+                        <span className="px-2 py-1 rounded-lg" style={{background:`${BLOCS[b].color}22`, color:BLOCS[b].color}}>{Math.abs(ex.punts[b]).toFixed(1)} <span className="font-normal text-[9px]">{BLOCS[b].nom.toLowerCase()}</span></span>
+                      </React.Fragment>
+                    ))}
+                    <span className="text-gray-600">=</span>
+                    <span className="px-2.5 py-1 rounded-lg text-base" style={{background: k === dalt ? '#E5C07B' : 'rgba(255,255,255,0.1)', color: k === dalt ? '#1a1a1a' : '#D1D5DB'}}>{ex.notes[k]}</span>
+                  </div>);
                 return (
                   <div className="rounded-xl p-4" style={{background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)'}}>
                     <p className="text-[10px] text-gray-600 uppercase tracking-wider font-semibold mb-3">🧮 Per què aquesta nota</p>
+                    <p className="text-[11px] text-gray-300 mb-3 leading-relaxed">Cada jugador té <b>dues notes</b>, una d'<b style={{color:'#F59E0B'}}>atac</b> i una de <b style={{color:'#61AFEF'}}>defensa</b>. A la targeta surt la <b className="text-[#E5C07B]">més alta</b> ({rating}, de {dalt === 'atac' ? 'atac' : 'defensa'}), i d'aquí surt el rol: <b style={{color: POS_CONFIG[player.position]?.accent}}>{player.position}</b>{player.position === 'Polivalent' ? ' (les dues notes són bones i semblants: rendeix igual en atac i en defensa)' : ''}.</p>
 
-                    {/* La suma, d'una ullada */}
-                    <div className="flex items-center gap-1.5 flex-wrap text-xs font-black mb-1">
-                      <span className="px-2 py-1 rounded-lg" style={{background:'rgba(255,255,255,0.07)', color:'#D1D5DB'}}>{base} <span className="font-normal text-[9px] text-gray-500">jugador mitjà</span></span>
-                      {['atac', 'defensa', 'equip'].map(k => (
-                        <React.Fragment key={k}>
-                          <span className="text-gray-600">{ex.punts[k] >= 0 ? '+' : '−'}</span>
-                          <span className="px-2 py-1 rounded-lg" style={{background:`${BLOCS[k].color}22`, color:BLOCS[k].color}}>{Math.abs(ex.punts[k]).toFixed(1)} <span className="font-normal text-[9px]">{BLOCS[k].nom.toLowerCase()}</span></span>
-                        </React.Fragment>
-                      ))}
-                      <span className="text-gray-600">=</span>
-                      <span className="px-2.5 py-1 rounded-lg text-base" style={{background:'#E5C07B', color:'#1a1a1a'}}>{rating}</span>
-                    </div>
-                    <p className="text-[10px] text-gray-500 mb-4">Tothom parteix de 70 (la mitjana de la plantilla). Cada bloc suma si estàs per sobre de la resta i resta si estàs per sota.</p>
+                    {['atac', 'defensa'].map(k => (
+                      <div key={k} className="mb-2 rounded-lg p-2.5" style={{background: k === dalt ? 'rgba(229,192,123,0.07)' : 'rgba(0,0,0,0.2)', border: k === dalt ? '1px solid rgba(229,192,123,0.3)' : '1px solid transparent'}}>
+                        <div className="text-[10px] font-bold mb-1.5" style={{color:BLOCS[k].color}}>{BLOCS[k].icona} Nota d'{k === 'atac' ? 'atac' : 'defensa'}{k === dalt ? ' · la que es veu' : ''}</div>
+                        {suma(k)}
+                      </div>
+                    ))}
+                    <p className="text-[10px] text-gray-500 mb-4">Tothom parteix de 70 (la mitjana de la plantilla). Cada tros suma si estàs per sobre de la resta i resta si estàs per sota. La nota d'atac és el {Math.round(ex.pesos.atac * 100)} % atac + el {Math.round(ex.pesos.equip * 100)} % equip; la de defensa, el {Math.round(ex.pesos.defensa * 100)} % defensa + el {Math.round(ex.pesos.equip * 100)} % equip{ex.confDef < 1 ? ' (la defensa encara pesa poc: hi ha pocs partits apuntats)' : ''}.</p>
 
                     {['atac', 'defensa', 'equip'].map(k => {
-                      const B = BLOCS[k], p = ex.punts[k], w = Math.round(ex.pesos[k] * 100);
+                      const B = BLOCS[k], p = ex.punts[k];
                       return (
-                        <div key={k} className="mb-4 last:mb-0 rounded-lg p-3" style={{background:'rgba(0,0,0,0.25)', borderLeft:`3px solid ${B.color}`}}>
+                        <div key={k} className="mb-3 last:mb-0 rounded-lg p-3" style={{background:'rgba(0,0,0,0.25)', borderLeft:`3px solid ${B.color}`}}>
                           <div className="flex justify-between items-baseline">
                             <span className="text-xs font-black" style={{color:B.color}}>{B.icona} {B.nom}</span>
                             <span className="text-xs font-black" style={{color: p > 0.05 ? '#10B981' : p < -0.05 ? '#EF4444' : '#9CA3AF'}}>{p > 0 ? '+' : p < 0 ? '−' : ''}{Math.abs(p).toFixed(1)} punts</span>
                           </div>
-                          <p className="text-[10px] text-gray-500">{B.frase} Pesa un <b className="text-gray-400">{w} %</b> de la nota{k === 'defensa' && ex.confDef < 1 ? ' (de moment poc: hi ha pocs partits apuntats)' : ''}.</p>
+                          <p className="text-[10px] text-gray-500">{B.frase}</p>
                           {k === 'defensa' && !ex.defensaApuntada && <p className="text-[10px] text-gray-400 mt-1">No hi ha defensa apuntada d'ell: compta com la mitjana de l'equip (0 punts).</p>}
-                          {k === 'atac' && ex.solAplicat && <p className="text-[10px] text-gray-400 mt-1">No marcar o no tirar no resta més de 2 punts: aquest és el sòl.</p>}
                           {k === 'defensa' && ex.defensaApuntada && (
                             <div className="mt-2 mb-1 rounded-md p-2" style={{background:'rgba(255,255,255,0.03)'}}>
                               <p className="text-[9px] text-gray-500 mb-1">Què ha fet (cada acció pesa diferent: una salvada de gol val molt més que un tall):</p>
@@ -872,7 +889,7 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                     🤝 Duo preferit · Top 3 minuts compartits
                   </p>
                   {duos.map(({ name, secs }, i) => {
-                    const partner = db.roster.find(r => r.name === name);
+                    const partner = rolDe(db.roster.find(r => r.name === name), db);
                     const mins = Math.round(secs / 60);
                     const maxSecs = duos[0].secs;
                     const pct = (secs / maxSecs) * 100;
@@ -1010,8 +1027,8 @@ export default function Squad() {
   const [filter, setFilter]     = useState('all');
   const [showPast, setShowPast] = useState(false);
 
-  const activeRoster = useMemo(() => DATABASE.roster.filter(p => p.status !== 'baixa'), [DATABASE]);
-  const pastPlayers  = useMemo(() => DATABASE.roster.filter(p => p.status === 'baixa'), [DATABASE]);
+  const activeRoster = useMemo(() => DATABASE.roster.filter(p => p.status !== 'baixa').map(p => rolDe(p, DATABASE)), [DATABASE]);
+  const pastPlayers  = useMemo(() => DATABASE.roster.filter(p => p.status === 'baixa').map(p => rolDe(p, DATABASE)), [DATABASE]);
 
   const sorted = useMemo(() => {
     const r = [...activeRoster].sort((a,b) => (a.number ?? 999) - (b.number ?? 999));
@@ -1019,7 +1036,7 @@ export default function Squad() {
     return r.filter(p => p.position === filter);
   }, [activeRoster, filter]);
 
-  const ORDER = ['Porter', 'Defensa', 'Migcampista', 'Davanter'];
+  const ORDER = ['Porter', 'Defensa', 'Polivalent', 'Davanter'];
   const positions = [...new Set(activeRoster.map(p=>p.position))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
 
   return (
@@ -1035,10 +1052,10 @@ export default function Squad() {
           <summary className="cursor-pointer text-xs font-bold text-gray-300">ℹ️ Com es calcula la nota <span className="font-normal text-gray-600">(clica per veure-ho)</span></summary>
           <div className="text-[11px] text-gray-400 leading-relaxed mt-3 space-y-2">
             <p><b className="text-gray-200">La idea:</b> la nota diu si ho fas millor o pitjor que la resta de l'equip. <b className="text-gray-200">70 és el jugador mitjà</b>; per sobre suma i per sota resta. Clica un jugador i a «Stats» veuràs d'on surt la seva nota.</p>
-            <p><b className="text-gray-200">Tres blocs:</b> ⚽ <b>Atac</b> (gols 40 %, assistències 25 %, tirs 20 %, passes clau 15 %) · 🛡️ <b>Defensa</b> (salvada de gol, salvada, recuperació per acció... cada acció pesa segons el que val) · 🤝 <b>Equip</b> (gols a favor menys en contra mentre juga).</p>
-            <p><b className="text-gray-200">Quant pesa cada bloc:</b> atac 45 % · defensa 40 % · equip 15 %.</p>
-            <p><b className="text-gray-200">Justícia:</b> tot va "per 50 minuts", així no guanya qui juga més. Amb menys de 60 minuts no hi ha nota, i amb pocs minuts la nota s'acosta a la mitjana. No marcar no resta més de 2 punts. Els regats i les pèrdues perilloses no compten. El porter té una fórmula a part.</p>
-            <p className="text-amber-300/90"><b>Atenció:</b> la defensa només està apuntada a {meta.partitsDefensa} de {meta.partits} partits{meta.pendents.length > 0 && <> (falten: {meta.pendents.join(', ')})</>}. De moment hi pesa poc, i qui no hi era compta com la mitjana. Es va actualitzant sola a mesura que s'apunta.</p>
+            <p><b className="text-gray-200">Dues notes per jugador:</b> una d'<b>atac</b> (gols 40 %, assistències 25 %, tirs 20 %, passes clau 15 %) i una de <b>defensa</b> (cada acció pesa segons el que val: una salvada de gol val molt més que un tall). Cada una porta un 25 % d'<b>equip</b> (gols a favor menys en contra mentre juga). Surt la més alta.</p>
+            <p><b className="text-gray-200">El rol:</b> surt de les notes. Si l'atac és clarament més alt és <b style={{color:'#EF4444'}}>Davanter</b>; si ho és la defensa, <b style={{color:'#3B82F6'}}>Defensa</b>; si les dues són <b>bones (70 o més) i semblants</b>, <b style={{color:'#A78BFA'}}>Polivalent (POL)</b>: rendeix igual en atac que en defensa. Si les dues són baixes, no és Polivalent: es queda amb el rol de la nota més alta. Pot canviar a mesura que hi ha més partits.</p>
+            <p><b className="text-gray-200">Justícia:</b> tot va "per 50 minuts", així no guanya qui juga més. Amb menys de 60 minuts no hi ha nota, i amb pocs minuts la nota s'acosta a la mitjana. Els regats i les pèrdues perilloses no compten. El porter té una fórmula a part.</p>
+            <p className="text-amber-300/90"><b>Atenció:</b> la defensa només està apuntada a {meta.partitsDefensa} de {meta.partits} partits{meta.pendents.length > 0 && <> (falten: {meta.pendents.join(', ')})</>}. De moment la nota de defensa pesa poc, i qui no hi era compta com la mitjana. Es va actualitzant sola a mesura que s'apunta.</p>
           </div>
         </details>); })()}
 
