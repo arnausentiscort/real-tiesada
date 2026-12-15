@@ -632,7 +632,7 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                 const ex = buildRatings(db)[player.name].explica;
                 const BLOCS = {
                   atac:    { nom: 'Atac',    icona: '⚽', color: '#F59E0B', frase: 'Gols, assistències, tirs i passes clau.' },
-                  defensa: { nom: 'Defensa', icona: '🛡️', color: '#61AFEF', frase: 'Robatoris, pilotes regalades, talls, pressions i salvades.' },
+                  defensa: { nom: 'Defensa', icona: '🛡️', color: '#61AFEF', frase: 'Robatoris, recuperacions, talls, pressions i salvades.' },
                   equip:   { nom: 'Equip',   icona: '🤝', color: '#10B981', frase: 'Gols a favor menys gols en contra mentre ell és al camp.' },
                 };
                 // Diferència respecte a la mitjana, en proporció a la mida de la mitjana (també funciona amb mitjanes negatives)

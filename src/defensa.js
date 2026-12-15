@@ -5,8 +5,8 @@
 export const DEFENSE_TYPES = [
   { key: 'recAccio',   label: 'Robatori',                short: 'Robatori',     color: '#10B981',
     hint: 'Ell fa la jugada: roba la pilota, s\'avança a una passada o guanya una disputa, i ens la quedem.' },
-  { key: 'recPos',     label: 'Pilota regalada',         short: 'Regalada',     color: '#A3E635',
-    hint: 'La pilota li cau o el rival falla (mal passe, mal control) i ens la quedem; sobretot perquè estava ben col·locat.' },
+  { key: 'recPos',     label: 'Recuperació',             short: 'Recuperació',     color: '#A3E635',
+    hint: 'Estava ben col·locat i la pilota li arriba (el rival falla o li cau) i ens la quedem. Llegir bé la jugada també és mèrit.' },
   { key: 'despeig',    label: 'Tall',                    short: 'Tall',         color: '#61AFEF',
     hint: 'Talla o allunya el perill (despeig o intercepció) però no ens quedem la pilota: fora, amunt, morta o per al rival.' },
   { key: 'presio',     label: 'Pressió',                 short: 'Pressió',      color: '#A78BFA',
@@ -38,9 +38,9 @@ export const defenseType = (key) => DEFENSE_TYPES.find(t => t.key === normDefens
 
 // Passos per decidir (es mostren al mode admin)
 export const DEFENSE_GUIDE = [
-  'Si el jugador no actua, el rival té un tir clar al següent toc? NO → robatori, pilota regalada, tall o pressió. SÍ → salvada.',
+  'Si el jugador no actua, el rival té un tir clar al següent toc? NO → robatori, recuperació, tall o pressió. SÍ → salvada.',
   'Salvada: era gol quasi segur (porter ja superat)? SÍ → salvada de gol. NO → salvada.',
-  'Si ens quedem la pilota: robatori (ell fa la jugada) o pilota regalada (li cau o el rival falla, estava ben col·locat). Si no ens la quedem però el tall és bo: tall. Si el rival la perd perquè el pressiona: pressió.',
+  'Si ens quedem la pilota: robatori (ell fa la jugada) o recuperació (estava ben col·locat i li arriba). Si no ens la quedem però el tall és bo: tall. Si el rival la perd perquè el pressiona: pressió.',
   'Si la pilota arriba regalada i no cobria res: no s\'apunta. Si dubtes entre salvada i robatori: robatori.',
 ];
 
