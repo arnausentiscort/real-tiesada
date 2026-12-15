@@ -85,7 +85,8 @@ export function buildRatings(db, format) {
   for (const n of names) {
     // Sòl al càstig d'atac: no marcar no hauria de restar gaire (els gols són rars i la posició canvia de partit a partit).
     // Els premis per dalt no tenen límit (fins a +2,5 desviacions).
-    const atac = Math.max(RATING.solAtac, a.gols * zG[n] + a.assist * zA[n] + a.xuts * zX[n] + a.passClau * zK[n]);
+    const atacCru = a.gols * zG[n] + a.assist * zA[n] + a.xuts * zX[n] + a.passClau * zK[n];
+    const atac = Math.max(RATING.solAtac, atacCru);
     // Els pesos es reescalen perquè sumin 1: com més defensa apuntada (confDef), més pesa; mentrestant, atac i equip omplen el buit
     const wD = wDef * confDef, total = wAtac + wEq + wD;
     const z = (wAtac * atac + wEq * zE[n] + wD * (zD && R[n].minDef > 0 ? zD[n] : 0)) / total;
@@ -99,13 +100,15 @@ export function buildRatings(db, format) {
                  defensa: RATING.punts * wD * (zD && R[n].minDef > 0 ? zD[n] : 0) / total },
         pesos: { atac: wAtac / total, equip: wEq / total, defensa: wD / total },
         mesures: [
-          { bloc: 'atac', nom: 'Gols', v: R[n].g * 50 / R[n].min, m: mitjanes.gols },
-          { bloc: 'atac', nom: 'Assistències', v: R[n].a * 50 / R[n].min, m: mitjanes.assist },
-          { bloc: 'atac', nom: 'Tirs (els fora valen la meitat)', v: R[n].xuts * 50 / R[n].min, m: mitjanes.xuts },
-          { bloc: 'atac', nom: 'Passes clau', v: R[n].kp * 50 / R[n].min, m: mitjanes.passClau },
+          { bloc: 'atac', pes: a.gols, nom: 'Gols', v: R[n].g * 50 / R[n].min, m: mitjanes.gols },
+          { bloc: 'atac', pes: a.assist, nom: 'Assistències', v: R[n].a * 50 / R[n].min, m: mitjanes.assist },
+          { bloc: 'atac', pes: a.xuts, nom: 'Tirs (els fora valen la meitat)', v: R[n].xuts * 50 / R[n].min, m: mitjanes.xuts },
+          { bloc: 'atac', pes: a.passClau, nom: 'Passes clau', v: R[n].kp * 50 / R[n].min, m: mitjanes.passClau },
           ...(zD && R[n].minDef > 0 ? [{ bloc: 'defensa', nom: 'Accions defensives (en gols equivalents)', v: R[n].def * 50 / R[n].minDef / 22, m: mitjanes.defensa / 22 }] : []),
           { bloc: 'equip', nom: 'Gols a favor – en contra', v: (R[n].gf - R[n].ga) * 50 / R[n].min, m: mitjanes.equip },
         ].map(x => ({ ...x, v: +x.v.toFixed(2), m: +(x.m ?? 0).toFixed(2) })),
+        solAplicat: atacCru < RATING.solAtac,
+        confDef,
         defensaApuntada: !!(zD && R[n].minDef > 0),
       },
     };
