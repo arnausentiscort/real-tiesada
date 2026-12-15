@@ -277,6 +277,7 @@ function MatchPlayerStats({ match, onJumpToVideo, db }) {
   const keyPasses = match.keyPasses || {};
   const dribbles  = match.dribbles  || {};
   const defense   = match.defense   || {};
+  const [defOpen, setDefOpen] = useState(false);
   const hasVideo  = !!(match.youtubeId || match.vimeoId);
 
   const hasData = Object.keys(shots).length > 0 || Object.keys(keyPasses).length > 0 || Object.keys(dribbles).length > 0 || Object.keys(defense).length > 0;
@@ -412,30 +413,44 @@ function MatchPlayerStats({ match, onJumpToVideo, db }) {
       </div>
       {defStats.length > 0 && (
         <div className="p-4 border-t border-white/5">
-          <div className="flex items-center gap-3 flex-wrap mb-3">
-            <p className="text-[10px] text-gray-500 uppercase tracking-wider">🛡️ Defensa</p>
+          <div className="flex items-center gap-2 flex-wrap">
+            <button onClick={() => setDefOpen(o => !o)}
+              className="flex items-center gap-2 text-[11px] font-black px-3 py-1.5 rounded-full transition-all"
+              style={{ background: defOpen ? 'linear-gradient(90deg,#10B981,#61AFEF)' : 'rgba(97,175,239,0.12)', color: defOpen ? '#04130d' : '#61AFEF', border: '1px solid rgba(97,175,239,0.35)' }}>
+              🛡️ {defOpen ? 'Amagar defensa' : 'Veure defensa'}
+              <span className="text-[9px]" style={{ opacity: 0.7 }}>{defOpen ? '▲' : '▼'}</span>
+            </button>
             {defTotals.map(t => (
               <span key={t.key} className="text-[9px] font-black px-1.5 py-0.5 rounded" style={{ background: `${t.color}1f`, color: t.color }}>
                 {t.n} {t.short.toLowerCase()}
               </span>
             ))}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-            {defStats.map(({ name, evs, count, lost }) => (
-              <div key={name}>
-                <div className="flex justify-between mb-1">
-                  <span className="text-[11px] font-bold text-gray-300">{shirtName(db, name)}</span>
-                  <span className="text-[10px] font-mono text-emerald-400">{count}{lost > 0 && <span className="text-[#C0392B]"> · {lost}✗</span>}</span>
-                </div>
-                <div className="flex flex-wrap gap-1">
-                  {evs.map((ev, i) => {
-                    const t = defenseType(ev.type);
-                    return <Chip key={i} ev={ev} accent={t?.color || '#9ca3af'} label={t?.short}/>;
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
+          {defOpen && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4" style={{ animation: 'fadeIn 0.2s ease' }}>
+              {defStats.map(({ name, evs, count, lost }) => {
+                const mix = DEFENSE_TYPES.filter(t => !t.fora).map(t => ({ t, n: evs.filter(e => e.type === t.key).length })).filter(x => x.n > 0);
+                return (
+                  <div key={name} className="rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+                    <div className="flex justify-between mb-2">
+                      <span className="text-[11px] font-bold text-gray-200">{shirtName(db, name)}</span>
+                      <span className="text-[10px] font-mono text-emerald-400">{count}{lost > 0 && <span className="text-[#C0392B]"> · {lost}✗</span>}</span>
+                    </div>
+                    {/* Barra de colors: la proporció de cada tipus d'acció */}
+                    <div className="flex h-1.5 rounded-full overflow-hidden mb-2" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                      {mix.map(({ t, n }) => <div key={t.key} style={{ width: `${(n / count) * 100}%`, background: t.color }} />)}
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {evs.map((ev, i) => {
+                        const t = defenseType(ev.type);
+                        return <Chip key={i} ev={ev} accent={t?.color || '#9ca3af'} label={t?.short}/>;
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </div>
