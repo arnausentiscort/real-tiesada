@@ -443,7 +443,17 @@ function MatchPlayerStats({ match, onJumpToVideo, db }) {
                     <div className="flex flex-wrap gap-1">
                       {evs.map((ev, i) => {
                         const t = defenseType(ev.type);
-                        return <Chip key={i} ev={ev} accent={t?.color || '#9ca3af'} label={t?.short}/>;
+                        const c = t?.color || '#9ca3af';
+                        const top = ['salvadaGol', 'salvada', 'recAccio'].includes(ev.type); // les millors, més vistoses
+                        return (
+                          <button key={i} onClick={() => hasVideo && onJumpToVideo && onJumpToVideo(ev.time)}
+                            className="text-[10px] font-mono px-1.5 py-0.5 rounded border transition-all"
+                            style={{ background: `${c}${top ? '2e' : '14'}`, borderColor: `${c}${top ? 'cc' : '55'}`, color: c,
+                                     fontWeight: top ? 800 : 600, boxShadow: top ? `0 0 8px ${c}55` : 'none',
+                                     cursor: hasVideo && onJumpToVideo ? 'pointer' : 'default' }}>
+                            {ev.time} <span style={{ opacity: 0.8, fontWeight: 500 }}>{t?.short}</span>
+                          </button>
+                        );
                       })}
                     </div>
                   </div>
