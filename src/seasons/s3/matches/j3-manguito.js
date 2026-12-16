@@ -14,26 +14,10 @@ export default {
   vimeoId: null,
   idealMinutesPerPlayer: 39,
   savesManual: {},
-  shots: {
-    "Lluc":          [{ time: "00:15", onTarget: true }, { time: "15:51", onTarget: false }],
-    "Serginho":      [{ time: "00:20", onTarget: false }, { time: "07:23", onTarget: false }, { time: "32:49", onTarget: false }, { time: "36:10", onTarget: true }, { time: "42:00", onTarget: false }],
-    "Paco Montero":  [{ time: "07:58", onTarget: false, post: true }, { time: "09:11", onTarget: false }],
-    "Marc Farreras": [{ time: "10:18", onTarget: true }],
-    "Arnau Sentis":  [{ time: "14:10", onTarget: false }, { time: "48:45", onTarget: true }],
-    "Chengzhi Li":   [{ time: "27:37", onTarget: true }, { time: "30:05", onTarget: true }],
-    "Ivan Mico":     [{ time: "40:11", onTarget: false }],
-  },
-  keyPasses: {
-    "Chengzhi Li":  [{ time: "07:58" }, { time: "40:11" }, { time: "42:00" }],
-    "Lluc":         [{ time: "09:11" }],
-    "Pau Ibañez":   [{ time: "14:10" }],
-    "Ivan Mico":    [{ time: "27:37" }],
-    "Paco Montero": [{ time: "48:45" }],
-  },
-  dribbles: {
-    "Ivan Mico":    [{ time: "03:01" }],
-    "Arnau Sentis": [{ time: "07:20" }],
-  },
+  shots: { "Lluc": [{ time: "00:15", onTarget: true }, { time: "15:51", onTarget: false }], "Serginho": [{ time: "00:20", onTarget: false }, { time: "07:23", onTarget: false }, { time: "32:49", onTarget: false }, { time: "36:10", onTarget: true }, { time: "42:00", onTarget: false }], "Paco Montero": [{ time: "07:58", onTarget: false, post: true }, { time: "09:11", onTarget: false }], "Marc Farreras": [{ time: "10:18", onTarget: true }], "Arnau Sentis": [{ time: "14:10", onTarget: false }, { time: "48:45", onTarget: true }], "Chengzhi Li": [{ time: "27:37", onTarget: true }, { time: "30:05", onTarget: true }], "Ivan Mico": [{ time: "40:11", onTarget: false }] },
+  keyPasses: { "Chengzhi Li": [{ time: "07:58" }, { time: "40:11" }, { time: "42:00" }], "Lluc": [{ time: "09:11" }], "Pau Ibañez": [{ time: "14:10" }], "Ivan Mico": [{ time: "27:37" }], "Paco Montero": [{ time: "48:45" }] },
+  dribbles: { "Ivan Mico": [{ time: "03:01" }], "Arnau Sentis": [{ time: "07:20" }] },
+  defense: { "Paco Montero": [{ time: "00:05", type: "recAccio" }, { time: "01:55", type: "recPos" }, { time: "07:20", type: "recPos" }, { time: "15:53", type: "presio" }, { time: "17:46", type: "recPos" }, { time: "21:07", type: "recPos" }, { time: "32:16", type: "recPos" }, { time: "39:14", type: "despeig" }, { time: "43:14", type: "despeig" }], "Lluc": [{ time: "00:16", type: "recPos" }, { time: "02:59", type: "recPos" }, { time: "03:17", type: "recPos" }, { time: "03:32", type: "salvada" }, { time: "05:06", type: "recPos" }, { time: "06:17", type: "recPos" }, { time: "06:54", type: "despeig" }, { time: "06:59", type: "despeig" }, { time: "14:35", type: "salvada" }, { time: "15:11", type: "recPos" }, { time: "15:53", type: "recPos" }, { time: "16:17", type: "despeig" }, { time: "16:47", type: "recAccio" }, { time: "21:41", type: "despeig" }, { time: "21:54", type: "recAccio" }, { time: "27:06", type: "salvada" }, { time: "27:56", type: "despeig" }, { time: "28:54", type: "recPos" }, { time: "29:10", type: "despeig" }, { time: "33:42", type: "recPos" }, { time: "33:55", type: "despeig" }, { time: "37:43", type: "despeig" }, { time: "40:37", type: "salvada" }, { time: "42:55", type: "despeig" }], "Marc Farreras": [{ time: "01:29", type: "recPos" }, { time: "01:55", type: "presio" }, { time: "10:18", type: "recAccio" }, { time: "34:51", type: "despeig" }, { time: "45:56", type: "despeig" }, { time: "47:05", type: "despeig" }], "Arnau Sentis": [{ time: "11:00", type: "recPos" }, { time: "45:46", type: "recAccio" }, { time: "46:52", type: "despeig" }, { time: "48:48", type: "recPos" }], "Chengzhi Li": [{ time: "11:06", type: "despeig" }, { time: "22:40", type: "despeig" }, { time: "26:38", type: "despeig" }, { time: "27:18", type: "recPos" }, { time: "30:06", type: "recPos" }, { time: "39:02", type: "despeig" }, { time: "40:03", type: "recAccio" }, { time: "47:19", type: "recPos" }], "Ivan Mico": [{ time: "12:49", type: "recAccio" }, { time: "16:23", type: "despeig" }, { time: "38:34", type: "presio" }], "Pau Ibañez": [{ time: "13:51", type: "recPos" }, { time: "26:07", type: "recPos" }, { time: "33:57", type: "despeig" }, { time: "41:44", type: "despeig" }, { time: "44:22", type: "recPos" }], "Serginho": [{ time: "22:44", type: "recPos" }, { time: "32:02", type: "recPos" }, { time: "38:34", type: "recPos" }] },
   events: {
     substitutions: [
       { time: "00:00", goalkeeper: "Joan Ribes", onPitch: ["Lluc","Chengzhi Li","Paco Montero","Serginho","Marc Farreras","Ivan Mico"] },
