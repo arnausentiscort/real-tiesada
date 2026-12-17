@@ -86,11 +86,17 @@ export function buildRatings(db, format) {
   const confDef = Math.min(1, (amb.reduce((a, n) => a + R[n].minDef, 0) / (amb.length || 1)) / RATING.minDefensaPle);
 
   const w = RATING.blocs;
-  // Punts per gol equivalent: quants punts de nota val cada gol equivalent per 50 min (la mateixa regla a atac i a defensa)
-  const sdRaw = (valor, minuts) => { const jug = names.filter(n => R[n][minuts] > 0); const v = jug.map(n => valor(R[n]) * 50 / R[n][minuts]); const m0 = mean(v);
-    return Math.sqrt(mean(v.map(x => (x - m0) ** 2))) || 1; };
-  const ppgAtac = RATING.punts * w.principal / sdRaw(r => r.sacAtac, 'min');
-  const ppgDef = RATING.punts * w.principal * confDef / sdRaw(r => r.def, 'minDef');
+  // NOTA = TOT SUMAT. Atac i defensa són en gols equivalents, així que se sumen en un sol saco per 50 min i es compara amb l'equip.
+  // Qui no té defensa apuntada compta com la mitjana de la plantilla en defensa (neutral).
+  const vA = {}, vD = {};
+  for (const n of names) {
+    vA[n] = R[n].min > 0 ? R[n].sacAtac * 50 / R[n].min : mitjanes.atac;
+    vD[n] = R[n].minDef > 0 ? R[n].def * 50 / R[n].minDef : (mitjanes.defensa || 0);
+  }
+  const jugs = names.filter(n => R[n].min > 0);
+  const totals = jugs.map(n => vA[n] + vD[n]);
+  const mT = mean(totals), sdT = Math.sqrt(mean(totals.map(x => (x - mT) ** 2))) || 1;
+  const ppg = RATING.punts * w.principal / sdT;   // punts de nota per cada gol equivalent per 50 min (igual a atac i a defensa)
 
   // Dues notes per jugador, cadascuna per separat: la d'ATAC i la de DEFENSA. Totes dues porten un tros d'equip.
   // La que surt a la targeta és la més alta, i d'ella surt el rol (davanter / defensa / complet).
@@ -103,20 +109,22 @@ export function buildRatings(db, format) {
     const pEq = RATING.punts * w.equip * zE[n];                       // punts de l'equip (compten a les dues notes)
     const notaAtac = RATING.centre + pAtac + pEq, notaDef = RATING.centre + pDef + pEq;
     const clip = (x) => Math.min(99, Math.max(50, Math.round(x)));
+    const qAtac = ppg * (vA[n] - mitjanes.atac), qDef = ppg * (vD[n] - (mitjanes.defensa || 0));  // punts de la nota total que venen de l'atac i de la defensa
+    const notaTotal = RATING.centre + qAtac + qDef + pEq;
     const dif = notaAtac - notaDef;
     // Polivalent només si les dues notes són BONES (≥ minPolivalent) i semblants; si no, el rol és el de la nota més alta
     const bones = Math.min(notaAtac, notaDef) >= RATING.minPolivalent;
     const rol = bones && Math.abs(dif) < RATING.difRol ? 'Polivalent' : dif >= 0 ? 'Davanter' : 'Defensa';
     out[n] = {
       defensaMin: Math.round(R[n].minDef),
-      rating: R[n].min >= RATING.minMinuts ? clip(Math.max(notaAtac, notaDef)) : null,
+      rating: R[n].min >= RATING.minMinuts ? clip(notaTotal) : null,
       rol: R[n].min >= RATING.minMinuts ? rol : null,
       blocs: { atac, equip: zE[n], defensa: zD ? zD[n] : null },
       // Per a explicar la nota a la web: punts que aporta cada bloc sobre el 70 i cada mètrica per 50 min vs la plantilla
       explica: {
-        notes: { atac: clip(notaAtac), defensa: clip(notaDef) },
-        punts: { atac: pAtac, equip: pEq, defensa: pDef },
-        pesos: { atac: w.principal, equip: w.equip, defensa: w.principal * confDef },
+        notes: { atac: clip(notaAtac), defensa: clip(notaDef), total: clip(notaTotal) },
+        punts: { atac: qAtac, equip: pEq, defensa: qDef },
+        pesos: { atac: w.principal, equip: w.equip, defensa: w.principal },
         // Equip: una sola mesura (gols a favor menys en contra per 50 min)
         mesures: [
           { bloc: 'equip', nom: 'Gols a favor – en contra', v: (R[n].gf - R[n].ga) * 50 / R[n].min, m: mitjanes.equip },
@@ -126,13 +134,13 @@ export function buildRatings(db, format) {
           atac: [['gol', R[n].g, 'g'], ['assist', R[n].a, 'a'], ['xutPorta', R[n].xp, 'xp'], ['xutFora', R[n].xf, 'xf'], ['passClau', R[n].kp, 'kp']].map(([k, n_, camp]) => {
             const tm = names.reduce((s, m) => s + R[m].min, 0), tn = names.reduce((s, m) => s + R[m][camp], 0);
             const v_ = n_ * 50 / R[n].min, m_ = tn * 50 / tm;
-            return { key: k, nom: NOMS_ATAC[k], n: n_, pes: A[k], v: +v_.toFixed(2), m: +m_.toFixed(2), pts: ppgAtac * A[k] * (v_ - m_) };
+            return { key: k, nom: NOMS_ATAC[k], n: n_, pes: A[k], v: +v_.toFixed(2), m: +m_.toFixed(2), pts: ppg * A[k] * (v_ - m_) };
           }),
           defensa: Object.keys(DEFENSE_WEIGHT).filter(k => DEFENSE_WEIGHT[k] > 0).map(k => {
             const totalN = names.reduce((s, m) => s + (R[m].tipus[k] || 0), 0), totalMin = names.reduce((s, m) => s + R[m].minDef, 0);
             const n_ = R[n].tipus[k] || 0;
             const v_ = R[n].minDef > 0 ? n_ * 50 / R[n].minDef : 0, m_ = totalMin ? totalN * 50 / totalMin : 0;
-            return { key: k, n: n_, pes: DEFENSE_WEIGHT[k], v: +v_.toFixed(2), m: +m_.toFixed(2), pts: R[n].minDef > 0 ? ppgDef * DEFENSE_WEIGHT[k] * (v_ - m_) : 0 };
+            return { key: k, n: n_, pes: DEFENSE_WEIGHT[k], v: +v_.toFixed(2), m: +m_.toFixed(2), pts: R[n].minDef > 0 ? ppg * DEFENSE_WEIGHT[k] * (v_ - m_) : 0 };
           }),
         },
         sac: {
