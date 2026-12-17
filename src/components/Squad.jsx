@@ -718,7 +718,7 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                         </div>
                       );
                     })}
-                    <p className="text-[9px] text-gray-600 mt-3 leading-relaxed">Totes les xifres són "per 50 minuts jugats", així no guanya qui juga més. Si algú ha jugat poc, la seva nota s'acosta a la mitjana (no hi ha prou dades per dir res).</p>
+                    <p className="text-[9px] text-gray-600 mt-3 leading-relaxed">Totes les xifres són "per 50 minuts jugats", així no guanya qui juga més.</p>
                   </div>
                 );
               })()}
@@ -1064,7 +1064,7 @@ export default function Squad() {
             <p><b className="text-gray-200">La idea:</b> la nota diu si ho fas millor o pitjor que la resta de l'equip. <b className="text-gray-200">70 és el jugador mitjà</b>; per sobre suma i per sota resta. Clica un jugador i a «Stats» veuràs d'on surt la seva nota.</p>
             <p><b className="text-gray-200">Dues notes per jugador, amb el mateix mètode:</b> una d'<b>atac</b> i una de <b>defensa</b>. Cada acció val uns <b>gols equivalents</b> (gol 1, assistència 0,6, tir a porta o al pal 0,35, pas clau 0,15; a defensa, salvada de gol 0,9, salvada 0,45, robatori 0,2, recuperació 0,1, tall i pressió 0,05). Se sumen totes en un saco per 50 minuts i es compara amb l'equip: no cal fer de tot, només suma el que fas. Cada nota porta un 25 % d'<b>equip</b> (gols a favor menys en contra mentre jugues). Surt la més alta.</p>
             <p><b className="text-gray-200">El rol:</b> surt de les notes. Si l'atac és clarament més alt és <b style={{color:'#EF4444'}}>Davanter</b>; si ho és la defensa, <b style={{color:'#3B82F6'}}>Defensa</b>; si les dues són <b>bones (70 o més) i semblants</b>, <b style={{color:'#A78BFA'}}>Polivalent (POL)</b>: rendeix igual en atac que en defensa. Si les dues són baixes, no és Polivalent: es queda amb el rol de la nota més alta. Pot canviar a mesura que hi ha més partits.</p>
-            <p><b className="text-gray-200">Justícia:</b> tot va "per 50 minuts", així no guanya qui juga més. Amb menys de 60 minuts no hi ha nota, i amb pocs minuts la nota s'acosta a la mitjana. Els regats i les pèrdues perilloses no compten. El porter té una fórmula a part.</p>
+            <p><b className="text-gray-200">Justícia:</b> tot va "per 50 minuts", així no guanya qui juga més. Amb menys de 60 minuts no hi ha nota. Els regats i les pèrdues perilloses no compten. El porter té una fórmula a part.</p>
             <p className="text-amber-300/90"><b>Atenció:</b> la defensa només està apuntada a {meta.partitsDefensa} de {meta.partits} partits{meta.pendents.length > 0 && <> (falten: {meta.pendents.join(', ')})</>}. De moment la nota de defensa pesa poc, i qui no hi era compta com la mitjana. Es va actualitzant sola a mesura que s'apunta.</p>
           </div>
         </details>); })()}

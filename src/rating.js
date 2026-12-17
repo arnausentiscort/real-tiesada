@@ -1,5 +1,5 @@
 // Valoració dels jugadors de camp (plantilla). Tot per 50 minuts jugats i comparat amb la mitjana de la plantilla:
-// per sobre suma, per sota resta. Amb pocs minuts, el valor s'acosta a la mitjana (no hi ha bonus per jugar més).
+// per sobre suma, per sota resta. No hi ha bonus per jugar més; amb menys de minMinuts no hi ha nota.
 // Decisions d'Arnau (14/12/2026): regats fora de la nota; tirs = tots, els a porta/pal valen el doble; defensa amb pesos;
 // pèrdua perillosa fora; el porter, a part.
 import { calcMatchStats } from './utils.js';
@@ -8,7 +8,7 @@ import { DEFENSE_WEIGHT } from './defensa.js';
 export const RATING = {
   centre: 70,        // nota d'un jugador exactament a la mitjana
   punts: 12,         // punts per cada desviació estàndard
-  frenMinuts: 100,   // "minuts virtuals" a la mitjana: amb menys d'aquests minuts pesa més la mitjana
+  frenMinuts: 0,     // sense frè: la nota ve directament de les accions (el mínim de minuts ja protegeix de mostres petites)
   frenEquip: 200,    // la diferència de gols és la dada més sorollosa: frè més fort
   minDefensaPle: 150, // minuts apuntats de defensa (de mitjana per jugador) per tenir-hi tota la confiança
   difRol: 6,         // si la nota d'atac i la de defensa es diferencien menys d'això (i les dues són bones), és "Polivalent"
@@ -69,7 +69,8 @@ export function buildRatings(db, format) {
     if (clau) mitjanes[clau] = mu;
     const m0 = mean(jug.map(n => adj[n]));
     const sd = Math.sqrt(mean(jug.map(n => (adj[n] - m0) ** 2))) || 1;
-    return Object.fromEntries(tots.map(n => [n, R[n][minuts] > 0 ? Math.max(-2.5, Math.min(2.5, (adj[n] - m0) / sd)) : 0]));
+    // El centre és la mitjana de la plantilla per 50 min (la mateixa que es veu a la web), així la suma de les accions quadra amb la nota
+    return Object.fromEntries(tots.map(n => [n, R[n][minuts] > 0 ? Math.max(-2.5, Math.min(2.5, (adj[n] - mu) / sd)) : 0]));
   };
 
   // ATAC i DEFENSA funcionen igual: un sol "saco" en gols equivalents (suma de cada acció pel seu valor), per 50 min,
