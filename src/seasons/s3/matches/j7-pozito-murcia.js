@@ -79,6 +79,8 @@ export default {
         onPitch: ["Lluc","Roger Miro","Roi Seoane","Coro","Paco Montero","Pau Ibañez"] },
     ],
     retransmissio: [
+      { time: "01:30", type: "bona", text: "Jugada molt bona de farreras recuperant la pilota fent un taco i pau chutant a la porteria", players: [], videoUrl: "https://www.youtube.com/watch?v=lNY_MXH04w8&t=89s" },
+      { time: "03:41", type: "bona", text: "sentis la intenta conduir pero se lo mora la bola", players: [], videoUrl: "https://www.youtube.com/watch?v=lNY_MXH04w8&t=220s" },
       { time:"07:49", type:"bona", text:"Aturada d'en Ribes", players:["Joan Ribes"], videoUrl:"https://www.youtube.com/watch?v=lNY_MXH04w8&t=466s" },
       { time:"07:52", type:"bona", text:"Aturada d'en Ribes", players:["Joan Ribes"], videoUrl:"https://www.youtube.com/watch?v=lNY_MXH04w8&t=469s" },
       { time:"11:13", type:"dolenta", text:"Mal saque de banda de Roi", players:["Roi Seoane"], videoUrl:"https://www.youtube.com/watch?v=lNY_MXH04w8&t=670s" },

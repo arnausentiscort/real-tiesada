@@ -43,7 +43,9 @@ export default {
       { time: "35:34", goalkeeper: "Joan Ribes", onPitch: ["Roger Miro","Coro","Ivan Mico","Pau Ibañez","Joan Medina","Paco Montero"] },
       { time: "39:01", goalkeeper: "Joan Ribes", onPitch: ["Coro","Ivan Mico","Pau Ibañez","Joan Medina","Paco Montero","Arnau Sentis"] },
       { time: "39:42", goalkeeper: "Joan Ribes", onPitch: ["Ivan Mico","Pau Ibañez","Joan Medina","Paco Montero","Arnau Sentis","Serginho"] },
+      { time: "40:36", goalkeeper: "Joan Ribes", onPitch: ["Pau Ibañez","Joan Medina","Paco Montero","Arnau Sentis","Serginho","Coro"] },
       { time: "41:35", goalkeeper: "Joan Ribes", onPitch: ["Pau Ibañez","Joan Medina","Paco Montero","Arnau Sentis","Serginho","Coro"] },
+      { time: "42:28", goalkeeper: "Joan Ribes", onPitch: ["Pau Ibañez","Joan Medina","Paco Montero","Arnau Sentis","Serginho","Roger Miro"] },
       { time: "43:09", goalkeeper: "Joan Ribes", onPitch: ["Pau Ibañez","Paco Montero","Arnau Sentis","Serginho","Coro","Ivan Mico"] },
       { time: "48:56", goalkeeper: null, onPitch: [], _isBreak: true },
     ],
@@ -139,6 +141,7 @@ export default {
       { time: "08:00", type: "bona", text: "Pas clau d'en Coro i xut a porta d'en Serginho", players: ["Coro", "Serginho"], videoUrl: "https://www.youtube.com/watch?v=_4OKL5z8_mQ&t=477s", photo: null, photoHover: null },
       { time: "12:22", type: "bona", text: "Pas clau d'en Pau i xut a porta d'en Ivan", players: ["Pau Ibañez", "Ivan Mico"], videoUrl: "https://www.youtube.com/watch?v=_4OKL5z8_mQ&t=739s", photo: null, photoHover: null },
       { time: "32:27", type: "bona", text: "Pas clau d'en Ivan i xut a porta d'en Sentis", players: ["Ivan Mico", "Arnau Sentis"], videoUrl: "https://www.youtube.com/watch?v=_4OKL5z8_mQ&t=1944s", photo: null, photoHover: null },
+      { time: "47:47", type: "bona", text: "Van persie", players: [], videoUrl: "https://www.youtube.com/watch?v=_4OKL5z8_mQ&t=2866s" },
     ],
   },
 };

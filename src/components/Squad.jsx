@@ -686,21 +686,31 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                           </div>
                           <p className="text-[10px] text-gray-500">{B.frase}</p>
                           {k === 'defensa' && !ex.defensaApuntada && <p className="text-[10px] text-gray-400 mt-1">No hi ha defensa apuntada d'ell: compta com la mitjana de l'equip (0 punts).</p>}
-                          {k === 'defensa' && ex.defensaApuntada && (
+                          {(k === 'atac' || (k === 'defensa' && ex.defensaApuntada)) && (
                             <div className="mt-2 mb-1 rounded-md p-2" style={{background:'rgba(255,255,255,0.03)'}}>
-                              <p className="text-[9px] text-gray-500 mb-1">Què ha fet (cada acció pesa diferent: una salvada de gol val molt més que un tall):</p>
-                              {ex.defensaDetall.map(d => { const t = defenseType(d.key); const [m, c] = mots(d.v, d.m); return (
+                              <p className="text-[9px] text-gray-500 mb-1">Què ha fet. Cada acció val uns <b>gols equivalents</b> (1 gol = 1) i es sumen tots en un sol saco, per 50 min. A la dreta, els <b>punts de nota</b> que aporta cada acció respecte a la mitjana de l'equip. No cal fer de tot: només suma el que fas.</p>
+                              {ex.detall[k].map(d => { const nom = d.nom || defenseType(d.key)?.label; const col = d.nom ? B.color : defenseType(d.key)?.color; const [m, c] = mots(d.v, d.m); return (
                                 <div key={d.key} className="flex justify-between items-center gap-2 text-[10px] mt-1">
-                                  <span style={{color: t?.color}}><b>{d.n}</b> × {t?.label} <span className="text-gray-600">· pes {d.pes}</span></span>
-                                  <span className="text-right"><b className="text-gray-200">{d.v}</b> <span className="text-gray-600">vs {d.m}</span> <b style={{color:c}}>· {m}</b></span>
+                                  <span style={{color: col}}><b>{d.n}</b> × {nom} <span className="text-gray-600">· val {d.pes}</span></span>
+                                  <span className="text-right"><b className="text-gray-200">{d.v}</b> <span className="text-gray-600">vs {d.m}</span> <b style={{color:c}}>· {m}</b> <b className="inline-block w-12" style={{color: d.pts >= 0 ? '#10B981' : '#EF4444'}}>{d.pts >= 0 ? '+' : '−'}{Math.abs(d.pts).toFixed(1)}</b></span>
                                 </div>); })}
+                              {(() => { const sum = ex.detall[k].reduce((a, d) => a + d.pts, 0), aj = ex.punts[k] - sum; return Math.abs(aj) >= 0.05 ? (
+                                <div className="flex justify-between items-center gap-2 text-[10px] mt-1">
+                                  <span className="text-gray-500">Ajust per pocs minuts jugats</span>
+                                  <b className="inline-block w-12 text-right" style={{color: aj >= 0 ? '#10B981' : '#EF4444'}}>{aj >= 0 ? '+' : '−'}{Math.abs(aj).toFixed(1)}</b>
+                                </div>) : null; })()}
+                              {(() => { const t = ex.sac[k]; const [m, c] = mots(t.v, t.m); return (
+                                <div className="flex justify-between items-center gap-2 text-[10px] mt-2 pt-2" style={{borderTop:'1px solid rgba(255,255,255,0.08)'}}>
+                                  <span className="text-gray-300 font-bold">Total: gols equivalents i punts de nota</span>
+                                  <span className="text-right"><b className="text-gray-100">{t.v}</b> <span className="text-gray-600">vs {t.m} de mitjana</span> <b style={{color:c}}>· {m}</b> <b className="inline-block w-12" style={{color: ex.punts[k] >= 0 ? '#10B981' : '#EF4444'}}>{ex.punts[k] >= 0 ? '+' : '−'}{Math.abs(ex.punts[k]).toFixed(1)}</b></span>
+                                </div>); })()}
                             </div>
                           )}
-                          {ex.mesures.filter(x => x.bloc === k).map(x => {
+                          {k === 'equip' && ex.mesures.filter(x => x.bloc === k).map(x => {
                             const [m, c] = mots(x.v, x.m);
                             return (
                               <div key={x.nom} className="flex justify-between items-center gap-2 text-[10px] mt-1.5">
-                                <span className="text-gray-300">{x.nom}{x.pes ? <span className="text-gray-600"> · {Math.round(x.pes * 100)} %</span> : ''}</span>
+                                <span className="text-gray-300">{x.nom}</span>
                                 <span className="text-right"><b className="text-gray-200">{x.v}</b> <span className="text-gray-600">vs {x.m} de mitjana</span> <b style={{color:c}}>· {m}</b></span>
                               </div>
                             );
@@ -1052,7 +1062,7 @@ export default function Squad() {
           <summary className="cursor-pointer text-xs font-bold text-gray-300">ℹ️ Com es calcula la nota <span className="font-normal text-gray-600">(clica per veure-ho)</span></summary>
           <div className="text-[11px] text-gray-400 leading-relaxed mt-3 space-y-2">
             <p><b className="text-gray-200">La idea:</b> la nota diu si ho fas millor o pitjor que la resta de l'equip. <b className="text-gray-200">70 és el jugador mitjà</b>; per sobre suma i per sota resta. Clica un jugador i a «Stats» veuràs d'on surt la seva nota.</p>
-            <p><b className="text-gray-200">Dues notes per jugador:</b> una d'<b>atac</b> (gols 40 %, assistències 25 %, tirs 20 %, passes clau 15 %) i una de <b>defensa</b> (cada acció pesa segons el que val: una salvada de gol val molt més que un tall). Cada una porta un 25 % d'<b>equip</b> (gols a favor menys en contra mentre juga). Surt la més alta.</p>
+            <p><b className="text-gray-200">Dues notes per jugador, amb el mateix mètode:</b> una d'<b>atac</b> i una de <b>defensa</b>. Cada acció val uns <b>gols equivalents</b> (gol 1, assistència 0,6, tir a porta o al pal 0,35, pas clau 0,15; a defensa, salvada de gol 0,9, salvada 0,45, robatori 0,2, recuperació 0,1, tall i pressió 0,05). Se sumen totes en un saco per 50 minuts i es compara amb l'equip: no cal fer de tot, només suma el que fas. Cada nota porta un 25 % d'<b>equip</b> (gols a favor menys en contra mentre jugues). Surt la més alta.</p>
             <p><b className="text-gray-200">El rol:</b> surt de les notes. Si l'atac és clarament més alt és <b style={{color:'#EF4444'}}>Davanter</b>; si ho és la defensa, <b style={{color:'#3B82F6'}}>Defensa</b>; si les dues són <b>bones (70 o més) i semblants</b>, <b style={{color:'#A78BFA'}}>Polivalent (POL)</b>: rendeix igual en atac que en defensa. Si les dues són baixes, no és Polivalent: es queda amb el rol de la nota més alta. Pot canviar a mesura que hi ha més partits.</p>
             <p><b className="text-gray-200">Justícia:</b> tot va "per 50 minuts", així no guanya qui juga més. Amb menys de 60 minuts no hi ha nota, i amb pocs minuts la nota s'acosta a la mitjana. Els regats i les pèrdues perilloses no compten. El porter té una fórmula a part.</p>
             <p className="text-amber-300/90"><b>Atenció:</b> la defensa només està apuntada a {meta.partitsDefensa} de {meta.partits} partits{meta.pendents.length > 0 && <> (falten: {meta.pendents.join(', ')})</>}. De moment la nota de defensa pesa poc, i qui no hi era compta com la mitjana. Es va actualitzant sola a mesura que s'apunta.</p>

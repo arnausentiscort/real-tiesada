@@ -89,7 +89,7 @@ export default {
         notes: "Robert C. #4, el tercer seu." },
     ],
     retransmissio: [
-      { time: "06:10", type: "bona", text: "En Farreras intenta treure de banda", players: ["Marc Farreras"], videoUrl: "https://www.youtube.com/watch?v=E2N1jhhszN0&t=367s", photo: null, photoHover: null },
+      { time: "06:12", type: "bona", text: "farreras saca com un tonto", players: [], videoUrl: "https://www.youtube.com/watch?v=E2N1jhhszN0&t=371s" },
       { time: "07:58", type: "bona", text: "Xut al pal d'en Paco Montero, amb passada clau d'en Chengzhi", players: ["Paco Montero", "Chengzhi Li"], videoUrl: "https://www.youtube.com/watch?v=E2N1jhhszN0&t=475s", photo: null, photoHover: null },
       { time: "39:45", type: "bona", text: "Paco es mata", players: ["Paco Montero"], videoUrl: "https://www.youtube.com/watch?v=E2N1jhhszN0&t=2382s", photo: null, photoHover: null },
     ],

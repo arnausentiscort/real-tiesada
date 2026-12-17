@@ -51,6 +51,7 @@ export const countDefense = (map) => {
   return out;
 };
 
-// Pes de cada acció a la valoració de la plantilla. Proporcional al valor en gols (1 gol = 1): salvada de gol 0,9,
-// salvada 0,45, robatori 0,2 (una mica més que un pas clau, 0,15), recuperació 0,1, resta 0,05. Per a la pèrdua perillosa: fora de la nota.
-export const DEFENSE_WEIGHT = { salvadaGol: 20, salvada: 10, recAccio: 4, recPos: 2, despeig: 1, presio: 1, perdua: 0 };
+// Valor de cada acció defensiva en GOLS EQUIVALENTS (1 gol = 1), la mateixa unitat que a l'atac (vegeu rating.js).
+// Una salvada de gol evita un gol quasi segur (0,9); una salvada, un tir clar que el porter encara podia parar (0,45);
+// un robatori 0,2 (una mica més que un pas clau, 0,15); una recuperació 0,1; tall i pressió 0,05. La pèrdua perillosa no compta.
+export const DEFENSE_WEIGHT = { salvadaGol: 0.9, salvada: 0.45, recAccio: 0.2, recPos: 0.1, despeig: 0.05, presio: 0.05, perdua: 0 };
