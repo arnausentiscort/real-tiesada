@@ -13,6 +13,7 @@ export default {
   shots: { "Serginho": [{ time: "05:51", onTarget: false }, { time: "20:18", onTarget: true }, { time: "39:36", onTarget: true }, { time: "45:21", onTarget: true }], "Roger Miro": [{ time: "07:20", onTarget: false }, { time: "15:52", onTarget: true }], "Coro": [{ time: "08:38", onTarget: false }, { time: "42:12", onTarget: true }], "Ivan Mico": [{ time: "16:26", onTarget: false }], "Marc Farreras": [{ time: "37:35", onTarget: false }], "Arnau Sentis": [{ time: "39:37", onTarget: false, post: true }, { time: "43:30", onTarget: true }, { time: "45:15", onTarget: true }] },
   keyPasses: { "Joan Medina": [{ time: "07:20" }], "Roi Seoane": [{ time: "08:38" }], "Marc Farreras": [{ time: "20:18" }, { time: "39:36" }], "Serginho": [{ time: "37:35" }], "Coro": [{ time: "43:30" }] },
   dribbles: { "Serginho": [{ time: "05:50" }] },
+  defense: { "Arnau Sentis": [{ time: "00:06", type: "recPos" }, { time: "01:01", type: "despeig" }, { time: "10:04", type: "despeig" }, { time: "11:30", type: "despeig" }, { time: "12:27", type: "salvadaGol" }, { time: "15:27", type: "despeig" }, { time: "15:35", type: "despeig" }, { time: "38:48", type: "despeig" }, { time: "40:05", type: "recPos" }], "Ivan Mico": [{ time: "00:43", type: "recPos" }, { time: "03:23", type: "despeig" }, { time: "07:54", type: "despeig" }, { time: "13:08", type: "recPos" }, { time: "16:50", type: "despeig" }, { time: "23:18", type: "recPos" }, { time: "23:54", type: "presio" }, { time: "34:42", type: "recPos" }, { time: "36:46", type: "recPos" }, { time: "38:01", type: "recPos" }, { time: "38:36", type: "despeig" }, { time: "46:00", type: "perdua" }], "Serginho": [{ time: "01:10", type: "despeig" }, { time: "01:30", type: "despeig" }, { time: "03:58", type: "recPos" }, { time: "16:12", type: "recPos" }, { time: "42:40", type: "despeig" }], "Roger Miro": [{ time: "02:54", type: "presio" }, { time: "04:51", type: "despeig" }, { time: "14:32", type: "despeig" }, { time: "21:31", type: "recPos" }, { time: "39:34", type: "despeig" }], "Joan Medina": [{ time: "03:13", type: "despeig" }, { time: "05:55", type: "recPos" }, { time: "41:10", type: "recPos" }], "Marc Farreras": [{ time: "07:59", type: "despeig" }, { time: "19:58", type: "despeig" }, { time: "34:07", type: "recPos" }, { time: "38:31", type: "salvada" }, { time: "39:36", type: "recPos" }], "Roi Seoane": [{ time: "08:41", type: "recPos" }, { time: "10:38", type: "despeig" }], "Coro": [{ time: "09:14", type: "recPos" }, { time: "20:46", type: "recPos" }, { time: "42:12", type: "recPos" }, { time: "43:33", type: "recPos" }], "Lluc": [{ time: "12:05", type: "recPos" }, { time: "14:12", type: "despeig" }, { time: "14:48", type: "recPos" }, { time: "23:54", type: "recPos" }, { time: "27:33", type: "despeig" }, { time: "28:53", type: "recAccio" }, { time: "31:37", type: "despeig" }, { time: "40:17", type: "despeig" }, { time: "41:54", type: "recPos" }, { time: "45:04", type: "recPos" }], "Pau Ibañez": [{ time: "36:55", type: "despeig" }] },
   events: {
     substitutions: [
       { time: "00:00", goalkeeper: "Joan Ribes", onPitch: ["Joan Medina","Roger Miro","Arnau Sentis","Serginho","Ivan Mico","Marc Farreras"] },
@@ -26,6 +27,7 @@ export default {
       { time: "18:05", goalkeeper: "Joan Ribes", onPitch: ["Roger Miro","Arnau Sentis","Serginho","Marc Farreras","Lluc","Pau Ibañez"] },
       { time: "19:23", goalkeeper: "Joan Ribes", onPitch: ["Roger Miro","Serginho","Marc Farreras","Lluc","Pau Ibañez","Coro"] },
       { time: "22:54", goalkeeper: "Joan Ribes", onPitch: ["Roger Miro","Marc Farreras","Lluc","Pau Ibañez","Coro","Roi Seoane"] },
+      { time: "23:18", goalkeeper: "Joan Ribes", onPitch: ["Roger Miro","Lluc","Pau Ibañez","Coro","Roi Seoane","Ivan Mico"] },
       { time: "24:41", goalkeeper: "Joan Ribes", onPitch: ["Lluc","Coro","Roi Seoane","Arnau Sentis","Joan Medina","Ivan Mico"] },
       { time: "29:53", goalkeeper: "Joan Ribes", onPitch: ["Lluc","Coro","Roi Seoane","Joan Medina","Ivan Mico","Serginho"] },
       { time: "29:59", goalkeeper: "Joan Ribes", onPitch: ["Lluc","Coro","Roi Seoane","Ivan Mico","Serginho","Pau Ibañez"] },
@@ -35,8 +37,9 @@ export default {
       { time: "37:17", goalkeeper: "Joan Ribes", onPitch: ["Serginho","Roger Miro","Ivan Mico","Marc Farreras","Arnau Sentis","Joan Medina"] },
       { time: "38:40", goalkeeper: "Joan Ribes", onPitch: ["Serginho","Roger Miro","Marc Farreras","Arnau Sentis","Joan Medina","Lluc"] },
       { time: "42:03", goalkeeper: "Joan Ribes", onPitch: ["Serginho","Roger Miro","Marc Farreras","Arnau Sentis","Lluc","Coro"] },
+      { time: "46:00", goalkeeper: "Joan Ribes", onPitch: ["Serginho","Roger Miro","Arnau Sentis","Lluc","Coro","Ivan Mico"] },
       { time: "46:25", goalkeeper: "Joan Ribes", onPitch: ["Serginho","Roger Miro","Marc Farreras","Lluc","Coro","Roi Seoane"] },
-      { time: "48:21", goalkeeper: null, onPitch: [], _isBreak: true },
+      { time: "47:54", goalkeeper: null, onPitch: [], _isBreak: true },
     ],
     cards: [
 
@@ -58,6 +61,7 @@ export default {
       { time:"12:21", type:"bona", text:"Sentis salva sota pals! Menys mal que hi era 🙌", players:["Arnau Sentis"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=740s" },
       { time:"17:02", type:"bona", text:"Aturada d'en Ribes", players:["Joan Ribes"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1021s" },
       { time:"17:26", type:"bona", text:"Aturada d'en Ribes", players:["Joan Ribes"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1045s" },
+      { time:"20:41", type:"bona", text:"sergi chuta un corner directe a miro", players:[], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1240s" },
       { time:"20:59", type:"bona", text:"Aturada d'en Ribes", players:["Joan Ribes"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1258s" },
       { time:"21:37", type:"bona", text:"Rabona de Sergiño! Quin art, senyors 🎩", players:["Serginho"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1296s" },
       { time:"30:36", type:"bona", text:"Aturada d'en Ribes", players:["Joan Ribes"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1835s" },
