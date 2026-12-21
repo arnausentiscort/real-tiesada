@@ -77,10 +77,10 @@ export default {
       { time: "16:26", type: "dolenta", text: "Groga per al Coro", players: ["Coro"], videoUrl: "https://www.youtube.com/watch?v=4anLj1OHBtk&t=983s", photo: null, photoHover: null },
       { time: "18:26", type: "dolenta", text: "En Joan atura la primera, però el rebuig se'ns escapa", players: ["Joan Ribes","Marc Farreras"], videoUrl: "https://www.youtube.com/watch?v=4anLj1OHBtk&t=1103s", photo: null, photoHover: null },
       { time: "33:27", type: "bona", text: "Xut a porta d'en Serginho amb la passada clau d'en Paco Montero", players: ["Serginho","Paco Montero"], videoUrl: "https://www.youtube.com/watch?v=4anLj1OHBtk&t=2004s", photo: null, photoHover: null },
-      { time: "37:00", type: "bona", text: "al medina se li escapa la bola per sota les cames", players: [], videoUrl: "https://www.youtube.com/watch?v=4anLj1OHBtk&t=2219s" },
+      { time: "37:00", type: "bona", text: "al medina se li escapa la bola per sota les cames", players: ["Joan Medina"], videoUrl: "https://www.youtube.com/watch?v=4anLj1OHBtk&t=2219s" },
       { time: "39:05", type: "bona", text: "Gol d'en Chengzhi, servit pel Pau Ibañez", players: ["Chengzhi Li","Pau Ibañez"], videoUrl: "https://www.youtube.com/watch?v=4anLj1OHBtk&t=2342s", photo: null, photoHover: null },
-      { time: "44:51", type: "bona", text: "chilena de sergiño", players: [], videoUrl: "https://www.youtube.com/watch?v=4anLj1OHBtk&t=2690s" },
-      { time: "44:59", type: "bona", text: "roi presionant al porter sensa que hagui sacat", players: [], videoUrl: "https://www.youtube.com/watch?v=4anLj1OHBtk&t=2698s" },
+      { time: "44:51", type: "bona", text: "chilena de sergiño", players: ["Serginho"], videoUrl: "https://www.youtube.com/watch?v=4anLj1OHBtk&t=2690s" },
+      { time: "44:59", type: "bona", text: "roi presionant al porter sensa que hagui sacat", players: ["Roi Seoane"], videoUrl: "https://www.youtube.com/watch?v=4anLj1OHBtk&t=2698s" },
     ],
   },
 };

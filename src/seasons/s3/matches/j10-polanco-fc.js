@@ -61,7 +61,7 @@ export default {
       { time:"12:21", type:"bona", text:"Sentis salva sota pals! Menys mal que hi era 🙌", players:["Arnau Sentis"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=740s" },
       { time:"17:02", type:"bona", text:"Aturada d'en Ribes", players:["Joan Ribes"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1021s" },
       { time:"17:26", type:"bona", text:"Aturada d'en Ribes", players:["Joan Ribes"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1045s" },
-      { time:"20:41", type:"bona", text:"sergi chuta un corner directe a miro", players:[], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1240s" },
+      { time:"20:41", type:"bona", text:"sergi chuta un corner directe a miro", players:["Roger Miro", "Serginho"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1240s" },
       { time:"20:59", type:"bona", text:"Aturada d'en Ribes", players:["Joan Ribes"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1258s" },
       { time:"21:37", type:"bona", text:"Rabona de Sergiño! Quin art, senyors 🎩", players:["Serginho"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1296s" },
       { time:"30:36", type:"bona", text:"Aturada d'en Ribes", players:["Joan Ribes"], videoUrl:"https://www.youtube.com/watch?v=pE3vdg5Fqwc&t=1835s" },

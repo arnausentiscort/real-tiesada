@@ -125,7 +125,7 @@ export default {
       { time: "36:55", type: "bona", text: "Xut a porta d'en Serginho amb la passada clau d'en Pau Ibañez", players: ["Serginho", "Pau Ibañez"], videoUrl: "https://www.youtube.com/watch?v=jazavaezNic&t=2212s", photo: null, photoHover: null },
       { time: "36:59", type: "bona", text: "Xut al pal d'en Coro des de molt lluny de l'àrea", players: ["Coro"], videoUrl: "https://www.youtube.com/watch?v=jazavaezNic&t=2216s", photo: null, photoHover: null },
       { time: "43:08", type: "bona", text: "molt bona jugada colectiva que ningu pot rematar", players: [], videoUrl: "https://www.youtube.com/watch?v=jazavaezNic&t=2587s" },
-      { time: "48:14", type: "bona", text: "qui sap que pasa en aquesta jugada pero medina fa un salt molt divertit", players: [], videoUrl: "https://www.youtube.com/watch?v=jazavaezNic&t=2893s" },
+      { time: "48:14", type: "bona", text: "qui sap que pasa en aquesta jugada pero medina fa un salt molt divertit", players: ["Joan Medina"], videoUrl: "https://www.youtube.com/watch?v=jazavaezNic&t=2893s" },
     ],
   },
 };
