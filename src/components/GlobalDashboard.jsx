@@ -2,7 +2,9 @@ import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { Trophy, Target, Shield, TrendingUp, Users, X, ChevronRight, ChevronLeft, ChevronDown, Clock, Calendar } from 'lucide-react';
 import { calcGlobalStats, formatTime, calcMatchRating } from '../utils.js';
 import { useSeason } from '../SeasonContext.jsx';
-import { DEFENSE_TYPES, DEFENSE_GOOD } from '../defensa.js';
+import { DEFENSE_TYPES, DEFENSE_GOOD, DEFENSE_WEIGHT } from '../defensa.js';
+import { RATING } from '../rating.js';
+import AttackDefenseChart from './AttackDefenseChart.jsx';
 import ExportExcelButton from './ExportExcel.jsx';
 import DuoStats from './DuoStats.jsx';
 import LineupStats from './LineupStats.jsx';
@@ -581,7 +583,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
   const [collapsed, setCollapsed] = useState(() => ({
     timeline: false, rankings: false,
     barres: typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches,
-    tirs: true, defensa: true, chances: true, lineup: true, impact: true,
+    tirs: true, defensa: true, chances: true, atacdef: true, lineup: true, impact: true,
     minutsCamp: true, porter: true, targetes: false, matches: false, notes: false,
   }));
   const toggle = k => setCollapsed(p => ({ ...p, [k]: !p[k] }));
@@ -781,6 +783,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
                     <span className="w-12 text-center" style={{ color: POST_COLOR }}>Al pal</span>
                     <span className="w-14 text-center text-gray-500">Fora</span>
                     <span className="w-12 text-center text-emerald-400">Gols</span>
+                    <span className="w-16 text-center text-[#E5C07B]" title="Tirs a porta o al pal x 0,35 + tirs fora x 0,1 (gols equivalents)">Valor</span>
                   </div>
                   <div className="space-y-2">
                     {rows.map(r => {
@@ -801,6 +804,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
                           <span className="w-12 text-center text-sm font-black" style={{ color: r.post ? POST_COLOR : '#374151' }}>{r.post || '·'}</span>
                           <span className="w-14 text-center text-sm font-black text-gray-500">{r.offTarget}</span>
                           <span className="w-12 text-center text-sm font-black text-emerald-400">{r.gols}</span>
+                          <span className="w-16 text-center text-sm font-black text-[#E5C07B]">{((r.onTarget + r.post) * RATING.atac.xutPorta + r.offTarget * RATING.atac.xutFora).toFixed(1)}</span>
                         </div>
                       );
                     })}
@@ -818,13 +822,15 @@ export default function GlobalDashboard({ onSelectMatch }) {
               const good = DEFENSE_GOOD.map(t => t.key);
               const rows = [...names].map(name => ({
                 name, total: good.reduce((a, k) => a + val(k, name), 0),
-              })).sort((a, b) => b.total - a.total);
+                valor: DEFENSE_TYPES.reduce((a, t) => a + val(t.key, name) * (DEFENSE_WEIGHT[t.key] || 0), 0),
+              })).sort((a, b) => b.valor - a.valor);
               return (
                 <div className="bg-[#1E1E1E] rounded-2xl p-4 border border-white/5 overflow-x-auto">
-                  <div className="min-w-[540px]">
+                  <div className="min-w-[600px]">
                     <div className="flex items-center gap-2 mb-3 pb-2 border-b border-white/5 text-[9px] uppercase tracking-wider">
                       <span className="flex-1 text-gray-600">Jugador</span>
                       {DEFENSE_TYPES.map(t => <span key={t.key} className={`w-14 text-center leading-tight ${t.fora ? 'ml-2 pl-2 border-l border-white/10' : ''}`} style={{ color: t.color }}>{t.short}</span>)}
+                      <span className="w-16 text-center leading-tight ml-2 pl-2 border-l border-white/10 text-[#E5C07B]" title="Suma de cada acció pel seu valor en gols equivalents">Valor<br/>(gols eq.)</span>
                     </div>
                     <div className="space-y-2">
                       {rows.map(r => (
@@ -834,6 +840,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
                             const v = val(t.key, r.name);
                             return <span key={t.key} className={`w-14 text-center text-sm font-black ${t.fora ? 'ml-2 pl-2 border-l border-white/10' : ''}`} style={{ color: v ? t.color : '#374151' }}>{v || '·'}</span>;
                           })}
+                          <span className="w-16 text-center text-sm font-black ml-2 pl-2 border-l border-white/10 text-[#E5C07B]">{r.valor.toFixed(1)}</span>
                         </div>
                       ))}
                     </div>
@@ -925,6 +932,9 @@ export default function GlobalDashboard({ onSelectMatch }) {
 
           <Sec id="chances" title="🎨 Creació de Perill" collapsed={collapsed.chances} onToggle={toggle}>
             <ChanceCreationChart />
+          </Sec>
+          <Sec id="atacdef" title="⚔️ Atac i Defensa" collapsed={collapsed.atacdef} onToggle={toggle}>
+            <AttackDefenseChart />
           </Sec>
           <Sec id="lineup" title="👥 Stats per Alineació" collapsed={collapsed.lineup} onToggle={toggle}>
             <LineupStats />
