@@ -65,7 +65,7 @@ export default {
           { time:"11:00", type:"bona",    text:"L'Ivan para saltant, com es nota que jugava a volleyball.", players:["Ivan Mico"], videoUrl:"https://www.youtube.com/watch?v=tokKRGjQP1Q&t=657s" },
           { time:"11:15", type:"dolenta", text:"El Pau treu els passos prohibits. L'àrbitre pita falta, per alguna cosa son prohibits.", players:["Pau Ibañez"], videoUrl:"https://www.youtube.com/watch?v=tokKRGjQP1Q&t=672s" },
           { time:"12:25", type:"bona",    text:"Parada de 400. Quin senyor porter hem descobert.", players:["Ivan Mico"], videoUrl:"https://www.youtube.com/watch?v=tokKRGjQP1Q&t=741s" },
-          { time:"12:40", type:"bona",    text:"De les millors jugades de Roi mai vistes Coro no sho creuria. ", players:["Pau Ibañez"], videoUrl:"https://www.youtube.com/watch?v=tokKRGjQP1Q&t=756s" },
+          { time:"12:40", type:"bona",    text:"De les millors jugades de Roi mai vistes Coro no sho creuria. ", players:["Pau Ibañez", "Roi Seoane", "Coro"], videoUrl:"https://www.youtube.com/watch?v=tokKRGjQP1Q&t=756s" },
           { time:"13:28", type:"bona",    text:"Parada de l'Ivan i contraatac ràpid pel lateral. El Miró s'hi llança a tota velocitat i es menja la red com una sardina.", players:["Ivan Mico","Roger Miro"], videoUrl:"https://www.youtube.com/watch?v=tokKRGjQP1Q&t=804s" },
           { time:"15:07", type:"bona",    text:"Encara estic suant per aquesta jugada. Roi continua esplendit.", players:["Roger Miro","Roi Seoane"], videoUrl:"https://www.youtube.com/watch?v=tokKRGjQP1Q&t=903s" },
           { time:"16:12", type:"bona",    text:"Paradón de l'Ivan. Qua faria si portes guants?", players:["Ivan Mico"], videoUrl:"https://www.youtube.com/watch?v=tokKRGjQP1Q&t=969s" },

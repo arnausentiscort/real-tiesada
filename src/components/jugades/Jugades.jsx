@@ -64,6 +64,7 @@ const TYPES = [
   { key: 'xut', label: 'Xuts', kinds: ['pal', 'porta', 'fora'] },
   { key: 'regat', label: 'Regats', kinds: ['regat'] },
   { key: 'sortida', label: 'Sortides jugant', kinds: ['sortida'] },
+  { key: 'defensa', label: 'Defensa', kinds: ['defensa'] },
   { key: 'moment', label: 'Moments', kinds: ['moment'] },
 ];
 

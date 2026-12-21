@@ -1,4 +1,5 @@
 import { parseTime } from '../utils.js';
+import { defenseType } from '../defensa.js';
 
 export const PRE = 6;
 export const LEN = 20;
@@ -12,6 +13,7 @@ export const KINDS = {
   passada: 'Passada clau',
   regat: 'Regat',
   sortida: 'Sortida jugant',
+  defensa: 'Defensa',
   moment: 'Moment',
 };
 
@@ -23,6 +25,7 @@ const WEIGHTS = {
   regat: 45,
   passada: 40,
   sortida: 50,
+  defensa: 42,
   moment: 35,
   fora: 20,
 };
@@ -149,6 +152,11 @@ function collectMatchEvents(match, playerName) {
     pushEvent(d.time, 'regat', KINDS.regat, [playerName]);
   }
 
+  for (const d of getPlayerEntries(match.defense, playerName)) {
+    if (!d) continue;
+    pushEvent(d.time, 'defensa', defenseType(d.type)?.label || KINDS.defensa, [playerName]);
+  }
+
   const urlTime = (url) => {
     const t = Number(String(url || '').match(/[?&]t=(\d+)/)?.[1]);
     return Number.isFinite(t) && t > 0 ? `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}` : null;
@@ -242,7 +250,8 @@ export function buildFeed(db, playerName) {
       }
 
       const play = {
-        id: `${match.id}@${Math.round(primary.t)}`,
+        // la defensa no canvia l'id d'una jugada que ja existia (les marques hi van lligades)
+        id: `${match.id}@${Math.round((group.filter((e) => e.kind !== 'defensa').sort((a, b) => b.weight - a.weight)[0] || primary).t)}`,
         matchId: match.id,
         split: match.split || null,
         youtubeId: match.youtubeId,

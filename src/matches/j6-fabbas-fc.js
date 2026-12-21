@@ -61,7 +61,7 @@ export default {
             notes: "Saque de banda, el Paco perd la marca i el rival marca. Una llàstima quan quedaven menys de 4 minuts." },
         ],
         retransmissio: [
-          { time: "0:15",  type: "bona",    text: "Primera combinació amb xut tapat del Chengzhi. Bon inici.",                                                                           players: [],                                          videoUrl: "https://www.youtube.com/watch?v=e3C1MCuXFQY&t=12s" },
+          { time: "0:15",  type: "bona",    text: "Primera combinació amb xut tapat del Chengzhi. Bon inici.",                                                                           players: ["Chengzhi Li"],                                          videoUrl: "https://www.youtube.com/watch?v=e3C1MCuXFQY&t=12s" },
           { time: "1:03",  type: "clip",    text: "L'Ivan li fot una patada al peu del rival. El dolgut acaba sent ell.",                                                                 players: ["Ivan Mico"],                               videoUrl: "https://www.youtube.com/watch?v=e3C1MCuXFQY&t=60s" },
           { time: "3:15",  type: "bona",    text: "Parada de Medina i a la contra un xut de l'Oriol que quasi entra.",                                                                  players: ["Joan Medina","Oriol Tomas"],                videoUrl: "https://www.youtube.com/watch?v=e3C1MCuXFQY&t=192s" },
           { time: "5:00",  type: "dolenta", text: "Primera acció del Pau: falta i groga per agafar.",                                                                           players: ["Pau Ibañez"],                              videoUrl: "https://www.youtube.com/watch?v=e3C1MCuXFQY&t=297s" },

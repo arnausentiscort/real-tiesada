@@ -95,7 +95,7 @@ export default {
           {
             time: "5:26", type: "dolenta",
             text: "Miro fa una passada potent a l'area, la pilota arriba als peus de Sentis amb porteria buida... i li passa per les cames. De manera ridicula. Les cames ho sabien, l'Arnau no.",
-            players: ["Arnau Sentis"], videoUrl: null, photo: null, photoHover: null,
+            players: ["Arnau Sentis", "Roger Miro"], videoUrl: null, photo: null, photoHover: null,
           },
           {
             time: "5:50", type: "bona",

@@ -115,7 +115,7 @@ export default {
         notes: "Cinquè i últim gol nostre: Serginho, altre cop amb assistència de l'Arnau Sentis." },
     ],
     retransmissio: [
-      { time: "01:28", type: "bona", text: "Sergiño chuta i roi para el chute", players: ["Roi Seoane"], videoUrl: "https://www.youtube.com/watch?v=jazavaezNic&t=87s" },
+      { time: "01:28", type: "bona", text: "Sergiño chuta i roi para el chute", players: ["Roi Seoane", "Serginho"], videoUrl: "https://www.youtube.com/watch?v=jazavaezNic&t=87s" },
       { time: "15:07", type: "bona", text: "Rematada de cap de l'Arnau Sentis, amb la passada clau d'en Chengzhi Li des de lluny", players: ["Arnau Sentis", "Chengzhi Li"], videoUrl: "https://www.youtube.com/watch?v=jazavaezNic&t=904s", photo: null, photoHover: null },
       { time: "23:40", type: "bona", text: "Paradón d'en Medina", players: ["Joan Medina"], videoUrl: "https://www.youtube.com/watch?v=jazavaezNic&t=1417s", photo: null, photoHover: null },
       { time: "32:07", type: "bona", text: "Gran jugada individual d'en Coro que acaba en xut a porta", players: ["Coro"], videoUrl: "https://www.youtube.com/watch?v=jazavaezNic&t=1924s", photo: null, photoHover: null },

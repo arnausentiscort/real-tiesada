@@ -105,7 +105,7 @@ export default {
       { time: "33:41", type: "bona", text: "sergi es menja el terra", players: [], videoUrl: "https://www.youtube.com/watch?v=E-5-KSM_zqs&t=2020s" },
       { time: "36:59", type: "dolenta", text: "Penal a en Medina que no xiulen", players: ["Joan Medina"], videoUrl: "https://www.youtube.com/watch?v=E-5-KSM_zqs&t=2216s", photo: null, photoHover: null },
       { time: "37:03", type: "bona", text: "Aturada d'en Ribes", players: ["Joan Ribes"], videoUrl: "https://www.youtube.com/watch?v=E-5-KSM_zqs&t=2220s", photo: null, photoHover: null },
-      { time: "42:03", type: "bona", text: "Sentis la juga al espai per fer un pase a la olla", players: [], videoUrl: "https://www.youtube.com/watch?v=E-5-KSM_zqs&t=2522s" },
+      { time: "42:03", type: "bona", text: "Sentis la juga al espai per fer un pase a la olla", players: ["Arnau Sentis"], videoUrl: "https://www.youtube.com/watch?v=E-5-KSM_zqs&t=2522s" },
       { time: "42:11", type: "bona", text: "vaselina trista de pau", players: [], videoUrl: "https://www.youtube.com/watch?v=E-5-KSM_zqs&t=2530s" },
     ],
   },
