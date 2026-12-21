@@ -1,0 +1,3395 @@
+{
+ "actualitzat": "2026-12-21",
+ "jornada": 13,
+ "equips": [
+  {
+   "id": 32162,
+   "nom": "Inafumaybeben",
+   "slug": "inafumaybeben",
+   "escut": "escuts/inafumaybeben.png",
+   "color": "#000000",
+   "nosaltres": false,
+   "pos": 1,
+   "pj": 11,
+   "pg": 11,
+   "pe": 0,
+   "pp": 0,
+   "gf": 74,
+   "gc": 37,
+   "pts": 33,
+   "forma": [
+    "V",
+    "V",
+    "V",
+    "V",
+    "V"
+   ],
+   "golejadors": [
+    {
+     "nom": "Andres P.",
+     "gols": 17,
+     "partits": 5
+    },
+    {
+     "nom": "Brais M.",
+     "gols": 14,
+     "partits": 9
+    },
+    {
+     "nom": "Lorenzo C.",
+     "gols": 9,
+     "partits": 7
+    },
+    {
+     "nom": "Francisco M.",
+     "gols": 9,
+     "partits": 6
+    },
+    {
+     "nom": "Jorge D.",
+     "gols": 3,
+     "partits": 2
+    }
+   ]
+  },
+  {
+   "id": 32156,
+   "nom": "Josefas FC",
+   "slug": "josefas-fc",
+   "escut": "escuts/josefas-fc.png",
+   "color": "#00ff00",
+   "nosaltres": false,
+   "pos": 2,
+   "pj": 10,
+   "pg": 7,
+   "pe": 1,
+   "pp": 2,
+   "gf": 63,
+   "gc": 44,
+   "pts": 22,
+   "forma": [
+    "V",
+    "D",
+    "V",
+    "D",
+    "V"
+   ],
+   "golejadors": [
+    {
+     "nom": "Ivan V.",
+     "gols": 15,
+     "partits": 8
+    },
+    {
+     "nom": "Jose Manuel F.",
+     "gols": 11,
+     "partits": 4
+    },
+    {
+     "nom": "Eric M.",
+     "gols": 8,
+     "partits": 5
+    },
+    {
+     "nom": "Ruben B.",
+     "gols": 5,
+     "partits": 3
+    },
+    {
+     "nom": "David G.",
+     "gols": 4,
+     "partits": 4
+    }
+   ]
+  },
+  {
+   "id": 32155,
+   "nom": "Pozito Murcia",
+   "slug": "pozito-murcia",
+   "escut": "escuts/pozito-murcia.png",
+   "color": "#e0e0e0",
+   "nosaltres": false,
+   "pos": 3,
+   "pj": 10,
+   "pg": 6,
+   "pe": 0,
+   "pp": 4,
+   "gf": 58,
+   "gc": 52,
+   "pts": 18,
+   "forma": [
+    "D",
+    "V",
+    "V",
+    "V",
+    "V"
+   ],
+   "golejadors": [
+    {
+     "nom": "Marc P.",
+     "gols": 15,
+     "partits": 9
+    },
+    {
+     "nom": "Antonio S.",
+     "gols": 6,
+     "partits": 6
+    },
+    {
+     "nom": "Vicente G.",
+     "gols": 6,
+     "partits": 6
+    },
+    {
+     "nom": "Alejandro C.",
+     "gols": 5,
+     "partits": 4
+    },
+    {
+     "nom": "Manel M.",
+     "gols": 5,
+     "partits": 3
+    }
+   ]
+  },
+  {
+   "id": 32158,
+   "nom": "Polanco FC",
+   "slug": "polanco-fc",
+   "escut": null,
+   "color": "#00ff00",
+   "nosaltres": false,
+   "pos": 4,
+   "pj": 11,
+   "pg": 5,
+   "pe": 1,
+   "pp": 5,
+   "gf": 53,
+   "gc": 52,
+   "pts": 16,
+   "forma": [
+    "E",
+    "V",
+    "D",
+    "D",
+    "D"
+   ],
+   "golejadors": [
+    {
+     "nom": "David H.",
+     "gols": 19,
+     "partits": 9
+    },
+    {
+     "nom": "Daniel I.",
+     "gols": 8,
+     "partits": 3
+    },
+    {
+     "nom": "Marc B.",
+     "gols": 8,
+     "partits": 3
+    },
+    {
+     "nom": "Sergi B.",
+     "gols": 7,
+     "partits": 4
+    },
+    {
+     "nom": "Aitor R.",
+     "gols": 4,
+     "partits": 4
+    }
+   ]
+  },
+  {
+   "id": 32160,
+   "nom": "FC Manguito",
+   "slug": "fc-manguito",
+   "escut": "escuts/fc-manguito.png",
+   "color": null,
+   "nosaltres": false,
+   "pos": 5,
+   "pj": 10,
+   "pg": 5,
+   "pe": 1,
+   "pp": 4,
+   "gf": 51,
+   "gc": 51,
+   "pts": 16,
+   "forma": [
+    "D",
+    "E",
+    "V",
+    "D",
+    "D"
+   ],
+   "golejadors": [
+    {
+     "nom": "Robert C.",
+     "gols": 12,
+     "partits": 6
+    },
+    {
+     "nom": "Ferran P.",
+     "gols": 10,
+     "partits": 6
+    },
+    {
+     "nom": "Bernat G.",
+     "gols": 10,
+     "partits": 5
+    },
+    {
+     "nom": "Joan P.",
+     "gols": 8,
+     "partits": 6
+    },
+    {
+     "nom": "Jordi S.",
+     "gols": 5,
+     "partits": 5
+    }
+   ]
+  },
+  {
+   "id": 32163,
+   "nom": "FC Lucky",
+   "slug": "fc-lucky",
+   "escut": "escuts/fc-lucky.png",
+   "color": "#00ffff",
+   "nosaltres": false,
+   "pos": 6,
+   "pj": 11,
+   "pg": 4,
+   "pe": 0,
+   "pp": 7,
+   "gf": 58,
+   "gc": 54,
+   "pts": 12,
+   "forma": [
+    "D",
+    "D",
+    "V",
+    "V",
+    "V"
+   ],
+   "golejadors": [
+    {
+     "nom": "Matias L.",
+     "gols": 25,
+     "partits": 9
+    },
+    {
+     "nom": "Mirko L.",
+     "gols": 18,
+     "partits": 10
+    },
+    {
+     "nom": "Franco I.",
+     "gols": 7,
+     "partits": 5
+    },
+    {
+     "nom": "Izan V.",
+     "gols": 3,
+     "partits": 2
+    },
+    {
+     "nom": "Facundo A.",
+     "gols": 1,
+     "partits": 1
+    }
+   ]
+  },
+  {
+   "id": 32157,
+   "nom": "Gola Seca FC",
+   "slug": "gola-seca-fc",
+   "escut": "escuts/gola-seca-fc.png",
+   "color": null,
+   "nosaltres": false,
+   "pos": 7,
+   "pj": 11,
+   "pg": 3,
+   "pe": 0,
+   "pp": 8,
+   "gf": 38,
+   "gc": 75,
+   "pts": 9,
+   "forma": [
+    "D",
+    "D",
+    "D",
+    "D",
+    "D"
+   ],
+   "golejadors": [
+    {
+     "nom": "Arnau B.",
+     "gols": 14,
+     "partits": 4
+    },
+    {
+     "nom": "Albert R.",
+     "gols": 5,
+     "partits": 4
+    },
+    {
+     "nom": "Ramon C.",
+     "gols": 4,
+     "partits": 3
+    },
+    {
+     "nom": "Marc M.",
+     "gols": 3,
+     "partits": 3
+    },
+    {
+     "nom": "Arnau C.",
+     "gols": 2,
+     "partits": 2
+    }
+   ]
+  },
+  {
+   "id": 32159,
+   "nom": "Star Warros FC",
+   "slug": "star-warros-fc",
+   "escut": "escuts/star-warros-fc.png",
+   "color": "#e6dada",
+   "nosaltres": false,
+   "pos": 8,
+   "pj": 11,
+   "pg": 2,
+   "pe": 2,
+   "pp": 7,
+   "gf": 45,
+   "gc": 63,
+   "pts": 8,
+   "forma": [
+    "D",
+    "D",
+    "E",
+    "D",
+    "D"
+   ],
+   "golejadors": [
+    {
+     "nom": "Fèlix M.",
+     "gols": 11,
+     "partits": 7
+    },
+    {
+     "nom": "Miquel M.",
+     "gols": 8,
+     "partits": 7
+    },
+    {
+     "nom": "Francesc P.",
+     "gols": 7,
+     "partits": 5
+    },
+    {
+     "nom": "Nicolas A.",
+     "gols": 5,
+     "partits": 4
+    },
+    {
+     "nom": "Jan C.",
+     "gols": 4,
+     "partits": 3
+    }
+   ]
+  },
+  {
+   "id": 32161,
+   "nom": "Real Tiesada",
+   "slug": "real-tiesada",
+   "escut": "escut.svg",
+   "color": "#000000",
+   "nosaltres": true,
+   "pos": 9,
+   "pj": 11,
+   "pg": 2,
+   "pe": 1,
+   "pp": 8,
+   "gf": 45,
+   "gc": 57,
+   "pts": 7,
+   "forma": [
+    "D",
+    "V",
+    "D",
+    "E",
+    "V"
+   ],
+   "golejadors": [
+    {
+     "nom": "Marti C.",
+     "gols": 14,
+     "partits": 7
+    },
+    {
+     "nom": "Sergi M.",
+     "gols": 10,
+     "partits": 5
+    },
+    {
+     "nom": "Chengzhi L.",
+     "gols": 6,
+     "partits": 4
+    },
+    {
+     "nom": "Marc F.",
+     "gols": 3,
+     "partits": 3
+    },
+    {
+     "nom": "Roger M.",
+     "gols": 3,
+     "partits": 3
+    }
+   ]
+  }
+ ],
+ "partits": [
+  {
+   "id": 377701,
+   "jornada": 1,
+   "data": "2026-09-15 20:15:00",
+   "a": "fc-lucky",
+   "b": "josefas-fc",
+   "ga": 2,
+   "gb": 4,
+   "gols": [
+    {
+     "min": 3,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 11,
+     "equip": "josefas-fc",
+     "nom": "Aketxa S."
+    },
+    {
+     "min": 24,
+     "equip": "josefas-fc",
+     "nom": "Aketxa S."
+    },
+    {
+     "min": 41,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 41,
+     "equip": "josefas-fc",
+     "nom": "Alejandro B."
+    },
+    {
+     "min": 49,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    }
+   ]
+  },
+  {
+   "id": 377725,
+   "jornada": 1,
+   "data": "2026-09-15 21:10:00",
+   "a": "real-tiesada",
+   "b": "polanco-fc",
+   "ga": 5,
+   "gb": 7,
+   "gols": [
+    {
+     "min": 7,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 8,
+     "equip": "real-tiesada",
+     "nom": "Prov"
+    },
+    {
+     "min": 9,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 12,
+     "equip": "polanco-fc",
+     "nom": "Daniel I."
+    },
+    {
+     "min": 21,
+     "equip": "polanco-fc",
+     "nom": "Aitor R."
+    },
+    {
+     "min": 28,
+     "equip": "polanco-fc",
+     "nom": "Daniel I."
+    },
+    {
+     "min": 29,
+     "equip": "polanco-fc",
+     "nom": "Christian A."
+    },
+    {
+     "min": 34,
+     "equip": "real-tiesada",
+     "nom": "Prov"
+    },
+    {
+     "min": 41,
+     "equip": "real-tiesada",
+     "nom": "Marc F."
+    },
+    {
+     "min": 42,
+     "equip": "real-tiesada",
+     "nom": "Roi S."
+    },
+    {
+     "min": 43,
+     "equip": "polanco-fc",
+     "nom": "Daniel I."
+    },
+    {
+     "min": 44,
+     "equip": "real-tiesada",
+     "nom": "Prov"
+    }
+   ]
+  },
+  {
+   "id": 377746,
+   "jornada": 1,
+   "data": "2026-09-15 22:05:00",
+   "a": "inafumaybeben",
+   "b": "gola-seca-fc",
+   "ga": 12,
+   "gb": 3,
+   "gols": [
+    {
+     "min": 0,
+     "equip": "inafumaybeben",
+     "nom": "Prov"
+    },
+    {
+     "min": 2,
+     "equip": "inafumaybeben",
+     "nom": "Prov"
+    },
+    {
+     "min": 5,
+     "equip": "inafumaybeben",
+     "nom": "Prov"
+    },
+    {
+     "min": 5,
+     "equip": "inafumaybeben",
+     "nom": "Prov"
+    },
+    {
+     "min": 8,
+     "equip": "inafumaybeben",
+     "nom": "Prov"
+    },
+    {
+     "min": 12,
+     "equip": "inafumaybeben",
+     "nom": "Prov"
+    },
+    {
+     "min": 17,
+     "equip": "gola-seca-fc",
+     "nom": "Prov"
+    },
+    {
+     "min": 20,
+     "equip": "gola-seca-fc",
+     "nom": "Prov"
+    },
+    {
+     "min": 21,
+     "equip": "inafumaybeben",
+     "nom": "Prov"
+    },
+    {
+     "min": 29,
+     "equip": "inafumaybeben",
+     "nom": "Prov"
+    },
+    {
+     "min": 31,
+     "equip": "inafumaybeben",
+     "nom": "Prov"
+    },
+    {
+     "min": 35,
+     "equip": "gola-seca-fc",
+     "nom": "Albert R."
+    },
+    {
+     "min": 35,
+     "equip": "inafumaybeben",
+     "nom": "Prov"
+    },
+    {
+     "min": 38,
+     "equip": "inafumaybeben",
+     "nom": "Prov"
+    },
+    {
+     "min": 43,
+     "equip": "inafumaybeben",
+     "nom": "Prov"
+    }
+   ]
+  },
+  {
+   "id": 377770,
+   "jornada": 1,
+   "data": "2026-09-15 23:00:00",
+   "a": "fc-manguito",
+   "b": "star-warros-fc",
+   "ga": 8,
+   "gb": 4,
+   "gols": [
+    {
+     "min": 6,
+     "equip": "fc-manguito",
+     "nom": "Joan P."
+    },
+    {
+     "min": 7,
+     "equip": "star-warros-fc",
+     "nom": "Nicolas A."
+    },
+    {
+     "min": 17,
+     "equip": "star-warros-fc",
+     "nom": "Nicolas A."
+    },
+    {
+     "min": 18,
+     "equip": "star-warros-fc",
+     "nom": "Fèlix M."
+    },
+    {
+     "min": 27,
+     "equip": "fc-manguito",
+     "nom": "Ferran P."
+    },
+    {
+     "min": 30,
+     "equip": "fc-manguito",
+     "nom": "Ferran P."
+    },
+    {
+     "min": 36,
+     "equip": "star-warros-fc",
+     "nom": "Miquel M."
+    },
+    {
+     "min": 39,
+     "equip": "fc-manguito",
+     "nom": "Mario D."
+    },
+    {
+     "min": 40,
+     "equip": "fc-manguito",
+     "nom": "Robert C."
+    },
+    {
+     "min": 41,
+     "equip": "fc-manguito",
+     "nom": "Ferran P."
+    },
+    {
+     "min": 42,
+     "equip": "fc-manguito",
+     "nom": "Ferran P."
+    },
+    {
+     "min": 48,
+     "equip": "fc-manguito",
+     "nom": "Bernat G."
+    }
+   ]
+  },
+  {
+   "id": 378409,
+   "jornada": 2,
+   "data": "2026-09-22 20:15:00",
+   "a": "star-warros-fc",
+   "b": "real-tiesada",
+   "ga": 3,
+   "gb": 2,
+   "gols": [
+    {
+     "min": 13,
+     "equip": "real-tiesada",
+     "nom": "Roger M."
+    },
+    {
+     "min": 17,
+     "equip": "star-warros-fc",
+     "nom": "Jan C."
+    },
+    {
+     "min": 18,
+     "equip": "star-warros-fc",
+     "nom": "Miquel M."
+    },
+    {
+     "min": 39,
+     "equip": "real-tiesada",
+     "nom": "Chengzhi L."
+    },
+    {
+     "min": 41,
+     "equip": "star-warros-fc",
+     "nom": "Fèlix M."
+    }
+   ]
+  },
+  {
+   "id": 378439,
+   "jornada": 2,
+   "data": "2026-09-22 21:10:00",
+   "a": "gola-seca-fc",
+   "b": "fc-lucky",
+   "ga": 9,
+   "gb": 5,
+   "gols": [
+    {
+     "min": 1,
+     "equip": "gola-seca-fc",
+     "nom": "Arnau B."
+    },
+    {
+     "min": 1,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 5,
+     "equip": "gola-seca-fc",
+     "nom": "Arnau B."
+    },
+    {
+     "min": 18,
+     "equip": "gola-seca-fc",
+     "nom": "Arnau B."
+    },
+    {
+     "min": 21,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 23,
+     "equip": "gola-seca-fc",
+     "nom": "Arnau B."
+    },
+    {
+     "min": 23,
+     "equip": "gola-seca-fc",
+     "nom": "Arnau B."
+    },
+    {
+     "min": 29,
+     "equip": "gola-seca-fc",
+     "nom": "Marc M."
+    },
+    {
+     "min": 32,
+     "equip": "fc-lucky",
+     "nom": "Franco I."
+    },
+    {
+     "min": 33,
+     "equip": "gola-seca-fc",
+     "nom": "Ramon C."
+    },
+    {
+     "min": 44,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 45,
+     "equip": "gola-seca-fc",
+     "nom": "Minoru M."
+    },
+    {
+     "min": 46,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 48,
+     "equip": "gola-seca-fc",
+     "nom": "Arnau B."
+    }
+   ]
+  },
+  {
+   "id": 378483,
+   "jornada": 2,
+   "data": "2026-09-22 22:05:00",
+   "a": "josefas-fc",
+   "b": "pozito-murcia",
+   "ga": 9,
+   "gb": 4,
+   "gols": [
+    {
+     "min": 2,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    },
+    {
+     "min": 7,
+     "equip": "pozito-murcia",
+     "nom": "Marc P."
+    },
+    {
+     "min": 8,
+     "equip": "josefas-fc",
+     "nom": "Eric M."
+    },
+    {
+     "min": 11,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    },
+    {
+     "min": 11,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    },
+    {
+     "min": 12,
+     "equip": "josefas-fc",
+     "nom": "Eric M."
+    },
+    {
+     "min": 19,
+     "equip": "pozito-murcia",
+     "nom": "Alejandro C."
+    },
+    {
+     "min": 23,
+     "equip": "josefas-fc",
+     "nom": "Ruben B."
+    },
+    {
+     "min": 27,
+     "equip": "pozito-murcia",
+     "nom": "Mario C."
+    },
+    {
+     "min": 38,
+     "equip": "pozito-murcia",
+     "nom": "Alejandro C."
+    },
+    {
+     "min": 42,
+     "equip": "josefas-fc",
+     "nom": "David G."
+    },
+    {
+     "min": 44,
+     "equip": "josefas-fc",
+     "nom": "Eric M."
+    },
+    {
+     "min": 47,
+     "equip": "josefas-fc",
+     "nom": "Ruben B."
+    }
+   ]
+  },
+  {
+   "id": 378506,
+   "jornada": 2,
+   "data": "2026-09-22 23:00:00",
+   "a": "polanco-fc",
+   "b": "inafumaybeben",
+   "ga": 1,
+   "gb": 7,
+   "gols": [
+    {
+     "min": 4,
+     "equip": "inafumaybeben",
+     "nom": "Andres P."
+    },
+    {
+     "min": 9,
+     "equip": "inafumaybeben",
+     "nom": "Lorenzo C."
+    },
+    {
+     "min": 9,
+     "equip": "inafumaybeben",
+     "nom": "Andres P."
+    },
+    {
+     "min": 11,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 19,
+     "equip": "inafumaybeben",
+     "nom": "Andres P."
+    },
+    {
+     "min": 19,
+     "equip": "inafumaybeben",
+     "nom": "Francisco M."
+    },
+    {
+     "min": 40,
+     "equip": "inafumaybeben",
+     "nom": "Brais M."
+    },
+    {
+     "min": 45,
+     "equip": "inafumaybeben",
+     "nom": "Lorenzo C."
+    }
+   ]
+  },
+  {
+   "id": 378995,
+   "jornada": 3,
+   "data": "2026-09-29 20:15:00",
+   "a": "pozito-murcia",
+   "b": "gola-seca-fc",
+   "ga": 5,
+   "gb": 6,
+   "gols": [
+    {
+     "min": 5,
+     "equip": "pozito-murcia",
+     "nom": "Marc P."
+    },
+    {
+     "min": 9,
+     "equip": "pozito-murcia",
+     "nom": "Manel M."
+    },
+    {
+     "min": 9,
+     "equip": "gola-seca-fc",
+     "nom": "Arnau B."
+    },
+    {
+     "min": 17,
+     "equip": "gola-seca-fc",
+     "nom": "Arnau B."
+    },
+    {
+     "min": 21,
+     "equip": "gola-seca-fc",
+     "nom": "Albert R."
+    },
+    {
+     "min": 31,
+     "equip": "gola-seca-fc",
+     "nom": "Arnau B."
+    },
+    {
+     "min": 33,
+     "equip": "gola-seca-fc",
+     "nom": "Arnau B."
+    },
+    {
+     "min": 38,
+     "equip": "pozito-murcia",
+     "nom": "Antonio S."
+    },
+    {
+     "min": 41,
+     "equip": "gola-seca-fc",
+     "nom": "Arnau B."
+    },
+    {
+     "min": 44,
+     "equip": "pozito-murcia",
+     "nom": "Prov"
+    },
+    {
+     "min": 49,
+     "equip": "pozito-murcia",
+     "nom": "Adan A."
+    }
+   ]
+  },
+  {
+   "id": 379031,
+   "jornada": 3,
+   "data": "2026-09-29 21:10:00",
+   "a": "inafumaybeben",
+   "b": "star-warros-fc",
+   "ga": 8,
+   "gb": 5,
+   "gols": [
+    {
+     "min": 4,
+     "equip": "inafumaybeben",
+     "nom": "José Andrés T."
+    },
+    {
+     "min": 6,
+     "equip": "star-warros-fc",
+     "nom": "Fèlix M."
+    },
+    {
+     "min": 6,
+     "equip": "inafumaybeben",
+     "nom": "Brais M."
+    },
+    {
+     "min": 7,
+     "equip": "inafumaybeben",
+     "nom": "Andres P."
+    },
+    {
+     "min": 10,
+     "equip": "inafumaybeben",
+     "nom": "Brais M."
+    },
+    {
+     "min": 13,
+     "equip": "inafumaybeben",
+     "nom": "Francisco M."
+    },
+    {
+     "min": 18,
+     "equip": "inafumaybeben",
+     "nom": "Francisco M."
+    },
+    {
+     "min": 23,
+     "equip": "star-warros-fc",
+     "nom": "Nicolas A."
+    },
+    {
+     "min": 36,
+     "equip": "star-warros-fc",
+     "nom": "Marc B."
+    },
+    {
+     "min": 42,
+     "equip": "inafumaybeben",
+     "nom": "Andres P."
+    },
+    {
+     "min": 46,
+     "equip": "star-warros-fc",
+     "nom": "Miquel M."
+    },
+    {
+     "min": 48,
+     "equip": "star-warros-fc",
+     "nom": "Fèlix M."
+    },
+    {
+     "min": 49,
+     "equip": "inafumaybeben",
+     "nom": "Andres P."
+    }
+   ]
+  },
+  {
+   "id": 379063,
+   "jornada": 3,
+   "data": "2026-09-29 22:05:00",
+   "a": "fc-lucky",
+   "b": "polanco-fc",
+   "ga": 5,
+   "gb": 6,
+   "gols": [
+    {
+     "min": 8,
+     "equip": "fc-lucky",
+     "nom": "Franco I."
+    },
+    {
+     "min": 8,
+     "equip": "polanco-fc",
+     "nom": "Marc B."
+    },
+    {
+     "min": 8,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 10,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 27,
+     "equip": "polanco-fc",
+     "nom": "Marc B."
+    },
+    {
+     "min": 28,
+     "equip": "fc-lucky",
+     "nom": "Franco I."
+    },
+    {
+     "min": 37,
+     "equip": "polanco-fc",
+     "nom": "Marc B."
+    },
+    {
+     "min": 44,
+     "equip": "polanco-fc",
+     "nom": "Marc B."
+    },
+    {
+     "min": 45,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 46,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 48,
+     "equip": "polanco-fc",
+     "nom": "Marc B."
+    }
+   ]
+  },
+  {
+   "id": 379087,
+   "jornada": 3,
+   "data": "2026-09-29 23:00:00",
+   "a": "real-tiesada",
+   "b": "fc-manguito",
+   "ga": 4,
+   "gb": 5,
+   "gols": [
+    {
+     "min": 4,
+     "equip": "fc-manguito",
+     "nom": "Ferran P."
+    },
+    {
+     "min": 5,
+     "equip": "real-tiesada",
+     "nom": "Joan M."
+    },
+    {
+     "min": 10,
+     "equip": "real-tiesada",
+     "nom": "Chengzhi L."
+    },
+    {
+     "min": 19,
+     "equip": "fc-manguito",
+     "nom": "Robert C."
+    },
+    {
+     "min": 21,
+     "equip": "real-tiesada",
+     "nom": "Iván M."
+    },
+    {
+     "min": 22,
+     "equip": "real-tiesada",
+     "nom": "Chengzhi L."
+    },
+    {
+     "min": 25,
+     "equip": "fc-manguito",
+     "nom": "Robert C."
+    },
+    {
+     "min": 34,
+     "equip": "fc-manguito",
+     "nom": "Jordi S."
+    },
+    {
+     "min": 36,
+     "equip": "fc-manguito",
+     "nom": "Robert C."
+    }
+   ]
+  },
+  {
+   "id": 380360,
+   "jornada": 5,
+   "data": "2026-10-13 20:15:00",
+   "a": "josefas-fc",
+   "b": "polanco-fc",
+   "ga": 8,
+   "gb": 4,
+   "gols": [
+    {
+     "min": 9,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 14,
+     "equip": "josefas-fc",
+     "nom": "Jose Manuel F."
+    },
+    {
+     "min": 19,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 20,
+     "equip": "josefas-fc",
+     "nom": "Jose Manuel F."
+    },
+    {
+     "min": 24,
+     "equip": "josefas-fc",
+     "nom": "Héctor G."
+    },
+    {
+     "min": 26,
+     "equip": "polanco-fc",
+     "nom": "Javier M."
+    },
+    {
+     "min": 29,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    },
+    {
+     "min": 30,
+     "equip": "josefas-fc",
+     "nom": "Jose Manuel F."
+    },
+    {
+     "min": 31,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    },
+    {
+     "min": 35,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 39,
+     "equip": "josefas-fc",
+     "nom": "Héctor G."
+    },
+    {
+     "min": 43,
+     "equip": "josefas-fc",
+     "nom": "David G."
+    }
+   ]
+  },
+  {
+   "id": 380399,
+   "jornada": 5,
+   "data": "2026-10-13 21:10:00",
+   "a": "fc-lucky",
+   "b": "fc-manguito",
+   "ga": 5,
+   "gb": 6,
+   "gols": [
+    {
+     "min": 5,
+     "equip": "fc-manguito",
+     "nom": "Jordi S."
+    },
+    {
+     "min": 11,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 13,
+     "equip": "fc-manguito",
+     "nom": "Bernat G."
+    },
+    {
+     "min": 15,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 20,
+     "equip": "fc-manguito",
+     "nom": "Marc B."
+    },
+    {
+     "min": 28,
+     "equip": "fc-manguito",
+     "nom": "Robert C."
+    },
+    {
+     "min": 31,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 33,
+     "equip": "fc-manguito",
+     "nom": "Juli M."
+    },
+    {
+     "min": 34,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 38,
+     "equip": "fc-manguito",
+     "nom": "Juli M."
+    },
+    {
+     "min": 44,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    }
+   ]
+  },
+  {
+   "id": 380449,
+   "jornada": 5,
+   "data": "2026-10-13 22:05:00",
+   "a": "inafumaybeben",
+   "b": "real-tiesada",
+   "ga": 6,
+   "gb": 2,
+   "gols": [
+    {
+     "min": 1,
+     "equip": "inafumaybeben",
+     "nom": "Jorge D."
+    },
+    {
+     "min": 17,
+     "equip": "inafumaybeben",
+     "nom": "Brais M."
+    },
+    {
+     "min": 23,
+     "equip": "inafumaybeben",
+     "nom": "Lorenzo C."
+    },
+    {
+     "min": 27,
+     "equip": "real-tiesada",
+     "nom": "Francisco M."
+    },
+    {
+     "min": 29,
+     "equip": "inafumaybeben",
+     "nom": "Jorge D."
+    },
+    {
+     "min": 31,
+     "equip": "real-tiesada",
+     "nom": "Marti C."
+    },
+    {
+     "min": 45,
+     "equip": "inafumaybeben",
+     "nom": "Alvaro M."
+    },
+    {
+     "min": 48,
+     "equip": "inafumaybeben",
+     "nom": "Brais M."
+    }
+   ]
+  },
+  {
+   "id": 380478,
+   "jornada": 5,
+   "data": "2026-10-13 23:00:00",
+   "a": "pozito-murcia",
+   "b": "star-warros-fc",
+   "ga": 5,
+   "gb": 3,
+   "gols": [
+    {
+     "min": 15,
+     "equip": "pozito-murcia",
+     "nom": "Vicente G."
+    },
+    {
+     "min": 17,
+     "equip": "pozito-murcia",
+     "nom": "Antonio S."
+    },
+    {
+     "min": 18,
+     "equip": "pozito-murcia",
+     "nom": "Marc P."
+    },
+    {
+     "min": 19,
+     "equip": "star-warros-fc",
+     "nom": "Enric C."
+    },
+    {
+     "min": 22,
+     "equip": "pozito-murcia",
+     "nom": "Marc P."
+    },
+    {
+     "min": 25,
+     "equip": "pozito-murcia",
+     "nom": "Sergi A."
+    },
+    {
+     "min": 26,
+     "equip": "star-warros-fc",
+     "nom": "Miquel M."
+    },
+    {
+     "min": 42,
+     "equip": "star-warros-fc",
+     "nom": "Fèlix M."
+    }
+   ]
+  },
+  {
+   "id": 381520,
+   "jornada": 6,
+   "data": "2026-10-20 20:15:00",
+   "a": "polanco-fc",
+   "b": "gola-seca-fc",
+   "ga": 13,
+   "gb": 3,
+   "gols": [
+    {
+     "min": 1,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 4,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 7,
+     "equip": "polanco-fc",
+     "nom": "Javier M."
+    },
+    {
+     "min": 9,
+     "equip": "polanco-fc",
+     "nom": "Sergi B."
+    },
+    {
+     "min": 11,
+     "equip": "polanco-fc",
+     "nom": "Daniel I."
+    },
+    {
+     "min": 12,
+     "equip": "gola-seca-fc",
+     "nom": "Marc M."
+    },
+    {
+     "min": 20,
+     "equip": "polanco-fc",
+     "nom": "Daniel I."
+    },
+    {
+     "min": 24,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 28,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 29,
+     "equip": "gola-seca-fc",
+     "nom": "Ramon C."
+    },
+    {
+     "min": 29,
+     "equip": "polanco-fc",
+     "nom": "Daniel I."
+    },
+    {
+     "min": 38,
+     "equip": "polanco-fc",
+     "nom": "Christian A."
+    },
+    {
+     "min": 41,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 42,
+     "equip": "polanco-fc",
+     "nom": "Sergi B."
+    },
+    {
+     "min": 42,
+     "equip": "gola-seca-fc",
+     "nom": "Ramon C."
+    },
+    {
+     "min": 46,
+     "equip": "polanco-fc",
+     "nom": "Javier M."
+    }
+   ]
+  },
+  {
+   "id": 381563,
+   "jornada": 6,
+   "data": "2026-10-20 21:10:00",
+   "a": "star-warros-fc",
+   "b": "josefas-fc",
+   "ga": 7,
+   "gb": 7,
+   "gols": [
+    {
+     "min": 1,
+     "equip": "star-warros-fc",
+     "nom": "Michele C."
+    },
+    {
+     "min": 1,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    },
+    {
+     "min": 11,
+     "equip": "star-warros-fc",
+     "nom": "Michele C."
+    },
+    {
+     "min": 11,
+     "equip": "josefas-fc",
+     "nom": "Aketxa S."
+    },
+    {
+     "min": 15,
+     "equip": "star-warros-fc",
+     "nom": "Marc B."
+    },
+    {
+     "min": 23,
+     "equip": "josefas-fc",
+     "nom": "Eric M."
+    },
+    {
+     "min": 26,
+     "equip": "star-warros-fc",
+     "nom": "Michele C."
+    },
+    {
+     "min": 27,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    },
+    {
+     "min": 29,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    },
+    {
+     "min": 33,
+     "equip": "star-warros-fc",
+     "nom": "Marc B."
+    },
+    {
+     "min": 38,
+     "equip": "star-warros-fc",
+     "nom": "Francesc P."
+    },
+    {
+     "min": 45,
+     "equip": "star-warros-fc",
+     "nom": "Francesc P."
+    },
+    {
+     "min": 47,
+     "equip": "josefas-fc",
+     "nom": "Eric M."
+    },
+    {
+     "min": 49,
+     "equip": "josefas-fc",
+     "nom": "Oriol G."
+    }
+   ]
+  },
+  {
+   "id": 381600,
+   "jornada": 6,
+   "data": "2026-10-20 22:05:00",
+   "a": "fc-manguito",
+   "b": "pozito-murcia",
+   "ga": 9,
+   "gb": 6,
+   "gols": [
+    {
+     "min": 0,
+     "equip": "pozito-murcia",
+     "nom": "Vicente G."
+    },
+    {
+     "min": 3,
+     "equip": "fc-manguito",
+     "nom": "Robert C."
+    },
+    {
+     "min": 11,
+     "equip": "fc-manguito",
+     "nom": "Bernat G."
+    },
+    {
+     "min": 16,
+     "equip": "fc-manguito",
+     "nom": "Bernat G."
+    },
+    {
+     "min": 18,
+     "equip": "fc-manguito",
+     "nom": "Jordi S."
+    },
+    {
+     "min": 20,
+     "equip": "fc-manguito",
+     "nom": "Bernat G."
+    },
+    {
+     "min": 28,
+     "equip": "pozito-murcia",
+     "nom": "Marc P."
+    },
+    {
+     "min": 29,
+     "equip": "pozito-murcia",
+     "nom": "Marc P."
+    },
+    {
+     "min": 28,
+     "equip": "pozito-murcia",
+     "nom": "Aleix M."
+    },
+    {
+     "min": 29,
+     "equip": "fc-manguito",
+     "nom": "Bernat G."
+    },
+    {
+     "min": 31,
+     "equip": "pozito-murcia",
+     "nom": "Antonio S."
+    },
+    {
+     "min": 31,
+     "equip": "fc-manguito",
+     "nom": "Joan P."
+    },
+    {
+     "min": 44,
+     "equip": "pozito-murcia",
+     "nom": "Máximo Á."
+    },
+    {
+     "min": 44,
+     "equip": "fc-manguito",
+     "nom": "Robert C."
+    },
+    {
+     "min": 47,
+     "equip": "fc-manguito",
+     "nom": "Bernat G."
+    }
+   ]
+  },
+  {
+   "id": 381627,
+   "jornada": 6,
+   "data": "2026-10-20 23:00:00",
+   "a": "real-tiesada",
+   "b": "fc-lucky",
+   "ga": 8,
+   "gb": 9,
+   "gols": [
+    {
+     "min": 1,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 2,
+     "equip": "real-tiesada",
+     "nom": "Sergi M."
+    },
+    {
+     "min": 9,
+     "equip": "real-tiesada",
+     "nom": "Marti C."
+    },
+    {
+     "min": 9,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 13,
+     "equip": "real-tiesada",
+     "nom": "Marti C."
+    },
+    {
+     "min": 15,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 18,
+     "equip": "real-tiesada",
+     "nom": "Sergi M."
+    },
+    {
+     "min": 23,
+     "equip": "real-tiesada",
+     "nom": "Pau I."
+    },
+    {
+     "min": 30,
+     "equip": "real-tiesada",
+     "nom": "Marti C."
+    },
+    {
+     "min": 30,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 31,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 33,
+     "equip": "real-tiesada",
+     "nom": "Marti C."
+    },
+    {
+     "min": 39,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 40,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 43,
+     "equip": "fc-lucky",
+     "nom": "Franco I."
+    },
+    {
+     "min": 44,
+     "equip": "fc-lucky",
+     "nom": "Franco I."
+    },
+    {
+     "min": 46,
+     "equip": "real-tiesada",
+     "nom": "Sergi M."
+    }
+   ]
+  },
+  {
+   "id": 382857,
+   "jornada": 7,
+   "data": "2026-10-27 20:15:00",
+   "a": "pozito-murcia",
+   "b": "real-tiesada",
+   "ga": 8,
+   "gb": 6,
+   "gols": [
+    {
+     "min": 2,
+     "equip": "pozito-murcia",
+     "nom": "Marc P."
+    },
+    {
+     "min": 5,
+     "equip": "pozito-murcia",
+     "nom": "Prov"
+    },
+    {
+     "min": 10,
+     "equip": "real-tiesada",
+     "nom": "Marti C."
+    },
+    {
+     "min": 20,
+     "equip": "pozito-murcia",
+     "nom": "Vicente G."
+    },
+    {
+     "min": 25,
+     "equip": "pozito-murcia",
+     "nom": "Aleix M."
+    },
+    {
+     "min": 26,
+     "equip": "pozito-murcia",
+     "nom": "Adán Á."
+    },
+    {
+     "min": 30,
+     "equip": "real-tiesada",
+     "nom": "Chengzhi L."
+    },
+    {
+     "min": 32,
+     "equip": "real-tiesada",
+     "nom": "Sergi M."
+    },
+    {
+     "min": 33,
+     "equip": "pozito-murcia",
+     "nom": "Marc P."
+    },
+    {
+     "min": 34,
+     "equip": "pozito-murcia",
+     "nom": "Marc P."
+    },
+    {
+     "min": 36,
+     "equip": "real-tiesada",
+     "nom": "Sergi M."
+    },
+    {
+     "min": 39,
+     "equip": "pozito-murcia",
+     "nom": "Antonio S."
+    },
+    {
+     "min": 45,
+     "equip": "real-tiesada",
+     "nom": "Sergi M."
+    },
+    {
+     "min": 48,
+     "equip": "real-tiesada",
+     "nom": "Marc F."
+    }
+   ]
+  },
+  {
+   "id": 382909,
+   "jornada": 7,
+   "data": "2026-10-27 21:10:00",
+   "a": "josefas-fc",
+   "b": "fc-manguito",
+   "ga": 9,
+   "gb": 2,
+   "gols": [
+    {
+     "min": 5,
+     "equip": "fc-manguito",
+     "nom": "Ferran P."
+    },
+    {
+     "min": 6,
+     "equip": "josefas-fc",
+     "nom": "Jose Manuel F."
+    },
+    {
+     "min": 11,
+     "equip": "josefas-fc",
+     "nom": "Felipe H."
+    },
+    {
+     "min": 13,
+     "equip": "josefas-fc",
+     "nom": "Ruben B."
+    },
+    {
+     "min": 21,
+     "equip": "josefas-fc",
+     "nom": "Jose Manuel F."
+    },
+    {
+     "min": 29,
+     "equip": "josefas-fc",
+     "nom": "Felipe H."
+    },
+    {
+     "min": 32,
+     "equip": "josefas-fc",
+     "nom": "Felipe H."
+    },
+    {
+     "min": 33,
+     "equip": "josefas-fc",
+     "nom": "Jose Manuel F."
+    },
+    {
+     "min": 37,
+     "equip": "josefas-fc",
+     "nom": "Albert P."
+    },
+    {
+     "min": 41,
+     "equip": "fc-manguito",
+     "nom": "Pere C."
+    },
+    {
+     "min": 44,
+     "equip": "josefas-fc",
+     "nom": "Jose Manuel F."
+    }
+   ]
+  },
+  {
+   "id": 382959,
+   "jornada": 7,
+   "data": "2026-10-27 22:05:00",
+   "a": "gola-seca-fc",
+   "b": "star-warros-fc",
+   "ga": 5,
+   "gb": 7,
+   "gols": [
+    {
+     "min": 6,
+     "equip": "star-warros-fc",
+     "nom": "Francesc P."
+    },
+    {
+     "min": 15,
+     "equip": "star-warros-fc",
+     "nom": "Fèlix M."
+    },
+    {
+     "min": 16,
+     "equip": "gola-seca-fc",
+     "nom": "Arnau C."
+    },
+    {
+     "min": 19,
+     "equip": "star-warros-fc",
+     "nom": "Fèlix M."
+    },
+    {
+     "min": 26,
+     "equip": "star-warros-fc",
+     "nom": "Fèlix M."
+    },
+    {
+     "min": 28,
+     "equip": "star-warros-fc",
+     "nom": "Jan C."
+    },
+    {
+     "min": 36,
+     "equip": "star-warros-fc",
+     "nom": "Jan C."
+    },
+    {
+     "min": 38,
+     "equip": "gola-seca-fc",
+     "nom": "Albert R."
+    },
+    {
+     "min": 40,
+     "equip": "star-warros-fc",
+     "nom": "Francesc P."
+    },
+    {
+     "min": 41,
+     "equip": "gola-seca-fc",
+     "nom": "Arnau B."
+    },
+    {
+     "min": 42,
+     "equip": "gola-seca-fc",
+     "nom": "Albert R."
+    },
+    {
+     "min": 44,
+     "equip": "gola-seca-fc",
+     "nom": "Prov"
+    }
+   ]
+  },
+  {
+   "id": 382989,
+   "jornada": 7,
+   "data": "2026-10-27 23:00:00",
+   "a": "fc-lucky",
+   "b": "inafumaybeben",
+   "ga": 3,
+   "gb": 4,
+   "gols": [
+    {
+     "min": 4,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 4,
+     "equip": "inafumaybeben",
+     "nom": "Brais M."
+    },
+    {
+     "min": 4,
+     "equip": "inafumaybeben",
+     "nom": "Lorenzo C."
+    },
+    {
+     "min": 16,
+     "equip": "inafumaybeben",
+     "nom": "Francisco M."
+    },
+    {
+     "min": 38,
+     "equip": "fc-lucky",
+     "nom": "Facundo A."
+    },
+    {
+     "min": 40,
+     "equip": "fc-lucky",
+     "nom": "Oscar T."
+    },
+    {
+     "min": 41,
+     "equip": "inafumaybeben",
+     "nom": "Francisco M."
+    }
+   ]
+  },
+  {
+   "id": 384267,
+   "jornada": 8,
+   "data": "2026-11-03 20:15:00",
+   "a": "fc-manguito",
+   "b": "gola-seca-fc",
+   "ga": 0,
+   "gb": 3,
+   "gols": []
+  },
+  {
+   "id": 384171,
+   "jornada": 8,
+   "data": "2026-11-03 21:10:00",
+   "a": "inafumaybeben",
+   "b": "pozito-murcia",
+   "ga": 7,
+   "gb": 6,
+   "gols": [
+    {
+     "min": 1,
+     "equip": "inafumaybeben",
+     "nom": "Brais M."
+    },
+    {
+     "min": 3,
+     "equip": "inafumaybeben",
+     "nom": "Brais M."
+    },
+    {
+     "min": 10,
+     "equip": "pozito-murcia",
+     "nom": "Vicente G."
+    },
+    {
+     "min": 16,
+     "equip": "inafumaybeben",
+     "nom": "Andres P."
+    },
+    {
+     "min": 19,
+     "equip": "pozito-murcia",
+     "nom": "Marc P."
+    },
+    {
+     "min": 20,
+     "equip": "inafumaybeben",
+     "nom": "Andres P."
+    },
+    {
+     "min": 22,
+     "equip": "pozito-murcia",
+     "nom": "Manel M."
+    },
+    {
+     "min": 29,
+     "equip": "inafumaybeben",
+     "nom": "Andres P."
+    },
+    {
+     "min": 37,
+     "equip": "inafumaybeben",
+     "nom": "Felipe L."
+    },
+    {
+     "min": 41,
+     "equip": "pozito-murcia",
+     "nom": "Sergi A."
+    },
+    {
+     "min": 41,
+     "equip": "pozito-murcia",
+     "nom": "Máximo Á."
+    },
+    {
+     "min": 46,
+     "equip": "pozito-murcia",
+     "nom": "Eric M."
+    },
+    {
+     "min": 50,
+     "equip": "inafumaybeben",
+     "nom": "Andres P."
+    }
+   ]
+  },
+  {
+   "id": 384215,
+   "jornada": 8,
+   "data": "2026-11-03 22:05:00",
+   "a": "real-tiesada",
+   "b": "josefas-fc",
+   "ga": 2,
+   "gb": 4,
+   "gols": [
+    {
+     "min": 9,
+     "equip": "josefas-fc",
+     "nom": "Felipe H."
+    },
+    {
+     "min": 19,
+     "equip": "real-tiesada",
+     "nom": "Marti C."
+    },
+    {
+     "min": 23,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    },
+    {
+     "min": 38,
+     "equip": "real-tiesada",
+     "nom": "Marti C."
+    },
+    {
+     "min": 46,
+     "equip": "josefas-fc",
+     "nom": "Eric M."
+    },
+    {
+     "min": 47,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    }
+   ]
+  },
+  {
+   "id": 384251,
+   "jornada": 8,
+   "data": "2026-11-03 23:00:00",
+   "a": "star-warros-fc",
+   "b": "polanco-fc",
+   "ga": 4,
+   "gb": 6,
+   "gols": [
+    {
+     "min": 11,
+     "equip": "polanco-fc",
+     "nom": "Aitor R."
+    },
+    {
+     "min": 14,
+     "equip": "polanco-fc",
+     "nom": "Daniel I."
+    },
+    {
+     "min": 15,
+     "equip": "star-warros-fc",
+     "nom": "Jan C."
+    },
+    {
+     "min": 16,
+     "equip": "star-warros-fc",
+     "nom": "Miquel M."
+    },
+    {
+     "min": 19,
+     "equip": "polanco-fc",
+     "nom": "Daniel I."
+    },
+    {
+     "min": 34,
+     "equip": "polanco-fc",
+     "nom": "Sergi B."
+    },
+    {
+     "min": 38,
+     "equip": "star-warros-fc",
+     "nom": "Nicolas A."
+    },
+    {
+     "min": 40,
+     "equip": "polanco-fc",
+     "nom": "Sergi B."
+    },
+    {
+     "min": 42,
+     "equip": "star-warros-fc",
+     "nom": "Miquel M."
+    },
+    {
+     "min": 44,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    }
+   ]
+  },
+  {
+   "id": 385527,
+   "jornada": 9,
+   "data": "2026-11-10 20:15:00",
+   "a": "pozito-murcia",
+   "b": "fc-lucky",
+   "ga": 5,
+   "gb": 4,
+   "gols": [
+    {
+     "min": 1,
+     "equip": "pozito-murcia",
+     "nom": "Mario C."
+    },
+    {
+     "min": 3,
+     "equip": "fc-lucky",
+     "nom": "Prov"
+    },
+    {
+     "min": 34,
+     "equip": "pozito-murcia",
+     "nom": "Máximo Á."
+    },
+    {
+     "min": 37,
+     "equip": "pozito-murcia",
+     "nom": "Mario C."
+    },
+    {
+     "min": 40,
+     "equip": "pozito-murcia",
+     "nom": "Mario C."
+    },
+    {
+     "min": 41,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 42,
+     "equip": "pozito-murcia",
+     "nom": "Alejandro C."
+    },
+    {
+     "min": 44,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 49,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    }
+   ]
+  },
+  {
+   "id": 385572,
+   "jornada": 9,
+   "data": "2026-11-10 21:10:00",
+   "a": "gola-seca-fc",
+   "b": "real-tiesada",
+   "ga": 2,
+   "gb": 5,
+   "gols": [
+    {
+     "min": 8,
+     "equip": "real-tiesada",
+     "nom": "Sergi M."
+    },
+    {
+     "min": 20,
+     "equip": "gola-seca-fc",
+     "nom": "Marc M."
+    },
+    {
+     "min": 32,
+     "equip": "real-tiesada",
+     "nom": "Marti C."
+    },
+    {
+     "min": 36,
+     "equip": "real-tiesada",
+     "nom": "Lluc P."
+    },
+    {
+     "min": 39,
+     "equip": "gola-seca-fc",
+     "nom": "Ramon C."
+    },
+    {
+     "min": 44,
+     "equip": "real-tiesada",
+     "nom": "Sergi M."
+    },
+    {
+     "min": 48,
+     "equip": "real-tiesada",
+     "nom": "Roger M."
+    }
+   ]
+  },
+  {
+   "id": 385623,
+   "jornada": 9,
+   "data": "2026-11-10 22:05:00",
+   "a": "polanco-fc",
+   "b": "fc-manguito",
+   "ga": 3,
+   "gb": 3,
+   "gols": [
+    {
+     "min": 10,
+     "equip": "fc-manguito",
+     "nom": "Ferran P."
+    },
+    {
+     "min": 10,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 32,
+     "equip": "fc-manguito",
+     "nom": "Ferran P."
+    },
+    {
+     "min": 35,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 36,
+     "equip": "fc-manguito",
+     "nom": "Joan P."
+    },
+    {
+     "min": 42,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    }
+   ]
+  },
+  {
+   "id": 385659,
+   "jornada": 9,
+   "data": "2026-11-10 23:00:00",
+   "a": "josefas-fc",
+   "b": "inafumaybeben",
+   "ga": 6,
+   "gb": 7,
+   "gols": [
+    {
+     "min": 9,
+     "equip": "inafumaybeben",
+     "nom": "Andres P."
+    },
+    {
+     "min": 12,
+     "equip": "inafumaybeben",
+     "nom": "Andres P."
+    },
+    {
+     "min": 18,
+     "equip": "josefas-fc",
+     "nom": "Eric C."
+    },
+    {
+     "min": 26,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    },
+    {
+     "min": 27,
+     "equip": "inafumaybeben",
+     "nom": "Brais M."
+    },
+    {
+     "min": 28,
+     "equip": "inafumaybeben",
+     "nom": "Brais M."
+    },
+    {
+     "min": 30,
+     "equip": "inafumaybeben",
+     "nom": "Andres P."
+    },
+    {
+     "min": 34,
+     "equip": "josefas-fc",
+     "nom": "Aleix A."
+    },
+    {
+     "min": 35,
+     "equip": "josefas-fc",
+     "nom": "Eric C."
+    },
+    {
+     "min": 41,
+     "equip": "inafumaybeben",
+     "nom": "Andres P."
+    },
+    {
+     "min": 42,
+     "equip": "josefas-fc",
+     "nom": "David G."
+    },
+    {
+     "min": 44,
+     "equip": "josefas-fc",
+     "nom": "Aleix A."
+    },
+    {
+     "min": 44,
+     "equip": "inafumaybeben",
+     "nom": "Lorenzo C."
+    }
+   ]
+  },
+  {
+   "id": 386843,
+   "jornada": 10,
+   "data": "2026-11-17 20:15:00",
+   "a": "inafumaybeben",
+   "b": "gola-seca-fc",
+   "ga": 5,
+   "gb": 0,
+   "gols": [
+    {
+     "min": 9,
+     "equip": "inafumaybeben",
+     "nom": "Brais M."
+    },
+    {
+     "min": 33,
+     "equip": "inafumaybeben",
+     "nom": "Lorenzo C."
+    },
+    {
+     "min": 34,
+     "equip": "inafumaybeben",
+     "nom": "José A."
+    },
+    {
+     "min": 44,
+     "equip": "inafumaybeben",
+     "nom": "Lorenzo C."
+    },
+    {
+     "min": 46,
+     "equip": "inafumaybeben",
+     "nom": "Bosco P."
+    }
+   ]
+  },
+  {
+   "id": 386900,
+   "jornada": 10,
+   "data": "2026-11-17 21:10:00",
+   "a": "real-tiesada",
+   "b": "polanco-fc",
+   "ga": 1,
+   "gb": 4,
+   "gols": [
+    {
+     "min": 26,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 33,
+     "equip": "polanco-fc",
+     "nom": "Marc B."
+    },
+    {
+     "min": 43,
+     "equip": "real-tiesada",
+     "nom": "Marc F."
+    },
+    {
+     "min": 43,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 48,
+     "equip": "polanco-fc",
+     "nom": "Marc B."
+    }
+   ]
+  },
+  {
+   "id": 386947,
+   "jornada": 10,
+   "data": "2026-11-17 22:05:00",
+   "a": "fc-lucky",
+   "b": "josefas-fc",
+   "ga": 3,
+   "gb": 5,
+   "gols": [
+    {
+     "min": 12,
+     "equip": "josefas-fc",
+     "nom": "Alejandro B."
+    },
+    {
+     "min": 14,
+     "equip": "josefas-fc",
+     "nom": "Jose Manuel F."
+    },
+    {
+     "min": 17,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 27,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 34,
+     "equip": "fc-lucky",
+     "nom": "Franco I."
+    },
+    {
+     "min": 42,
+     "equip": "josefas-fc",
+     "nom": "Alejandro B."
+    },
+    {
+     "min": 45,
+     "equip": "josefas-fc",
+     "nom": "Prov"
+    },
+    {
+     "min": 49,
+     "equip": "josefas-fc",
+     "nom": "Jose Manuel F."
+    }
+   ]
+  },
+  {
+   "id": 386980,
+   "jornada": 10,
+   "data": "2026-11-17 23:00:00",
+   "a": "fc-manguito",
+   "b": "star-warros-fc",
+   "ga": 7,
+   "gb": 3,
+   "gols": [
+    {
+     "min": 14,
+     "equip": "fc-manguito",
+     "nom": "Ferran P."
+    },
+    {
+     "min": 17,
+     "equip": "star-warros-fc",
+     "nom": "Francesc P."
+    },
+    {
+     "min": 29,
+     "equip": "fc-manguito",
+     "nom": "Joan P."
+    },
+    {
+     "min": 33,
+     "equip": "fc-manguito",
+     "nom": "Joan P."
+    },
+    {
+     "min": 35,
+     "equip": "fc-manguito",
+     "nom": "Robert C."
+    },
+    {
+     "min": 40,
+     "equip": "fc-manguito",
+     "nom": "Pere C."
+    },
+    {
+     "min": 42,
+     "equip": "star-warros-fc",
+     "nom": "Marc B."
+    },
+    {
+     "min": 46,
+     "equip": "star-warros-fc",
+     "nom": "Miquel M."
+    },
+    {
+     "min": 46,
+     "equip": "fc-manguito",
+     "nom": "Robert C."
+    },
+    {
+     "min": 48,
+     "equip": "fc-manguito",
+     "nom": "Jordi S."
+    }
+   ]
+  },
+  {
+   "id": 388461,
+   "jornada": 11,
+   "data": "2026-11-24 20:15:00",
+   "a": "star-warros-fc",
+   "b": "real-tiesada",
+   "ga": 3,
+   "gb": 3,
+   "gols": [
+    {
+     "min": 2,
+     "equip": "real-tiesada",
+     "nom": "Marti C."
+    },
+    {
+     "min": 17,
+     "equip": "star-warros-fc",
+     "nom": "Francesc P."
+    },
+    {
+     "min": 20,
+     "equip": "star-warros-fc",
+     "nom": "Fèlix M."
+    },
+    {
+     "min": 42,
+     "equip": "real-tiesada",
+     "nom": "Marti C."
+    },
+    {
+     "min": 44,
+     "equip": "star-warros-fc",
+     "nom": "Fèlix M."
+    },
+    {
+     "min": 45,
+     "equip": "real-tiesada",
+     "nom": "Sergi M."
+    }
+   ]
+  },
+  {
+   "id": 388514,
+   "jornada": 11,
+   "data": "2026-11-24 21:10:00",
+   "a": "gola-seca-fc",
+   "b": "fc-lucky",
+   "ga": 1,
+   "gb": 9,
+   "gols": [
+    {
+     "min": 1,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 10,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 12,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 13,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 28,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 33,
+     "equip": "gola-seca-fc",
+     "nom": "Joan M."
+    },
+    {
+     "min": 41,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 42,
+     "equip": "fc-lucky",
+     "nom": "Franco I."
+    },
+    {
+     "min": 47,
+     "equip": "fc-lucky",
+     "nom": "Sebastian E."
+    },
+    {
+     "min": 49,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    }
+   ]
+  },
+  {
+   "id": 388568,
+   "jornada": 11,
+   "data": "2026-11-24 22:05:00",
+   "a": "polanco-fc",
+   "b": "inafumaybeben",
+   "ga": 4,
+   "gb": 5,
+   "gols": [
+    {
+     "min": 11,
+     "equip": "polanco-fc",
+     "nom": "Aitor R."
+    },
+    {
+     "min": 15,
+     "equip": "inafumaybeben",
+     "nom": "Brais M."
+    },
+    {
+     "min": 17,
+     "equip": "polanco-fc",
+     "nom": "Marc B."
+    },
+    {
+     "min": 18,
+     "equip": "polanco-fc",
+     "nom": "Christian A."
+    },
+    {
+     "min": 19,
+     "equip": "inafumaybeben",
+     "nom": "Daniel V."
+    },
+    {
+     "min": 28,
+     "equip": "inafumaybeben",
+     "nom": "Brais M."
+    },
+    {
+     "min": 29,
+     "equip": "inafumaybeben",
+     "nom": "Francisco M."
+    },
+    {
+     "min": 34,
+     "equip": "inafumaybeben",
+     "nom": "Lorenzo C."
+    },
+    {
+     "min": 47,
+     "equip": "polanco-fc",
+     "nom": "Sergi B."
+    }
+   ]
+  },
+  {
+   "id": 388603,
+   "jornada": 11,
+   "data": "2026-11-24 23:00:00",
+   "a": "josefas-fc",
+   "b": "pozito-murcia",
+   "ga": 4,
+   "gb": 8,
+   "gols": [
+    {
+     "min": 1,
+     "equip": "pozito-murcia",
+     "nom": "Marc P."
+    },
+    {
+     "min": 10,
+     "equip": "pozito-murcia",
+     "nom": "Marc P."
+    },
+    {
+     "min": 18,
+     "equip": "josefas-fc",
+     "nom": "Eric M."
+    },
+    {
+     "min": 19,
+     "equip": "josefas-fc",
+     "nom": "Ruben B."
+    },
+    {
+     "min": 28,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    },
+    {
+     "min": 28,
+     "equip": "pozito-murcia",
+     "nom": "Vicente G."
+    },
+    {
+     "min": 30,
+     "equip": "pozito-murcia",
+     "nom": "Aleix M."
+    },
+    {
+     "min": 32,
+     "equip": "pozito-murcia",
+     "nom": "Aleix M."
+    },
+    {
+     "min": 33,
+     "equip": "pozito-murcia",
+     "nom": "Aleix M."
+    },
+    {
+     "min": 35,
+     "equip": "pozito-murcia",
+     "nom": "Marc P."
+    },
+    {
+     "min": 36,
+     "equip": "pozito-murcia",
+     "nom": "Prov"
+    },
+    {
+     "min": 37,
+     "equip": "josefas-fc",
+     "nom": "Ruben B."
+    }
+   ]
+  },
+  {
+   "id": 390330,
+   "jornada": 12,
+   "data": "2026-12-01 20:15:00",
+   "a": "fc-lucky",
+   "b": "polanco-fc",
+   "ga": 7,
+   "gb": 2,
+   "gols": [
+    {
+     "min": 1,
+     "equip": "fc-lucky",
+     "nom": "Izan V."
+    },
+    {
+     "min": 5,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 8,
+     "equip": "fc-lucky",
+     "nom": "Izan V."
+    },
+    {
+     "min": 11,
+     "equip": "polanco-fc",
+     "nom": "Sergi B."
+    },
+    {
+     "min": 21,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 22,
+     "equip": "fc-lucky",
+     "nom": "Raimon M."
+    },
+    {
+     "min": 24,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 38,
+     "equip": "polanco-fc",
+     "nom": "Sergi B."
+    },
+    {
+     "min": 45,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    }
+   ]
+  },
+  {
+   "id": 390387,
+   "jornada": 12,
+   "data": "2026-12-01 21:10:00",
+   "a": "inafumaybeben",
+   "b": "star-warros-fc",
+   "ga": 6,
+   "gb": 2,
+   "gols": [
+    {
+     "min": 3,
+     "equip": "inafumaybeben",
+     "nom": "Lorenzo C."
+    },
+    {
+     "min": 8,
+     "equip": "inafumaybeben",
+     "nom": "Felipe L."
+    },
+    {
+     "min": 17,
+     "equip": "inafumaybeben",
+     "nom": "Jorge D."
+    },
+    {
+     "min": 21,
+     "equip": "inafumaybeben",
+     "nom": "Brais M."
+    },
+    {
+     "min": 34,
+     "equip": "inafumaybeben",
+     "nom": "Alvaro M."
+    },
+    {
+     "min": 37,
+     "equip": "star-warros-fc",
+     "nom": "Nicolas A."
+    },
+    {
+     "min": 47,
+     "equip": "star-warros-fc",
+     "nom": "Michele C."
+    },
+    {
+     "min": 48,
+     "equip": "inafumaybeben",
+     "nom": "Francisco M."
+    }
+   ]
+  },
+  {
+   "id": 390436,
+   "jornada": 12,
+   "data": "2026-12-01 22:05:00",
+   "a": "real-tiesada",
+   "b": "fc-manguito",
+   "ga": 7,
+   "gb": 6,
+   "gols": [
+    {
+     "min": 10,
+     "equip": "real-tiesada",
+     "nom": "Marti C."
+    },
+    {
+     "min": 13,
+     "equip": "fc-manguito",
+     "nom": "Jordi S."
+    },
+    {
+     "min": 21,
+     "equip": "fc-manguito",
+     "nom": "Bernat G."
+    },
+    {
+     "min": 23,
+     "equip": "real-tiesada",
+     "nom": "Marti C."
+    },
+    {
+     "min": 24,
+     "equip": "real-tiesada",
+     "nom": "Chengzhi L."
+    },
+    {
+     "min": 31,
+     "equip": "real-tiesada",
+     "nom": "Sergi M."
+    },
+    {
+     "min": 31,
+     "equip": "fc-manguito",
+     "nom": "Joan P."
+    },
+    {
+     "min": 39,
+     "equip": "fc-manguito",
+     "nom": "Robert C."
+    },
+    {
+     "min": 40,
+     "equip": "fc-manguito",
+     "nom": "Robert C."
+    },
+    {
+     "min": 44,
+     "equip": "real-tiesada",
+     "nom": "Chengzhi L."
+    },
+    {
+     "min": 44,
+     "equip": "fc-manguito",
+     "nom": "Robert C."
+    },
+    {
+     "min": 47,
+     "equip": "real-tiesada",
+     "nom": "Roger M."
+    },
+    {
+     "min": 48,
+     "equip": "real-tiesada",
+     "nom": "Marti C."
+    }
+   ]
+  },
+  {
+   "id": 390474,
+   "jornada": 12,
+   "data": "2026-12-01 23:00:00",
+   "a": "pozito-murcia",
+   "b": "gola-seca-fc",
+   "ga": 7,
+   "gb": 1,
+   "gols": [
+    {
+     "min": 2,
+     "equip": "pozito-murcia",
+     "nom": "Manel M."
+    },
+    {
+     "min": 8,
+     "equip": "pozito-murcia",
+     "nom": "Manel M."
+    },
+    {
+     "min": 8,
+     "equip": "pozito-murcia",
+     "nom": "Marc P."
+    },
+    {
+     "min": 9,
+     "equip": "pozito-murcia",
+     "nom": "Alejandro C."
+    },
+    {
+     "min": 20,
+     "equip": "pozito-murcia",
+     "nom": "Antonio S."
+    },
+    {
+     "min": 26,
+     "equip": "pozito-murcia",
+     "nom": "Sergi A."
+    },
+    {
+     "min": 33,
+     "equip": "pozito-murcia",
+     "nom": "Manel M."
+    },
+    {
+     "min": 35,
+     "equip": "gola-seca-fc",
+     "nom": "Arnau C."
+    }
+   ]
+  },
+  {
+   "id": 392583,
+   "jornada": 13,
+   "data": "2026-12-15 20:15:00",
+   "a": "star-warros-fc",
+   "b": "fc-lucky",
+   "ga": 4,
+   "gb": 6,
+   "gols": [
+    {
+     "min": 1,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 4,
+     "equip": "star-warros-fc",
+     "nom": "Miquel M."
+    },
+    {
+     "min": 10,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 12,
+     "equip": "star-warros-fc",
+     "nom": "Fèlix M."
+    },
+    {
+     "min": 28,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 32,
+     "equip": "fc-lucky",
+     "nom": "Izan V."
+    },
+    {
+     "min": 36,
+     "equip": "star-warros-fc",
+     "nom": "Francesc P."
+    },
+    {
+     "min": 40,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 45,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 48,
+     "equip": "star-warros-fc",
+     "nom": "Enric C."
+    }
+   ]
+  },
+  {
+   "id": 392635,
+   "jornada": 13,
+   "data": "2026-12-15 21:10:00",
+   "a": "fc-manguito",
+   "b": "inafumaybeben",
+   "ga": 5,
+   "gb": 7,
+   "gols": [
+    {
+     "min": 0,
+     "equip": "fc-manguito",
+     "nom": "Joan P."
+    },
+    {
+     "min": 6,
+     "equip": "inafumaybeben",
+     "nom": "Francisco M."
+    },
+    {
+     "min": 14,
+     "equip": "fc-manguito",
+     "nom": "Bernat G."
+    },
+    {
+     "min": 21,
+     "equip": "fc-manguito",
+     "nom": "Ferran P."
+    },
+    {
+     "min": 25,
+     "equip": "inafumaybeben",
+     "nom": "Felipe L."
+    },
+    {
+     "min": 27,
+     "equip": "fc-manguito",
+     "nom": "Joan P."
+    },
+    {
+     "min": 29,
+     "equip": "inafumaybeben",
+     "nom": "Andres P."
+    },
+    {
+     "min": 30,
+     "equip": "inafumaybeben",
+     "nom": "Andres P."
+    },
+    {
+     "min": 31,
+     "equip": "fc-manguito",
+     "nom": "Bernat G."
+    },
+    {
+     "min": 33,
+     "equip": "inafumaybeben",
+     "nom": "Alvaro M."
+    },
+    {
+     "min": 35,
+     "equip": "inafumaybeben",
+     "nom": "Francisco M."
+    },
+    {
+     "min": 43,
+     "equip": "inafumaybeben",
+     "nom": "Andres P."
+    }
+   ]
+  },
+  {
+   "id": 392672,
+   "jornada": 13,
+   "data": "2026-12-15 22:05:00",
+   "a": "gola-seca-fc",
+   "b": "josefas-fc",
+   "ga": 5,
+   "gb": 7,
+   "gols": [
+    {
+     "min": 0,
+     "equip": "josefas-fc",
+     "nom": "Jose Manuel F."
+    },
+    {
+     "min": 3,
+     "equip": "gola-seca-fc",
+     "nom": "Joan M."
+    },
+    {
+     "min": 5,
+     "equip": "josefas-fc",
+     "nom": "Eric M."
+    },
+    {
+     "min": 9,
+     "equip": "josefas-fc",
+     "nom": "Jose Manuel F."
+    },
+    {
+     "min": 16,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    },
+    {
+     "min": 19,
+     "equip": "gola-seca-fc",
+     "nom": "Arnau B."
+    },
+    {
+     "min": 22,
+     "equip": "gola-seca-fc",
+     "nom": "Albert R."
+    },
+    {
+     "min": 24,
+     "equip": "gola-seca-fc",
+     "nom": "Arnau B."
+    },
+    {
+     "min": 28,
+     "equip": "gola-seca-fc",
+     "nom": "Manuel R."
+    },
+    {
+     "min": 28,
+     "equip": "josefas-fc",
+     "nom": "Prov"
+    },
+    {
+     "min": 36,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    },
+    {
+     "min": 38,
+     "equip": "josefas-fc",
+     "nom": "David G."
+    }
+   ]
+  },
+  {
+   "id": 392713,
+   "jornada": 13,
+   "data": "2026-12-15 23:00:00",
+   "a": "polanco-fc",
+   "b": "pozito-murcia",
+   "ga": 3,
+   "gb": 4,
+   "gols": [
+    {
+     "min": 9,
+     "equip": "pozito-murcia",
+     "nom": "Alejandro C."
+    },
+    {
+     "min": 23,
+     "equip": "pozito-murcia",
+     "nom": "Antonio S."
+    },
+    {
+     "min": 29,
+     "equip": "polanco-fc",
+     "nom": "Aitor R."
+    },
+    {
+     "min": 40,
+     "equip": "pozito-murcia",
+     "nom": "Vicente G."
+    },
+    {
+     "min": 42,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 43,
+     "equip": "polanco-fc",
+     "nom": "Prov"
+    },
+    {
+     "min": 46,
+     "equip": "pozito-murcia",
+     "nom": "Marc P."
+    }
+   ]
+  }
+ ]
+}

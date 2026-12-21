@@ -16,6 +16,8 @@ import j10PolancoFc from './matches/j10-polanco-fc.js';
 import j11StarWarrosFc from './matches/j11-star-warros-fc.js';
 import j12FcManguito from './matches/j12-fc-manguito.js';
 import { normDefenseMatch } from '../../defensa.js';
+// Rivals: classificació, tots els partits de la lliga, escuts i golejadors (`npm run rivals`)
+import RIVALS from './rivals.json';
 
 export const DATABASE_S3 = {
   teamName: 'Real Tiesada',
@@ -23,6 +25,8 @@ export const DATABASE_S3 = {
   startingKeeper: 'Joan Ribes',
 
   nextMatch: null,
+
+  rivals: RIVALS,
 
   leagueLabel: '1a Lliga Velòdrom F7',
 

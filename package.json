@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "deploy": "npm run build && gh-pages -d dist",
     "importar": "node scripts/importar-partit.mjs",
+    "rivals": "node scripts/rivals.mjs",
     "og": "node scripts/og.mjs"
   },
   "dependencies": {

@@ -9,6 +9,7 @@ export const HASH_FOR = {
   squad:         '/plantilla',
   clasificacion: '/classificacio',
   calendari:     '/calendari',
+  rivals:        '/rivals',
   mvp:           '/mvp',
   heatmap:       '/mapa',
   galeria:       '/galeria',
@@ -19,6 +20,7 @@ const VIEW_FOR = {
   plantilla:     'squad',
   classificacio: 'clasificacion',
   calendari:     'calendari',
+  rivals:        'rivals',
   mvp:           'mvp',
   mapa:          'heatmap',
   galeria:       'galeria',
@@ -35,6 +37,7 @@ export function parseHash() {
   }
   if (head === 'jugades') return { view: 'jugades', player: rest[0] ? decodeURIComponent(rest[0]) : null };
   if (head === 'gala') return { view: 'gala', galaPage: rest[0] || 'home' };
+  if (head === 'rivals') return { view: 'rivals', rival: rest[0] ? decodeURIComponent(rest[0]) : null };
   if (head === 'partit') return { view: 'match', matchId: rest[0] ? decodeURIComponent(rest[0]) : null };
   return { view: VIEW_FOR[head] || 'dashboard' };
 }

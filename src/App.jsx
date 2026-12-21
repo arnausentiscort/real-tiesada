@@ -5,6 +5,7 @@ import Squad            from './components/Squad.jsx';
 import Split1Dashboard  from './components/Split1Dashboard.jsx';
 import Clasificacion    from './components/Clasificacion.jsx';
 import Calendari        from './components/Calendari.jsx';
+import Rivals           from './components/Rivals.jsx';
 import GoalHeatmap      from './components/GoalHeatmap.jsx';
 import Galeria          from './components/Galeria.jsx';
 import MvpPage          from './components/MvpPage.jsx';
@@ -130,6 +131,7 @@ export default function App() {
     { id: 'squad',         icon: '👥', label: 'Plantilla'     },
     { id: 'clasificacion', icon: '🏆', label: 'Classificació' },
     { id: 'calendari',     icon: '📅', label: 'Calendari'      },
+    { id: 'rivals',        icon: '🛡️', label: 'Rivals'         },
     // { id: 'mvp',        icon: '⭐', label: 'MVP'           },  // amagat temporalment
     // { id: 'heatmap',    icon: '🎯', label: 'Mapa de Gols'  },  // amagat temporalment
     // { id: 'galeria',    icon: '📸', label: 'Galeria'       },  // amagat temporalment
@@ -263,13 +265,14 @@ export default function App() {
           )}
           {!getSeason(season)?.legacy && (
             // La clau canvia amb la pantalla: el fos d'entrada es torna a fer a cada navegació
-            <div key={[route.view, route.matchId, route.tacticTab, route.drillId].join('|')}
+            <div key={[route.view, route.matchId, route.tacticTab, route.drillId, route.rival].join('|')}
               className={`animate-page${swipeDir ? ' animate-page-' + swipeDir : ''}`}
               onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
               {view === 'dashboard'     && <GlobalDashboard onSelectMatch={handleSelectMatch} />}
               {view === 'squad'         && <Squad />}
               {view === 'clasificacion' && <Clasificacion />}
               {view === 'calendari'     && <Calendari />}
+              {view === 'rivals'        && <Rivals slug={route.rival} />}
               {view === 'mvp'           && <MvpPage />}
               {view === 'heatmap'       && <GoalHeatmap />}
               {view === 'galeria'       && <Galeria />}

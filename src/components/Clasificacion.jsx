@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useSeason } from '../SeasonContext.jsx';
+import { Escut } from './Rivals.jsx';
+import { goTo } from '../router.js';
 
 function FormaCircle({ r }) {
   const color = r === 'V' ? '#4ade80' : r === 'E' ? '#facc15' : '#f87171';
@@ -15,7 +17,9 @@ export default function Clasificacion() {
   const { db: DATABASE, season } = useSeason();
   const [showIframe, setShowIframe] = useState(false);
 
-  const TABLA = DATABASE.classification;
+  // Si tenim les dades dels rivals (`npm run rivals`), la taula surt d'allà: és la més nova i porta escuts
+  const R = DATABASE.rivals;
+  const TABLA = R ? R.equips.map(e => ({ ...e, equipo: e.nom, esNosaltres: e.nosaltres })) : DATABASE.classification;
   const nosaltres = TABLA.find(e => e.esNosaltres);
   const lastPos = TABLA.length;
 
@@ -67,7 +71,8 @@ export default function Clasificacion() {
               const isUs = eq.esNosaltres;
               return (
                 <div key={eq.equipo}
-                  className={`${COLS} items-center px-3 sm:px-4 py-3 border-b border-white/5 last:border-0 transition-colors
+                  onClick={eq.slug && !isUs ? () => goTo('/rivals/' + eq.slug) : undefined}
+                  className={`${COLS} ${eq.slug && !isUs ? 'cursor-pointer' : ''} items-center px-3 sm:px-4 py-3 border-b border-white/5 last:border-0 transition-colors
                     ${isUs ? 'bg-[#E5C07B]/5 border-l-2 border-l-[#E5C07B]' : 'hover:bg-white/[0.02]'}`}
 >
 
@@ -77,8 +82,9 @@ export default function Clasificacion() {
                   </span>
 
                   {/* Nom */}
-                  <span className={`text-sm font-semibold truncate ${isUs ? 'text-[#E5C07B]' : 'text-white'}`}>
-                    {eq.equipo}
+                  <span className={`text-sm font-semibold truncate flex items-center gap-2 min-w-0 ${isUs ? 'text-[#E5C07B]' : 'text-white'}`}>
+                    {eq.slug && <Escut equip={eq} size={22} />}
+                    <span className="truncate">{eq.equipo}</span>
                     {isUs && <span className="hidden sm:inline ml-1 text-[9px] text-[#E5C07B]/60">← nosaltres</span>}
                   </span>
 
