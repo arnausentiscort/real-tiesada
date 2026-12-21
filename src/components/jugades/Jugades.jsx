@@ -50,6 +50,7 @@ function loadYTApi() {
 
 const FILTERS = [
   { key: 'totes', label: 'Marques' },
+  { key: 'pendents', label: 'Per mirar' },
   { key: 'mola', label: 'Bones' },
   { key: 'cagada', label: 'Dolentes' },
   { key: 'malgravada', label: 'Mal gravades' },
@@ -685,12 +686,24 @@ export default function Jugades({ db, playerName, onClose }) {
   const [typeKey, setTypeKey] = useState('tots');
   const [starSnap, setStarSnap] = useState(null);
 
+  // «Per mirar»: les que no has tocat (sense marca, estrelles, títol ni retall). Es congela en triar-lo,
+  // perquè una jugada no desaparegui de sota el dit mentre la puntues.
+  const [pendingSnap, setPendingSnap] = useState(null);
+  const marksRef = useRef(marks);
+  marksRef.current = marks;
+  useEffect(() => {
+    if (currentFilter.key !== 'pendents') { setPendingSnap(null); return; }
+    const untouched = (e) => !e || (!e.mark && !e.stars && !e.title && e.start == null && e.end == null);
+    setPendingSnap(new Set(allPlays.filter((p) => untouched(marksRef.current[p.id])).map((p) => p.id)));
+  }, [currentFilter.key, allPlays]);
+
   const marked = useMemo(() => allPlays.filter((play) => {
     const m = marks[play.id]?.mark || null;
+    if (currentFilter.key === 'pendents') return !!pendingSnap?.has(play.id);
     if (currentFilter.key === 'totes') return m !== 'no';
     if (currentFilter.key === 'arxivades') return m === 'no';
     return m === currentFilter.key;
-  }), [allPlays, marks, currentFilter.key]);
+  }), [allPlays, marks, currentFilter.key, pendingSnap]);
 
   const splits = useMemo(() => [...new Set(allPlays.map((p) => p.split).filter(Boolean))].sort().reverse(), [allPlays]);
   const [splitKey, setSplitKey] = useState(() => splits[0] || 'tots');
