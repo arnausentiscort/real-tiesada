@@ -72,11 +72,15 @@ npm run deploy   # Build + deploy a GitHub Pages (gh-pages -d dist)
 npm run importar              # l'últim partit jugat que encara no tenim
 npm run importar -- 7         # una jornada concreta
 npm run importar -- --prova   # ensenya què faria sense escriure
+npm run rivals                # només els rivals (l'importar ja ho fa sol al final)
 ```
 `scripts/importar-partit.mjs` llegeix l'API d'apuntamelo (`obtenerPartidosEquipo`, `obtenerInfoPartido`,
 `obtenerPlantillaEquipo`, `obtenerClasEquipo`; equip 32161) i el feed RSS del canal de YouTube.
 Golejadors pel dorsal del roster. Crea el fitxer del partit, el registra a l'índex i refà la classificació.
 `--força` sobreescriu un partit que ja hi és (es perden els canvis apuntats).
+**Rutina setmanal (decidit per l'Arnau, 21/12/2026):** cada dimecres a primera hora l'Arnau dona el nostre resultat nou.
+Llavors: `npm run importar` (que al final també fa `npm run rivals`: classificació, partits de la lliga, escuts i
+golejadors de la pestanya Rivals) i pujar-ho. Si no hi ha partit nostre aquella setmana (descans), igualment `npm run rivals`.
 
 ### Vista prèvia per compartir jugades
 `npm run og` (`scripts/og.mjs`, fa servir l'Edge) genera `public/og/<jugada>.png` + `public/og/web.png`

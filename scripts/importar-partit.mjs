@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const EQUIP_APUNTAMELO = 32161;
 const CANAL_YOUTUBE = 'UCuupYN3GJNL8mfnWQ8aa8DA';
@@ -203,4 +204,11 @@ if (prova) { console.log('\n(prova: no s\'ha escrit res)'); process.exit(0); }
 fs.writeFileSync(path.join(PARTITS, nomFitxer), fitxer);
 fs.writeFileSync(INDEX, index.replace(/\n/g, eol));
 console.log(`\n✓ Escrit src/seasons/s3/matches/${nomFitxer} i actualitzat l'índex i la classificació.`);
+// Amb cada jornada nova també es posen al dia els rivals (partits de la lliga, escuts, golejadors)
+try {
+  console.log('\nActualitzant els rivals...');
+  execFileSync(process.execPath, [path.join(ARREL, 'scripts/rivals.mjs')], { stdio: 'inherit' });
+} catch {
+  console.log('⚠ No s\'han pogut actualitzar els rivals. Torna-ho a provar amb: npm run rivals');
+}
 console.log('  Ara: obre el mode partit per apuntar els canvis, i puja-ho (git o el botó de l\'admin).');
