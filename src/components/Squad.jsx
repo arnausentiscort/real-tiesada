@@ -1052,7 +1052,14 @@ export default function Squad() {
   return (
     <div className="animate-fade-in">
       <div className="mb-6">
-        <h2 className="text-3xl font-black text-white mb-1">La Plantilla</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-3xl font-black text-white mb-1">La Plantilla</h2>
+          <button onClick={() => goTo('/jugades/Equip')}
+            className="flex items-center gap-1.5 h-11 px-4 rounded-full text-sm font-bold shrink-0"
+            style={{background:'rgba(229,192,123,0.12)', color:'#E5C07B', border:'1px solid rgba(229,192,123,0.3)'}}>
+            <Play size={16}/> Jugades d'equip
+          </button>
+        </div>
         <p className="text-gray-500 text-sm">{activeRoster.length} jugadors · Clica per girar · Usa el botó per veure el perfil</p>
       </div>
 

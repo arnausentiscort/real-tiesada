@@ -4,6 +4,8 @@ import { defenseType } from '../defensa.js';
 export const PRE = 6;
 export const LEN = 20;
 
+export const TEAM = 'Equip';
+
 export const KINDS = {
   gol: 'Gol',
   assistencia: 'Assistència',
@@ -121,6 +123,16 @@ function collectMatchEvents(match, playerName) {
       description: description ? String(description).trim() : '',
     });
   };
+
+  // «Equip»: els moments de la crònica que no nomenen ningú (jugades col·lectives, del rival...)
+  if (playerName === TEAM) {
+    for (const r of match.events?.retransmissio || []) {
+      if (!r || (r.players || []).length) continue;
+      if (/^(mitja part|comença la segona|final del partit|s'acaba el partit)/i.test(String(r.text || '').trim())) continue;
+      pushEvent(r.time, 'moment', r.type === 'dolenta' ? 'Moment a millorar' : "Jugada d'equip", [], r.text);
+    }
+    return events;
+  }
 
   const goals = match.events?.goals;
   if (Array.isArray(goals)) {
