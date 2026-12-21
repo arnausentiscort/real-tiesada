@@ -5,6 +5,7 @@ export const PRE = 6;
 export const LEN = 20;
 
 export const TEAM = 'Equip';
+const FEED_DEFENSE = new Set(['recAccio', 'recPos', 'salvada', 'salvadaGol']);
 
 export const KINDS = {
   gol: 'Gol',
@@ -165,7 +166,8 @@ function collectMatchEvents(match, playerName) {
   }
 
   for (const d of getPlayerEntries(match.defense, playerName)) {
-    if (!d) continue;
+    // només les que val la pena veure: robatoris, recuperacions i salvades (fora talls, pressions i pèrdues)
+    if (!d || !FEED_DEFENSE.has(d.type)) continue;
     pushEvent(d.time, 'defensa', defenseType(d.type)?.label || KINDS.defensa, [playerName]);
   }
 
