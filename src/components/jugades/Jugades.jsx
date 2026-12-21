@@ -171,12 +171,15 @@ function TrimRow({ label, value, onMinus, onPlus, onHere }) {
   );
 }
 
-function YouTubeClipPlayer({ play, muted, paused, onReadyChange, onTime, apiRef }) {
+function YouTubeClipPlayer({ play, active, muted, paused, onReadyChange, onTime, apiRef }) {
   const hostRef = useRef(null);
   const playerRef = useRef(null);
   const readyRef = useRef(false);
   const mutedRef = useRef(muted);
   const pausedRef = useRef(paused);
+  // inactiu = precarrega la jugada següent: va sonant muda i amagada (pausar-la fa sortir la capa de YouTube)
+  const activeRef = useRef(active);
+  activeRef.current = active;
 
   const startRef = useRef(play.start);
   const endRef = useRef(play.end);
@@ -238,12 +241,12 @@ function YouTubeClipPlayer({ play, muted, paused, onReadyChange, onTime, apiRef 
               iframe.style.height = '100%';
               iframe.style.pointerEvents = 'none';
             }
-            if (mutedRef.current) {
+            if (mutedRef.current || !activeRef.current) {
               event.target.mute();
             } else {
               event.target.unMute();
             }
-            if (pausedRef.current) {
+            if (pausedRef.current && activeRef.current) {
               event.target.pauseVideo();
             } else {
               event.target.playVideo();
@@ -271,8 +274,8 @@ function YouTubeClipPlayer({ play, muted, paused, onReadyChange, onTime, apiRef 
           if (typeof current !== 'number' || Number.isNaN(current)) return;
           if (current >= endRef.current - 0.15 && !pausedRef.current) {
             playerRef.current.seekTo(startRef.current, true);
-            onTime(startRef.current);
-          } else {
+            if (activeRef.current) onTime(startRef.current);
+          } else if (activeRef.current) {
             onTime(current);
           }
         } catch {
@@ -295,8 +298,21 @@ function YouTubeClipPlayer({ play, muted, paused, onReadyChange, onTime, apiRef 
     };
   }, [play.id, play.youtubeId, onReadyChange, onTime]);
 
+  // la jugada precarregada passa a ser la que es mira: torna a l'inici i arrenca
   useEffect(() => {
-    if (!readyRef.current || !playerRef.current) return;
+    if (!active || !readyRef.current || !playerRef.current) return;
+    try {
+      const p = playerRef.current;
+      p.seekTo(startRef.current, true);
+      onTime(startRef.current);
+      if (mutedRef.current) p.mute(); else p.unMute();
+      if (!pausedRef.current) p.playVideo();
+    } catch {
+    }
+  }, [active, onTime]);
+
+  useEffect(() => {
+    if (!active || !readyRef.current || !playerRef.current) return;
     try {
       if (muted) {
         playerRef.current.mute();
@@ -308,7 +324,7 @@ function YouTubeClipPlayer({ play, muted, paused, onReadyChange, onTime, apiRef 
   }, [muted]);
 
   useEffect(() => {
-    if (!readyRef.current || !playerRef.current) return;
+    if (!active || !readyRef.current || !playerRef.current) return;
     try {
       if (paused) {
         playerRef.current.pauseVideo();
@@ -326,6 +342,7 @@ function JugadaSlide({
   play,
   index,
   isActive,
+  isNext,
   isDismissing,
   mark,
   savedCrop,
@@ -386,7 +403,6 @@ function JugadaSlide({
   useEffect(() => {
     if (!isActive) {
       setPaused(false);
-      setPlayerReady(false);
       setTrimOpen(false);
       setEditOpen(false);
       setNow(play.start);
@@ -474,37 +490,28 @@ function JugadaSlide({
       } ${isDismissing ? 'opacity-0 -translate-x-10 scale-95' : 'opacity-100 translate-x-0 scale-100'}`}
     >
       <div
-        className="relative h-full overflow-clip bg-[#121212]"
+        className="relative h-full overflow-clip bg-black"
         style={{ width: stageW, height: stageH }}
       >
-        {wide && (
-          <img
-            src={`https://i.ytimg.com/vi/${play.youtubeId}/hqdefault.jpg`}
-            alt=""
-            aria-hidden
-            draggable={false}
-            className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-40 pointer-events-none"
-          />
-        )}
         <div
           className="absolute pointer-events-none"
           style={{ width: videoW, height: videoH, left: leftPx, top: topPx }}
         >
-          <img
-            src={`https://i.ytimg.com/vi/${play.youtubeId}/hqdefault.jpg`}
-            alt={play.title}
-            draggable={false}
-            className="w-full h-full object-cover select-none"
-          />
-          {isActive && (
+          {isActive && !playerReady && (
+            <div className="absolute inset-0 flex items-center justify-center" aria-label="Carregant">
+              <span className={`h-7 w-7 rounded-full border-2 border-white/15 border-t-white/60 ${reducedMotion ? '' : 'animate-spin'}`} />
+            </div>
+          )}
+          {(isActive || isNext) && (
             <div
               className={`absolute inset-0 ${
                 reducedMotion ? '' : 'transition-opacity duration-200'
-              } ${playerReady ? 'opacity-100' : 'opacity-0'}`}
+              } ${isActive && playerReady ? 'opacity-100' : 'opacity-0'}`}
             >
               <YouTubeClipPlayer
                 key={play.id}
                 play={play}
+                active={isActive}
                 muted={muted}
                 paused={paused}
                 onReadyChange={setPlayerReady}
@@ -695,19 +702,24 @@ export default function Jugades({ db, playerName, onClose }) {
   const byMark = useMemo(() => (splitKey === 'tots' ? marked : marked.filter((p) => p.split === splitKey)), [marked, splitKey]);
 
   const kindOf = useCallback((play) => marks[play.id]?.kind || play.kind, [marks]);
+  // una jugada surt a un tipus si n'és el principal o si el porta a dins (p. ex. un xut dins d'un moment)
+  const isType = useCallback(
+    (t, play) => t.kinds.includes(kindOf(play)) || (!marks[play.id]?.kind && (play.tags || []).some((k) => t.kinds.includes(k))),
+    [kindOf, marks],
+  );
 
   const typeCounts = useMemo(() => {
     const c = {};
-    for (const t of TYPES) c[t.key] = t.kinds ? byMark.filter((p) => t.kinds.includes(kindOf(p))).length : byMark.length;
+    for (const t of TYPES) c[t.key] = t.kinds ? byMark.filter((p) => isType(t, p)).length : byMark.length;
     return c;
-  }, [byMark, kindOf]);
+  }, [byMark, isType]);
 
   const visiblePlays = useMemo(() => {
     const t = TYPES.find((x) => x.key === typeKey);
-    const list = t?.kinds ? byMark.filter((p) => t.kinds.includes(kindOf(p))) : byMark;
+    const list = t?.kinds ? byMark.filter((p) => isType(t, p)) : byMark;
     if (!starSnap) return list;
     return [...list].sort((a, b) => (starSnap[b.id] || 0) - (starSnap[a.id] || 0));
-  }, [byMark, typeKey, kindOf, starSnap]);
+  }, [byMark, typeKey, isType, starSnap]);
 
   const goTop = () => {
     setActiveIndex(0);
@@ -1067,6 +1079,7 @@ export default function Jugades({ db, playerName, onClose }) {
               play={withTrim(play, marks[play.id])}
               index={idx}
               isActive={idx === activeIndex}
+              isNext={idx === activeIndex + 1}
               isDismissing={dismissingId === play.id}
               mark={marks[play.id]?.mark || null}
               savedCrop={
