@@ -11,7 +11,6 @@ export const RATING = {
   frenMinuts: 0,     // sense frè: la nota ve directament de les accions (el mínim de minuts ja protegeix de mostres petites)
   frenEquip: 200,    // la diferència de gols és la dada més sorollosa: frè més fort
   minDefensaPle: 150, // minuts apuntats de defensa (de mitjana per jugador) per tenir-hi tota la confiança
-  difRol: 6,         // si la nota d'atac i la de defensa es diferencien menys d'això (i les dues són bones), és "Polivalent"
   minPolivalent: 70, // nota mínima a les DUES (la mitjana de la plantilla) per ser Polivalent
   minMinuts: 60,     // amb menys minuts jugats no es dona nota (mostra massa petita)
   blocs: { principal: 0.75, equip: 0.25 }, // cada nota: 75 % la seva (atac o defensa) + 25 % equip
@@ -104,9 +103,9 @@ export function buildRatings(db, format) {
     const notaAtac = RATING.centre + pAtac + pEq, notaDef = RATING.centre + pDef + pEq;
     const clip = (x) => Math.min(99, Math.max(50, Math.round(x)));
     const dif = notaAtac - notaDef;
-    // Polivalent només si les dues notes són BONES (≥ minPolivalent) i semblants; si no, el rol és el de la nota més alta
+    // Polivalent si les DUES notes són bones (≥ minPolivalent, millor que la mitjana en atac i en defensa); si no, el rol és el de la nota més alta
     const bones = Math.min(notaAtac, notaDef) >= RATING.minPolivalent;
-    const rol = bones && Math.abs(dif) < RATING.difRol ? 'Polivalent' : dif >= 0 ? 'Davanter' : 'Defensa';
+    const rol = bones ? 'Polivalent' : dif >= 0 ? 'Davanter' : 'Defensa';
     out[n] = {
       defensaMin: Math.round(R[n].minDef),
       rating: R[n].min >= RATING.minMinuts ? clip(Math.max(notaAtac, notaDef)) : null,
