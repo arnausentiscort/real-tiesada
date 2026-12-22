@@ -174,7 +174,9 @@ const Ball = memo(({ ball, onDown, onMove, onUp }) => {
 });
 
 const SUB_COLOR = '#6FA8FF';
-const SubToken = ({ p, info, adaptiveR, others, moves, onRemove }) => {
+const LATE_COLOR = '#FF9F43';
+const SubToken = ({ p, info, adaptiveR, others, moves, late, onRemove }) => {
+  const color = late ? LATE_COLOR : SUB_COLOR;
   const r = adaptiveR * 0.62;
   // Sota del titular; si hi ha algú o surt del camp, dalt o a un costat
   const spots = [
@@ -184,12 +186,12 @@ const SubToken = ({ p, info, adaptiveR, others, moves, onRemove }) => {
   const free = ([x, y]) => y + r + 2 < F.y + F.h && y - r > F.y && x - r > F.x && x + r + 40 < F.x + F.w + 30
     && others.every(o => Math.hypot(o.x - x, o.y - y) > adaptiveR + r + 12);
   const [cx, cy] = spots.find(free) || spots[0];
-  const label = (moves ? '↕ ' : '') + (info?.shirtName || p.sub.split(' ')[0]).slice(0, 9);
+  const label = (late ? '⏰ ' : '') + (moves ? '↕ ' : '') + (info?.shirtName || p.sub.split(' ')[0]).slice(0, 9);
   const clipId = `sub-${p.sub.replace(/\W/g, '')}`;
   return (
     <g style={{ cursor: 'pointer' }} onClick={onRemove}>
-      <circle cx={cx} cy={cy} r={r + 1.5} fill="none" stroke={SUB_COLOR} strokeWidth={1.8}/>
-      <circle cx={cx} cy={cy} r={r} fill={info?.photo ? '#0a0a0a' : 'rgba(111,168,255,0.2)'}/>
+      <circle cx={cx} cy={cy} r={r + 1.5} fill="none" stroke={color} strokeWidth={1.8}/>
+      <circle cx={cx} cy={cy} r={r} fill={info?.photo ? '#0a0a0a' : `${color}33`}/>
       {info?.photo ? (
         <>
           <clipPath id={clipId}><circle cx={cx} cy={cy} r={r}/></clipPath>
@@ -197,15 +199,15 @@ const SubToken = ({ p, info, adaptiveR, others, moves, onRemove }) => {
             clipPath={`url(#${clipId})`} preserveAspectRatio="xMidYMin slice" opacity={0.85}/>
         </>
       ) : (
-        <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle" fontSize={9} fontWeight="bold" fill={SUB_COLOR}>{p.sub[0]}</text>
+        <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle" fontSize={9} fontWeight="bold" fill={color}>{p.sub[0]}</text>
       )}
-      <text x={cx + r + 3} y={cy} dominantBaseline="middle" fontSize={7} fontWeight="bold" fill={SUB_COLOR}
+      <text x={cx + r + 3} y={cy} dominantBaseline="middle" fontSize={7} fontWeight="bold" fill={color}
         stroke="#0d1f0d" strokeWidth={2} paintOrder="stroke">{label}</text>
     </g>
   );
 };
 
-const OwnToken = memo(({ p, idx, info, onDown, onMove, onUp, adaptiveR }) => {
+const OwnToken = memo(({ p, idx, info, late, onDown, onMove, onUp, adaptiveR }) => {
   const clipId = `cp-${idx}-${p.name.replace(/\s+/g, '')}`;
   return (
     <g style={{ cursor:'grab', touchAction:'none' }}
@@ -214,7 +216,8 @@ const OwnToken = memo(({ p, idx, info, onDown, onMove, onUp, adaptiveR }) => {
       onPointerUp={onUp}
       onPointerCancel={onUp}>
       <circle cx={p.x} cy={p.y+3} r={adaptiveR+3} fill="rgba(0,0,0,0.35)"/>
-      <circle cx={p.x} cy={p.y} r={adaptiveR+1.5} fill="none" stroke="#E5C07B" strokeWidth={2} strokeOpacity={0.9}/>
+      <circle cx={p.x} cy={p.y} r={adaptiveR+1.5} fill="none" stroke={late ? LATE_COLOR : '#E5C07B'} strokeWidth={2} strokeOpacity={0.9}
+        strokeDasharray={info?.extra ? '4 3' : undefined}/>
       <circle cx={p.x} cy={p.y} r={adaptiveR} fill={info?.photo ? '#0a0a0a' : 'rgba(229,192,123,0.15)'}/>
       {info?.photo ? (
         <>
@@ -237,6 +240,10 @@ const OwnToken = memo(({ p, idx, info, onDown, onMove, onUp, adaptiveR }) => {
         style={{pointerEvents:'none'}}>
         {(info?.shirtName || p.name.split(' ')[0]).slice(0,12)}
       </text>
+      {late && (
+        <text x={p.x-adaptiveR*0.75} y={p.y-adaptiveR*0.75} textAnchor="middle" fontSize={10}
+          style={{pointerEvents:'none'}}>⏰</text>
+      )}
       {info?.status === 'lesionat' && (
         <text x={p.x+adaptiveR*0.75} y={p.y-adaptiveR*0.75} textAnchor="middle" fontSize={10}
           style={{pointerEvents:'none'}}>🩹</text>
@@ -288,7 +295,7 @@ export default function TacticalBoard() {
   // Els 'baixa' ja no formen part de l'equip — no surten enlloc de la
   // pissarra (alineació per defecte, banquillo ni convocatòria). Els
   // 'lesionat' sí que hi surten, amb el badge 🩹.
-  const roster = DATABASE.roster.filter(p => p.status !== 'baixa');
+  const teamRoster = DATABASE.roster.filter(p => p.status !== 'baixa');
   const baixaNames = new Set(DATABASE.roster.filter(p => p.status === 'baixa').map(p => p.name));
   const svgRef = useRef(null);
   const fieldDrag = useRef(null);
@@ -310,6 +317,12 @@ export default function TacticalBoard() {
   const [formation, setFormation] = useState(sv.formation || '2-2-2');
   const [phase, setPhase] = useState(sv.phase || 'atac');
   const [unavailable, setUnavailable] = useState(sv.unavailable || []);
+  // Arriben tard: venen, però no poden ser titulars; només suplents
+  const [late, setLate] = useState(sv.late || []);
+  // Jugadors extra: gent de fora de la plantilla, només un nom i una fitxa
+  const [extras, setExtras] = useState(sv.extras || []);
+  const [extraName, setExtraName] = useState('');
+  const roster = [...teamRoster, ...extras.map(name => ({ name, shirtName: name, status: 'actiu', extra: true }))];
   const [showConv, setShowConv] = useState(false);
   const [showRivals, setShowRivals] = useState(!!sv.showRivals);
   const phaseMemo = useRef(sv.phases || {});
@@ -338,17 +351,19 @@ export default function TacticalBoard() {
   useEffect(() => {
     try {
       localStorage.setItem(BOARD_KEY, JSON.stringify({
-        mode, formation, phase, unavailable, showRivals, fieldPlayers, rivalPos, ball, phases: phaseMemo.current,
+        mode, formation, phase, unavailable, late, extras, showRivals, fieldPlayers, rivalPos, ball, phases: phaseMemo.current,
         teamAt: teamAt.current,
       }));
     } catch {}
-  }, [mode, formation, phase, unavailable, showRivals, fieldPlayers, rivalPos, ball]);
+  }, [mode, formation, phase, unavailable, late, extras, showRivals, fieldPlayers, rivalPos, ball]);
 
   const applyBoard = st => {
     phaseMemo.current = st.phases || {};
     setFormation(st.formation || '2-2-2');
     setPhase(st.phase || 'atac');
     setUnavailable(st.unavailable || []);
+    setLate(st.late || []);
+    setExtras(st.extras || []);
     setShowRivals(!!st.showRivals);
     setFieldPlayers(st.fieldPlayers);
     setRivalPos(st.rivalPos);
@@ -384,7 +399,7 @@ export default function TacticalBoard() {
     setPublishing(true);
     try {
       const phases = { ...phaseMemo.current, [phase]: { fieldPlayers, rivalPos, ball } };
-      const st = { mode, formation, phase, unavailable, showRivals, fieldPlayers, rivalPos, ball, phases, savedAt: Date.now() };
+      const st = { mode, formation, phase, unavailable, late, extras, showRivals, fieldPlayers, rivalPos, ball, phases, savedAt: Date.now() };
       const headers = { Authorization: `Bearer ${tk}`, Accept: 'application/vnd.github+json' };
       const cur = await fetch(TEAM_BOARD_API, { headers });
       const sha = cur.ok ? (await cur.json()).sha : undefined;
@@ -482,7 +497,8 @@ export default function TacticalBoard() {
   const minDist = adaptiveR * 2 + 3;
 
   const getInfo = useCallback(name => roster.find(p => p.name === name), [roster]);
-  const benchPlayers = roster.filter(p => !fieldPlayers.some(fp => fp.name === p.name || fp.sub === p.name) && !unavailable.includes(p.name));
+  const benchPlayers = roster.filter(p => !fieldPlayers.some(fp => fp.name === p.name || fp.sub === p.name) && !unavailable.includes(p.name) && !late.includes(p.name));
+  const latePlayers = roster.filter(p => late.includes(p.name) && !fieldPlayers.some(fp => fp.name === p.name || fp.sub === p.name));
   const hasSubs = fieldPlayers.some(p => p.sub);
   // Els suplents passen a titulars i els titulars a suplents
   const swapSubs = () => setFieldPlayers(prev => {
@@ -505,20 +521,21 @@ export default function TacticalBoard() {
     : prev.filter((_, i) => i !== idx));
 
   const toSvg = useCallback((cx, cy) => {
-    const rect = svgRef.current.getBoundingClientRect();
-    return { x: ((cx-rect.left)/rect.width)*VB_W, y: ((cy-rect.top)/rect.height)*VB_H };
+    // Amb la matriu del dibuix: a l'ordinador el camp queda centrat amb marges i el rectangle de l'element no serveix
+    const { x, y } = new DOMPoint(cx, cy).matrixTransform(svgRef.current.getScreenCTM().inverse());
+    return { x, y };
   }, []);
 
   const switchMode = m => {
     setMode(m);
-    setFieldPlayers(buildField(m, unavailable));
+    setFieldPlayers(buildField(m, [...unavailable, ...late]));
     setRivalPos(rivalsFor(m));
     setGhost(null); fieldDrag.current = null; benchDrag.current = null;
     setBall(ballFor(m));
   };
 
   const shareBoard = async () => {
-    const st = { mode, formation, phase, unavailable, showRivals,
+    const st = { mode, formation, phase, unavailable, late, extras, showRivals,
       fieldPlayers: fieldPlayers.map(rnd), rivalPos: rivalPos.map(rnd), ball: rnd(ball) };
     const url = `${window.location.origin}${window.location.pathname}${SHARE_PREFIX}${toB64(JSON.stringify(st))}`;
     if (navigator.share) {
@@ -530,7 +547,7 @@ export default function TacticalBoard() {
 
   const reset = () => {
     phaseMemo.current = {};
-    setFieldPlayers(buildField(mode, unavailable));
+    setFieldPlayers(buildField(mode, [...unavailable, ...late]));
     setRivalPos(rivalsFor(mode));
     setGhost(null); fieldDrag.current = null; benchDrag.current = null;
     setBall(ballFor(mode));
@@ -561,7 +578,7 @@ export default function TacticalBoard() {
     // Primer els que ja són al camp; si falta algú d'una posició, surt de la banqueta
     setFieldPlayers(prev => {
       const onField = prev.map(p => p.name).filter(Boolean);
-      const bench = roster.filter(p => p.status === 'actiu' && !onField.includes(p.name) && !unavailable.includes(p.name)).map(p => p.name);
+      const bench = roster.filter(p => p.status === 'actiu' && !onField.includes(p.name) && !unavailable.includes(p.name) && !late.includes(p.name)).map(p => p.name);
       const subOf = Object.fromEntries(prev.filter(p => p.sub).map(p => [p.name, p.sub]));
       const subs = Object.values(subOf);
       return placeF7([onField, bench.filter(n => !subs.includes(n))], f, 'atac')
@@ -569,14 +586,36 @@ export default function TacticalBoard() {
     });
   };
 
-  const toggleAvail = name => {
-    setUnavailable(prev => {
-      const next = prev.includes(name) ? prev.filter(n => n !== name) : [...prev, name];
-      if (!prev.includes(name)) {
-        setFieldPlayers(fp => fp.filter(p => p.name !== name).map(p => p.sub === name ? { ...p, sub: undefined } : p));
-      }
-      return next;
-    });
+  // Treu algú del camp; si era titular i tenia suplent, entra el suplent
+  const takeOff = (name, keepSub = false) => setFieldPlayers(fp => fp.map(p => {
+    if (p.name === name) {
+      const enters = p.sub && !late.includes(p.sub) && !fp.some(q => q.name === p.sub);
+      return enters ? { ...p, name: p.sub, sub: undefined } : { ...p, name: null };
+    }
+    return p.sub === name && !keepSub ? { ...p, sub: undefined } : p;
+  }).filter(p => p.name || p.sub));
+
+  // Convocatòria: 've', 'tard' o 'no'
+  const statusOf = name => unavailable.includes(name) ? 'no' : late.includes(name) ? 'tard' : 've';
+  const setStatus = (name, st) => {
+    setUnavailable(prev => st === 'no' ? [...new Set([...prev, name])] : prev.filter(n => n !== name));
+    setLate(prev => st === 'tard' ? [...new Set([...prev, name])] : prev.filter(n => n !== name));
+    if (st !== 've') takeOff(name, st === 'tard');
+  };
+
+  const addExtra = () => {
+    let name = extraName.trim().replace(/\s+/g, ' ');
+    const taken = n => [...DATABASE.roster, ...roster].some(p => p.name.toLowerCase() === n.toLowerCase());
+    if (!name) { let i = 1; while (taken(`Extra ${i}`)) i++; name = `Extra ${i}`; }
+    const base = name;
+    for (let i = 2; taken(name); i++) name = `${base} ${i}`;
+    setExtras(prev => [...prev, name]);
+    setExtraName('');
+  };
+  const removeExtra = name => {
+    takeOff(name);
+    setExtras(prev => prev.filter(n => n !== name));
+    setLate(prev => prev.filter(n => n !== name));
   };
 
   // ── Drag jugadors propis ─────────────────────────────────────────
@@ -618,7 +657,7 @@ export default function TacticalBoard() {
       setFieldPlayers(prev => {
         const out = prev[idx].name;
         return prev
-          .map((p, i) => i === idx ? (p.sub && !prev.some(q => q.name === p.sub) ? { ...p, name: p.sub, sub: undefined, ...d.from } : null) : p)
+          .map((p, i) => i === idx ? (late.includes(p.sub) ? { ...p, name: null, ...d.from } : p.sub && !prev.some(q => q.name === p.sub) ? { ...p, name: p.sub, sub: undefined, ...d.from } : null) : p)
           .filter(Boolean)
           .map(p => p.sub === out ? { ...p, sub: undefined } : p)
           .filter(p => p.name || p.sub);
@@ -642,7 +681,7 @@ export default function TacticalBoard() {
       const ny = clamp(moved.y, F.y+adaptiveR, F.y+F.h-adaptiveR);
       return prev.map((p,i) => i===idx ? {...p, x:nx, y:ny} : p);
     });
-  }, [rivalPos, adaptiveR, recording, toSvg, fieldPlayers]);
+  }, [rivalPos, adaptiveR, recording, toSvg, fieldPlayers, late]);
 
   // ── Drag rivals ──────────────────────────────────────────────────
   const onRivDown = useCallback((idx, e) => {
@@ -731,6 +770,14 @@ export default function TacticalBoard() {
       if (dist < nearDist) { nearDist=dist; nearIdx=i; }
     });
 
+    // Qui arriba tard no pot ser titular: queda de suplent del jugador més proper
+    if (late.includes(name)) {
+      let best = -1, bd = Infinity;
+      fieldPlayers.forEach((p, i) => { const dd = Math.hypot(p.x-x, p.y-y); if (p.name && dd < bd) { bd = dd; best = i; } });
+      if (best !== -1) setFieldPlayers(prev => prev.map((p, i) => i === best ? { ...p, sub: name } : p));
+      return;
+    }
+
     const full = fieldPlayers.filter(p => p.name).length >= MODES[mode].n;
     if (nearIdx === -1 && !full) {
       setFieldPlayers(prev => [...prev, { name, x, y }]);
@@ -742,6 +789,36 @@ export default function TacticalBoard() {
     }
     if (nearIdx !== -1) setPendingDrop({ name, idx: nearIdx, cx: e.clientX, cy: e.clientY });
   };
+
+  const renderBench = p => (
+    <div key={p.name}
+      className="flex flex-col items-center gap-0.5 cursor-grab select-none flex-shrink-0"
+      style={{ touchAction:'none' }}
+      onPointerDown={e => onBenchDown(p.name, e)}
+      onPointerMove={onBenchMove}
+      onPointerUp={onBenchUp}
+      onPointerCancel={onBenchUp}>
+      <div className="relative"
+        style={{ width: adaptiveBR*2, height: adaptiveBR*2, borderRadius:'50%',
+                 border:`2px ${p.extra ? 'dashed' : 'solid'} ${late.includes(p.name) ? LATE_COLOR : 'rgba(229,192,123,0.6)'}`,
+                 overflow:'hidden', background:'rgba(229,192,123,0.1)',
+                 display:'flex', alignItems:'center', justifyContent:'center' }}>
+        {p.photo ? (
+          <img src={`${BASE}${p.photo}`} alt={p.name} draggable={false}
+            style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'top', pointerEvents:'none' }}/>
+        ) : (
+          <span style={{ color:'#E5C07B', fontWeight:900, fontSize:16, pointerEvents:'none' }}>{p.name[0]}</span>
+        )}
+        {p.status === 'lesionat' && (
+          <span style={{ position:'absolute', top:-2, right:-2, fontSize:11, lineHeight:1 }}>🩹</span>
+        )}
+      </div>
+      <span className="text-[8px] md:text-[8.5px] text-gray-500 font-bold text-center leading-tight"
+        style={{ maxWidth: adaptiveBR*2 }}>
+        {(p.shirtName || p.name.split(' ')[0]).slice(0,7)}
+      </span>
+    </div>
+  );
 
   return (
     <div className="space-y-3">
@@ -862,12 +939,12 @@ export default function TacticalBoard() {
                 <circle key={`e-${i}`} cx={p.x} cy={p.y} r={adaptiveR} fill="rgba(0,0,0,0.25)"
                   stroke={SUB_COLOR} strokeWidth={1.5} strokeDasharray="3 3"/>
               ) : (
-                <OwnToken key={`o-${i}-${p.name}`} p={p} idx={i} info={getInfo(p.name)}
+                <OwnToken key={`o-${i}-${p.name}`} p={p} idx={i} info={getInfo(p.name)} late={late.includes(p.name)}
                   onDown={onOwnDown} onMove={onOwnMove} onUp={onOwnUp} adaptiveR={adaptiveR} />
               ))}
 
               {fieldPlayers.map((p, i) => p.sub && (
-                <SubToken key={`s-${i}-${p.sub}`} p={p} info={getInfo(p.sub)} adaptiveR={adaptiveR}
+                <SubToken key={`s-${i}-${p.sub}`} p={p} info={getInfo(p.sub)} late={late.includes(p.sub)} adaptiveR={adaptiveR}
                   others={[...fieldPlayers.filter((_, j) => j !== i), ...(showRivals ? rivalPos : [])]}
                   moves={fieldPlayers.some(fp => fp.name === p.sub)}
                   onRemove={() => removeSub(i)}/>
@@ -892,39 +969,28 @@ export default function TacticalBoard() {
             </p>
             <div className={`flex ${isMobile ? 'flex-row overflow-x-auto no-scrollbar' : 'flex-col overflow-y-auto'} gap-2 pb-1 md:pb-0`}
               style={{ maxHeight: isMobile ? undefined : 'calc(100vh - 220px)' }}>
-              {benchPlayers.map(p => (
-                <div key={p.name}
-                  className="flex flex-col items-center gap-0.5 cursor-grab select-none flex-shrink-0"
-                  style={{ touchAction:'none' }}
-                  onPointerDown={e => onBenchDown(p.name, e)}
-                  onPointerMove={onBenchMove}
-                  onPointerUp={onBenchUp}
-                  onPointerCancel={onBenchUp}>
-                  <div className="relative"
-                    style={{ width: adaptiveBR*2, height: adaptiveBR*2, borderRadius:'50%',
-                             border:'2px solid rgba(229,192,123,0.6)',
-                             overflow:'hidden', background:'rgba(229,192,123,0.1)',
-                             display:'flex', alignItems:'center', justifyContent:'center' }}>
-                    {p.photo ? (
-                      <img src={`${BASE}${p.photo}`} alt={p.name} draggable={false}
-                        style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'top', pointerEvents:'none' }}/>
-                    ) : (
-                      <span style={{ color:'#E5C07B', fontWeight:900, fontSize:16, pointerEvents:'none' }}>{p.name[0]}</span>
-                    )}
-                    {p.status === 'lesionat' && (
-                      <span style={{ position:'absolute', top:-2, right:-2, fontSize:11, lineHeight:1 }}>🩹</span>
-                    )}
-                  </div>
-                  <span className="text-[8px] md:text-[8.5px] text-gray-500 font-bold text-center leading-tight"
-                    style={{ maxWidth: adaptiveBR*2 }}>
-                    {(p.shirtName || p.name.split(' ')[0]).slice(0,7)}
-                  </span>
-                </div>
-              ))}
+              {benchPlayers.map(renderBench)}
               {benchPlayers.length === 0 && (
                 <p className="text-[9px] md:text-[10px] text-gray-700 italic">Tots al camp</p>
               )}
+              <button onClick={() => setShowConv(true)} title="Afegir un jugador extra"
+                className="flex flex-col items-center gap-0.5 flex-shrink-0 text-gray-500 hover:text-[#E5C07B]">
+                <span className="flex items-center justify-center text-lg font-black border-2 border-dashed border-current rounded-full"
+                  style={{ width: adaptiveBR*2, height: adaptiveBR*2 }}>+</span>
+                <span className="text-[8px] md:text-[8.5px] font-bold">Extra</span>
+              </button>
             </div>
+
+            {latePlayers.length > 0 && (
+              <div className="mt-3 md:mt-4 border-t border-white/5 pt-2 md:pt-3">
+                <p className="text-[9px] md:text-[10px] font-bold uppercase tracking-wider mb-1.5 md:mb-2" style={{ color: LATE_COLOR }}>
+                  ⏰ Arriben tard ({latePlayers.length})
+                </p>
+                <div className={`flex ${isMobile ? 'flex-row overflow-x-auto no-scrollbar' : 'flex-col'} gap-2 pb-1 md:pb-0`}>
+                  {latePlayers.map(renderBench)}
+                </div>
+              </div>
+            )}
 
             {unavailable.length > 0 && (
               <div className="mt-3 md:mt-4 border-t border-white/5 pt-2 md:pt-3">
@@ -1153,22 +1219,39 @@ export default function TacticalBoard() {
               <button onClick={() => setShowConv(false)} className="text-gray-400 hover:text-white text-2xl leading-none">&times;</button>
             </div>
             <div className="p-3 md:p-4 overflow-y-auto flex-1 space-y-2">
-              <p className="text-[10px] md:text-xs text-gray-400 mb-3 md:mb-4">Desmarca els jugadors que <strong className="text-white">no venen</strong> al partit per treure'ls de la pissarra.</p>
+              <p className="text-[10px] md:text-xs text-gray-400 mb-3 md:mb-4">Qui <strong style={{ color: LATE_COLOR }}>arriba tard</strong> no pot ser titular, però el pots posar de suplent.</p>
               {roster.map(p => {
-                const isAvail = !unavailable.includes(p.name);
+                const st = statusOf(p.name);
                 return (
-                  <label key={p.name} className={`flex items-center gap-2 md:gap-3 p-2.5 md:p-3 rounded-lg md:rounded-xl cursor-pointer transition-all border ${isAvail ? 'bg-white/5 border-white/10 hover:bg-white/10' : 'bg-black/40 border-black/50 opacity-50'}`}>
-                    <input type="checkbox" checked={isAvail} onChange={() => toggleAvail(p.name)} className="w-4 h-4 md:w-5 md:h-5 accent-[#E5C07B]" />
-                    <div className="w-6 h-6 md:w-8 md:h-8 rounded-full overflow-hidden bg-black flex-shrink-0 flex items-center justify-center border border-white/10">
-                      {p.photo ? <img src={`${BASE}${p.photo}`} className="w-full h-full object-cover object-top" /> : <span className="text-[#E5C07B] text-[9px] md:text-xs font-bold">{p.name[0]}</span>}
+                  <div key={p.name} className={`flex items-center gap-2 p-2 md:p-2.5 rounded-lg md:rounded-xl border ${st === 'no' ? 'bg-black/40 border-black/50' : 'bg-white/5 border-white/10'}`}>
+                    <div className={`w-7 h-7 md:w-8 md:h-8 rounded-full overflow-hidden bg-black flex-shrink-0 flex items-center justify-center border ${p.extra ? 'border-dashed border-[#E5C07B]/60' : 'border-white/10'} ${st === 'no' ? 'opacity-40 grayscale' : ''}`}>
+                      {p.photo ? <img src={`${BASE}${p.photo}`} alt="" className="w-full h-full object-cover object-top" /> : <span className="text-[#E5C07B] text-[9px] md:text-xs font-bold">{p.name[0]}</span>}
                     </div>
-                    <span className={`font-bold text-xs md:text-sm ${isAvail ? 'text-white' : 'text-gray-500 line-through'}`}>{p.name}</span>
-                    {p.status === 'lesionat' && <span title="Lesionat">🩹</span>}
-                  </label>
+                    <span className={`flex-1 min-w-0 truncate font-bold text-xs md:text-sm ${st === 'no' ? 'text-gray-500 line-through' : 'text-white'}`}>{p.name}{p.status === 'lesionat' && ' 🩹'}</span>
+                    <div className="flex gap-0.5 bg-[#121212] rounded-lg p-0.5 flex-shrink-0">
+                      {[['ve', 'Ve', '#E5C07B'], ['tard', '⏰ Tard', LATE_COLOR], ...(p.extra ? [] : [['no', 'No', '#ff8f85']])].map(([key, label, color]) => (
+                        <button key={key} onClick={() => setStatus(p.name, key)} aria-pressed={st === key}
+                          className="px-2 py-1.5 rounded-md text-[11px] font-bold text-gray-500 hover:text-white"
+                          style={st === key ? { background: `${color}2b`, color } : undefined}>
+                          {label}
+                        </button>
+                      ))}
+                      {p.extra && (
+                        <button onClick={() => removeExtra(p.name)} title="Treure aquest jugador extra" aria-label={`Treure ${p.name}`}
+                          className="px-2.5 py-1.5 rounded-md text-[11px] font-bold text-gray-500 hover:text-[#ff8f85]">✕</button>
+                      )}
+                    </div>
+                  </div>
                 )
               })}
             </div>
-            <div className="p-3 md:p-4 border-t border-white/5 bg-[#121212]">
+            <form onSubmit={e => { e.preventDefault(); addExtra(); }} className="px-3 md:px-4 pt-3 border-t border-white/5 bg-[#121212] flex gap-2">
+              <input value={extraName} onChange={e => setExtraName(e.target.value)} maxLength={12}
+                placeholder="Jugador extra (nom)" aria-label="Nom del jugador extra"
+                className="flex-1 min-w-0 bg-[#1E1E1E] border border-white/10 rounded-lg px-3 py-2 text-base md:text-sm text-white outline-none focus:border-[#E5C07B]/40"/>
+              <button type="submit" className="px-3 py-2 rounded-lg text-xs font-bold border bg-[#E5C07B]/10 border-[#E5C07B]/30 text-[#E5C07B] hover:bg-[#E5C07B]/20">+ Afegir</button>
+            </form>
+            <div className="p-3 md:p-4 bg-[#121212]">
               <button onClick={() => setShowConv(false)} className="w-full py-2.5 md:py-3 bg-[#E5C07B] text-black font-black rounded-lg md:rounded-xl hover:bg-[#d4b06a] transition-colors text-sm md:text-base">Confirmar</button>
             </div>
           </div>
