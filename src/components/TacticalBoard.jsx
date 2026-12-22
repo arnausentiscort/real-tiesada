@@ -236,12 +236,12 @@ const OwnToken = memo(({ p, idx, info, late, onDown, onMove, onUp, adaptiveR }) 
         </text>
       )}
       <text x={p.x} y={p.y+adaptiveR+9} textAnchor="middle" fontSize={8.5} fontWeight="bold"
-        fill="rgba(255,255,255,0.92)" stroke="#121212" strokeWidth={3} paintOrder="stroke"
+        fill={late ? LATE_COLOR : 'rgba(255,255,255,0.92)'} stroke="#121212" strokeWidth={3} paintOrder="stroke"
         style={{pointerEvents:'none'}}>
         {(info?.shirtName || p.name.split(' ')[0]).slice(0,12)}
       </text>
       {late && (
-        <text x={p.x-adaptiveR*0.75} y={p.y-adaptiveR*0.75} textAnchor="middle" fontSize={10}
+        <text x={p.x-adaptiveR*0.85} y={p.y-adaptiveR*0.6} textAnchor="middle" fontSize={14}
           style={{pointerEvents:'none'}}>⏰</text>
       )}
       {info?.status === 'lesionat' && (
@@ -317,7 +317,7 @@ export default function TacticalBoard() {
   const [formation, setFormation] = useState(sv.formation || '2-2-2');
   const [phase, setPhase] = useState(sv.phase || 'atac');
   const [unavailable, setUnavailable] = useState(sv.unavailable || []);
-  // Arriben tard: venen, però no poden ser titulars; només suplents
+  // Arriben tard: l'alineació automàtica no els posa, però a mà poden ser titulars; surten marcats
   const [late, setLate] = useState(sv.late || []);
   // Jugadors extra: gent de fora de la plantilla, només un nom i una fitxa
   const [extras, setExtras] = useState(sv.extras || []);
@@ -587,12 +587,12 @@ export default function TacticalBoard() {
   };
 
   // Treu algú del camp; si era titular i tenia suplent, entra el suplent
-  const takeOff = (name, keepSub = false) => setFieldPlayers(fp => fp.map(p => {
+  const takeOff = name => setFieldPlayers(fp => fp.map(p => {
     if (p.name === name) {
-      const enters = p.sub && !late.includes(p.sub) && !fp.some(q => q.name === p.sub);
+      const enters = p.sub && !fp.some(q => q.name === p.sub);
       return enters ? { ...p, name: p.sub, sub: undefined } : { ...p, name: null };
     }
-    return p.sub === name && !keepSub ? { ...p, sub: undefined } : p;
+    return p.sub === name ? { ...p, sub: undefined } : p;
   }).filter(p => p.name || p.sub));
 
   // Convocatòria: 've', 'tard' o 'no'
@@ -600,7 +600,8 @@ export default function TacticalBoard() {
   const setStatus = (name, st) => {
     setUnavailable(prev => st === 'no' ? [...new Set([...prev, name])] : prev.filter(n => n !== name));
     setLate(prev => st === 'tard' ? [...new Set([...prev, name])] : prev.filter(n => n !== name));
-    if (st !== 've') takeOff(name, st === 'tard');
+    // Qui arriba tard es queda on és, marcat: només surt del camp qui no ve
+    if (st === 'no') takeOff(name);
   };
 
   const addExtra = () => {
@@ -657,7 +658,7 @@ export default function TacticalBoard() {
       setFieldPlayers(prev => {
         const out = prev[idx].name;
         return prev
-          .map((p, i) => i === idx ? (late.includes(p.sub) ? { ...p, name: null, ...d.from } : p.sub && !prev.some(q => q.name === p.sub) ? { ...p, name: p.sub, sub: undefined, ...d.from } : null) : p)
+          .map((p, i) => i === idx ? (p.sub && !prev.some(q => q.name === p.sub) ? { ...p, name: p.sub, sub: undefined, ...d.from } : null) : p)
           .filter(Boolean)
           .map(p => p.sub === out ? { ...p, sub: undefined } : p)
           .filter(p => p.name || p.sub);
@@ -681,7 +682,7 @@ export default function TacticalBoard() {
       const ny = clamp(moved.y, F.y+adaptiveR, F.y+F.h-adaptiveR);
       return prev.map((p,i) => i===idx ? {...p, x:nx, y:ny} : p);
     });
-  }, [rivalPos, adaptiveR, recording, toSvg, fieldPlayers, late]);
+  }, [rivalPos, adaptiveR, recording, toSvg, fieldPlayers]);
 
   // ── Drag rivals ──────────────────────────────────────────────────
   const onRivDown = useCallback((idx, e) => {
@@ -769,14 +770,6 @@ export default function TacticalBoard() {
       const dist = Math.hypot(p.x-x, p.y-y);
       if (dist < nearDist) { nearDist=dist; nearIdx=i; }
     });
-
-    // Qui arriba tard no pot ser titular: queda de suplent del jugador més proper
-    if (late.includes(name)) {
-      let best = -1, bd = Infinity;
-      fieldPlayers.forEach((p, i) => { const dd = Math.hypot(p.x-x, p.y-y); if (p.name && dd < bd) { bd = dd; best = i; } });
-      if (best !== -1) setFieldPlayers(prev => prev.map((p, i) => i === best ? { ...p, sub: name } : p));
-      return;
-    }
 
     const full = fieldPlayers.filter(p => p.name).length >= MODES[mode].n;
     if (nearIdx === -1 && !full) {
@@ -1219,7 +1212,7 @@ export default function TacticalBoard() {
               <button onClick={() => setShowConv(false)} className="text-gray-400 hover:text-white text-2xl leading-none">&times;</button>
             </div>
             <div className="p-3 md:p-4 overflow-y-auto flex-1 space-y-2">
-              <p className="text-[10px] md:text-xs text-gray-400 mb-3 md:mb-4">Qui <strong style={{ color: LATE_COLOR }}>arriba tard</strong> no pot ser titular, però el pots posar de suplent.</p>
+              <p className="text-[10px] md:text-xs text-gray-400 mb-3 md:mb-4">Qui <strong style={{ color: LATE_COLOR }}>arriba tard</strong> surt marcat amb ⏰. El pots posar de titular o de suplent.</p>
               {roster.map(p => {
                 const st = statusOf(p.name);
                 return (
