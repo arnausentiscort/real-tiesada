@@ -154,7 +154,11 @@ export default function App() {
     goTo(next);
   };
   const handleSelectMatch = (match) => goTo('/partit/' + encodeURIComponent(match.id));
-  const handleSeasonChange = (s)    => { setSeason(s); navTo('dashboard'); };
+  // Les llistes existeixen a tots els splits: es queden on són
+  const handleSeasonChange = (s) => {
+    setSeason(s);
+    if (getSeason(s)?.legacy || route.player || !['squad', 'clasificacion', 'calendari', 'dades', 'heatmap', 'galeria', 'mvp'].includes(route.view)) navTo('dashboard');
+  };
 
   const activeNav = isMatch ? 'dashboard' : NAV.find(n => n.views.includes(view))?.id || 'dashboard';
   const legacy = getSeason(season)?.legacy;

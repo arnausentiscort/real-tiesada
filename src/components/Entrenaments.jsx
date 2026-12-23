@@ -17,6 +17,8 @@ const SECTIONS = [
   { id: 'abp',     label: 'Jugades assajades', cats: ['abp'] },
 ];
 const sectionOf = (d) => SECTIONS.find(sec => sec.cats.includes(d.category))?.id || 'defensa';
+// Que «2-3-1» no es parteixi en dues línies
+const titol = (t) => t.split(/(\d(?:-\d)+)/).map((x, i) => i % 2 ? <span key={i} className="whitespace-nowrap">{x}</span> : x);
 const RATLLA = { run: '#E5C07B', pass: '#F4EDE3', press: '#EE6C56', carry: '#7BC0A0', opt: '#3DDC84', no: '#EE6C56' };
 
 // El dibuix de la fase que més explica (la que té més fletxes), sense animar
@@ -38,7 +40,7 @@ function DrillCard({ drill, onOpen, onDelete }) {
     <li className="relative border-t border-ratlla">
       <button type="button" onClick={() => onOpen(drill)} className="group w-full py-4 grid grid-cols-[6.5rem_minmax(0,1fr)] md:grid-cols-[9rem_minmax(0,1fr)] gap-4 text-left items-center">
         <span className="block aspect-square rounded-lg overflow-hidden"><Dibuix drill={drill}/></span>
-        <span className={`min-w-0 ${drill.custom ? 'pr-11' : ''}`}><b className="block font-display text-2xl md:text-3xl leading-[1.05] group-hover:text-gold transition-colors text-balance">{drill.title}</b>
+        <span className={`min-w-0 ${drill.custom ? 'pr-11' : ''}`}><b className="block font-display text-2xl md:text-3xl leading-[1.05] group-hover:text-gold transition-colors text-balance">{titol(drill.title)}</b>
           {drill.summary && <span className="block text-sorra leading-snug mt-1.5 line-clamp-3">{drill.summary}</span>}
           <span className="block text-sm text-pols mt-1.5">{[drill.featured && 'Clau', drill.custom && 'Gravada aquí', MODE_LABEL[drill.mode], `${drill.steps.length} fases`, drill.video?.youtubeId && 'amb vídeo'].filter(Boolean).join(', ')}</span></span>
       </button>
@@ -100,7 +102,7 @@ export default function Entrenaments({ drillId = null }) {
         <Tornar to="/tactica">Jugades</Tornar>
         <button type="button" onClick={copyLink} className="min-h-[44px] inline-flex items-center gap-2 text-gold font-semibold"><Send className="w-[18px] h-[18px]"/><span role="status">{copied ? 'Enllaç copiat' : 'Enviar al grup'}</span></button>
       </div>
-      <h1 className="font-display font-extrabold text-4xl md:text-6xl leading-[0.95] mt-1 mb-3 md:mb-6 text-balance">{open.title}</h1>
+      <h1 className="font-display font-extrabold text-4xl md:text-6xl leading-[0.95] mt-1 mb-3 md:mb-6 text-balance">{titol(open.title)}</h1>
       <DrillPlayer key={open.id} drill={open} autoPlay={!window.matchMedia('(prefers-reduced-motion: reduce)').matches}/>
       {open.video?.youtubeId && <section className="mt-12 max-w-3xl"><H2>Al partit</H2>
         <div className="aspect-video bg-black rounded-lg overflow-hidden"><iframe className="w-full h-full" src={`https://www.youtube.com/embed/${open.video.youtubeId}${open.video.start ? `?start=${open.video.start}` : ''}`} title={open.title} loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/></div></section>}

@@ -3,6 +3,8 @@ import { useSeason } from '../SeasonContext.jsx';
 import { VB_W, VB_H, F, pct2svg, svg2pct, FieldLines } from './pitch/FieldLines.jsx';
 import { saveCustomDrill, slugify, drillToJson, withAutoArrows } from '../drillStore.js';
 import { DRILL_CATEGORIES } from '../drills.js';
+import { ArrowLeftRight, Camera, Download, MoreHorizontal, Plus, RotateCcw, Send, Trash2, Undo2, Users, Video, X } from 'lucide-react';
+import { Boto, Cara } from './ui.jsx';
 import DrillPlayer from './DrillPlayer.jsx';
 
 const BASE = import.meta.env.BASE_URL;
@@ -174,6 +176,7 @@ const Ball = memo(({ ball, onDown, onMove, onUp }) => {
 });
 
 const SUB_COLOR = '#6FA8FF';
+// `moves`: el suplent ja és al camp en un altre lloc: vora discontínua
 const LATE_COLOR = '#FF9F43';
 const SubToken = ({ p, info, adaptiveR, others, moves, late, onRemove }) => {
   const color = late ? LATE_COLOR : SUB_COLOR;
@@ -186,22 +189,22 @@ const SubToken = ({ p, info, adaptiveR, others, moves, late, onRemove }) => {
   const free = ([x, y]) => y + r + 2 < F.y + F.h && y - r > F.y && x - r > F.x && x + r + 40 < F.x + F.w + 30
     && others.every(o => Math.hypot(o.x - x, o.y - y) > adaptiveR + r + 12);
   const [cx, cy] = spots.find(free) || spots[0];
-  const label = (late ? '⏰ ' : '') + (moves ? '↕ ' : '') + (info?.shirtName || p.sub.split(' ')[0]).slice(0, 9);
+  const label = (info?.shirtName || p.sub.split(' ')[0]).slice(0, 9) + (late ? ', tard' : '');
   const clipId = `sub-${p.sub.replace(/\W/g, '')}`;
   return (
     <g style={{ cursor: 'pointer' }} onClick={onRemove}>
-      <circle cx={cx} cy={cy} r={r + 1.5} fill="none" stroke={color} strokeWidth={1.8}/>
+      <circle cx={cx} cy={cy} r={r + 1.5} fill="none" stroke={color} strokeWidth={1.8} strokeDasharray={moves ? '3 2' : undefined}/>
       <circle cx={cx} cy={cy} r={r} fill={info?.photo ? '#0a0a0a' : `${color}33`}/>
       {info?.photo ? (
         <>
           <clipPath id={clipId}><circle cx={cx} cy={cy} r={r}/></clipPath>
-          <image href={`${BASE}${info.photo}`} x={cx - r} y={cy - r} width={r * 2} height={r * 2}
+          <image href={`${BASE}${info.photo}`} x={cx - r * 2} y={cy - r * 1.2} width={r * 4} height={r * 4}
             clipPath={`url(#${clipId})`} preserveAspectRatio="xMidYMin slice" opacity={0.85}/>
         </>
       ) : (
         <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle" fontSize={9} fontWeight="bold" fill={color}>{p.sub[0]}</text>
       )}
-      <text x={cx + r + 3} y={cy} dominantBaseline="middle" fontSize={7} fontWeight="bold" fill={color}
+      <text x={cx + r + 3} y={cy} dominantBaseline="middle" fontSize={8} fontWeight="bold" fill={color}
         stroke="#0d1f0d" strokeWidth={2} paintOrder="stroke">{label}</text>
     </g>
   );
@@ -226,7 +229,7 @@ const OwnToken = memo(({ p, idx, info, late, onDown, onMove, onUp, adaptiveR }) 
               <circle cx={p.x} cy={p.y} r={adaptiveR}/>
             </clipPath>
           </defs>
-          <image href={`${BASE}${info.photo}`} x={p.x-adaptiveR} y={p.y-adaptiveR} width={adaptiveR*2} height={adaptiveR*2}
+          <image href={`${BASE}${info.photo}`} x={p.x-adaptiveR*2} y={p.y-adaptiveR*1.2} width={adaptiveR*4} height={adaptiveR*4}
             clipPath={`url(#${clipId})`} preserveAspectRatio="xMidYMin slice" draggable={false}/>
         </>
       ) : (
@@ -240,14 +243,8 @@ const OwnToken = memo(({ p, idx, info, late, onDown, onMove, onUp, adaptiveR }) 
         style={{pointerEvents:'none'}}>
         {(info?.shirtName || p.name.split(' ')[0]).slice(0,12)}
       </text>
-      {late && (
-        <text x={p.x-adaptiveR*0.85} y={p.y-adaptiveR*0.6} textAnchor="middle" fontSize={14}
-          style={{pointerEvents:'none'}}>⏰</text>
-      )}
-      {info?.status === 'lesionat' && (
-        <text x={p.x+adaptiveR*0.75} y={p.y-adaptiveR*0.75} textAnchor="middle" fontSize={10}
-          style={{pointerEvents:'none'}}>🩹</text>
-      )}
+      {late && <text x={p.x} y={p.y+adaptiveR+18} textAnchor="middle" fontSize={8} fontWeight="bold" fill={LATE_COLOR} stroke="#121212" strokeWidth={3} paintOrder="stroke" style={{pointerEvents:'none'}}>tard</text>}
+      {info?.status === 'lesionat' && <g transform={`translate(${p.x+adaptiveR*0.8} ${p.y-adaptiveR*0.8})`} style={{pointerEvents:'none'}}><circle r="6" fill="#F4EDE3"/><path d="M0-3.4V3.4M-3.4 0H3.4" stroke="#C0392B" strokeWidth="2.4"/></g>}
     </g>
   );
 });
@@ -300,7 +297,7 @@ export default function TacticalBoard() {
   const prevKey = PREV_KEY + season.id;
   // Els 'baixa' ja no formen part de l'equip — no surten enlloc de la
   // pissarra (alineació per defecte, banquillo ni convocatòria). Els
-  // 'lesionat' sí que hi surten, amb el badge 🩹.
+  // 'lesionat' sí que hi surten, amb el distintiu.
   const teamRoster = DATABASE.roster.filter(p => p.status !== 'baixa');
   const baixaNames = new Set(DATABASE.roster.filter(p => p.status === 'baixa').map(p => p.name));
   const svgRef = useRef(null);
@@ -806,480 +803,148 @@ export default function TacticalBoard() {
     if (nearIdx !== -1) setPendingDrop({ name, idx: nearIdx, cx: e.clientX, cy: e.clientY });
   };
 
+  const nomCurt = (p, n = 9) => (p?.shirtName || p?.name?.split(' ')[0] || '').slice(0, n);
   const renderBench = p => (
-    <div key={p.name}
-      className="flex flex-col items-center gap-0.5 cursor-grab select-none flex-shrink-0"
-      style={{ touchAction:'none' }}
-      onPointerDown={e => onBenchDown(p.name, e)}
-      onPointerMove={onBenchMove}
-      onPointerUp={onBenchUp}
-      onPointerCancel={onBenchUp}>
-      <div className="relative"
-        style={{ width: adaptiveBR*2, height: adaptiveBR*2, borderRadius:'50%',
-                 border:`2px ${p.extra ? 'dashed' : 'solid'} ${late.includes(p.name) ? LATE_COLOR : 'rgba(229,192,123,0.6)'}`,
-                 overflow:'hidden', background:'rgba(229,192,123,0.1)',
-                 display:'flex', alignItems:'center', justifyContent:'center' }}>
-        {p.photo ? (
-          <img src={`${BASE}${p.photo}`} alt={p.name} draggable={false}
-            style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'top', pointerEvents:'none' }}/>
-        ) : (
-          <span style={{ color:'#E5C07B', fontWeight:900, fontSize:16, pointerEvents:'none' }}>{p.name[0]}</span>
-        )}
-        {p.status === 'lesionat' && (
-          <span style={{ position:'absolute', top:-2, right:-2, fontSize:11, lineHeight:1 }}>🩹</span>
-        )}
+    <div key={p.name} className="flex flex-col items-center gap-1 w-14 shrink-0 cursor-grab select-none" style={{ touchAction:'none' }}
+      onPointerDown={e => onBenchDown(p.name, e)} onPointerMove={onBenchMove} onPointerUp={onBenchUp} onPointerCancel={onBenchUp}>
+      <span className="rounded-full p-[2px] border-2 pointer-events-none" style={{ borderStyle: p.extra ? 'dashed' : 'solid', borderColor: late.includes(p.name) ? LATE_COLOR : '#E5C07B' }}><Cara p={p} size={44} className="block"/></span>
+      <span className="text-[13px] font-semibold leading-tight truncate max-w-full">{nomCurt(p, 8)}</span>
+      {p.status === 'lesionat' && <span className="text-xs text-garnet-clar leading-none">lesionat</span>}
+    </div>
+  );
+  const EINA = 'min-h-[44px] px-3 rounded-lg inline-flex items-center justify-center gap-2 font-semibold transition-colors';
+  const OPCIO = 'w-full min-h-[48px] px-4 text-left flex items-center gap-3 font-semibold hover:bg-ink-700';
+  const Finestra = ({ titol, onClose, children, peu }) => (
+    <div className="fixed inset-0 z-[100] flex items-end md:items-center justify-center bg-black/75" onClick={e => e.target === e.currentTarget && onClose()} onKeyDown={e => e.key === 'Escape' && onClose()}>
+      <div role="dialog" aria-modal="true" aria-label={titol} className="w-full md:max-w-lg max-h-[92dvh] flex flex-col bg-ink-850 rounded-t-2xl md:rounded-2xl">
+        <div className="flex items-center justify-between pl-5 pr-2 pt-3"><h2 className="font-display font-extrabold text-3xl">{titol}</h2><button type="button" autoFocus aria-label="Tancar" onClick={onClose} className="w-11 h-11 flex items-center justify-center"><X className="w-5 h-5"/></button></div>
+        <div className="px-5 pb-5 pt-2 overflow-y-auto flex-1">{children}</div>
+        {peu && <div className="px-5 py-4 border-t border-ratlla pb-[max(1rem,env(safe-area-inset-bottom))]">{peu}</div>}
       </div>
-      <span className="text-[10px] md:text-[10px] text-gray-500 font-bold text-center leading-tight"
-        style={{ maxWidth: adaptiveBR*2 }}>
-        {(p.shirtName || p.name.split(' ')[0]).slice(0,7)}
-      </span>
     </div>
   );
 
   return (
-    <div className="space-y-3">
-      {teamMsg && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-[#1E1E1E] border border-[#E5C07B]/40 text-[#E5C07B] text-sm font-bold shadow-lg">
-          📌 {teamMsg}
-        </div>
-      )}
-      {canUndo && (
-        <button onClick={recoverMine}
-          className="w-full min-h-[44px] rounded-xl border border-[#E5C07B]/30 bg-[#E5C07B]/10 text-[#E5C07B] text-sm font-bold">
-          ↩ Recuperar la meva pissarra d'abans
-        </button>
-      )}
-      <div className="bg-[#1E1E1E] rounded-2xl border border-white/5 p-3 md:p-4">
+    <div>
+      {teamMsg && <div role="status" className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-lg bg-crema text-ink-950 font-semibold whitespace-nowrap">{teamMsg}</div>}
+      {canUndo && <button type="button" onClick={recoverMine} className="mb-3 min-h-[44px] inline-flex items-center gap-2 text-gold font-semibold"><Undo2 className="w-[18px] h-[18px]"/>Recuperar la meva pissarra d'abans</button>}
 
-        {/* Capçalera: el que es fa servir sempre a la vista, la resta a «Més» */}
-        <div className="flex items-center gap-2 mb-3 md:mb-4">
-          <h2 className="hidden md:block text-lg font-black text-[#E5C07B] whitespace-nowrap shrink-0 mr-auto">🎯 Pissarra Tàctica</h2>
-          <div className="flex items-center gap-1.5 md:gap-2 flex-wrap flex-1 md:flex-none">
-            {mode === 'f7' && (
-              <div className="flex bg-[#121212] border border-white/10 rounded-lg md:rounded-xl p-0.5 gap-0.5 flex-shrink-0">
-                {[['atac', '⚔️ Atac'], ['defensa', '🛡️ Defensa']].map(([key, label]) => (
-                  <button key={key} onClick={() => switchPhase(key)}
-                    className={`px-2 md:px-3 py-1.5 rounded-md md:rounded-lg text-[11px] md:text-xs font-bold transition-all ${
-                      phase === key ? (key === 'atac' ? 'bg-[#E5C07B]/20 text-[#E5C07B]' : 'bg-[#C0392B]/25 text-[#ff8f85]') : 'text-gray-500 hover:text-white'}`}>
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-            {mode === 'f7' && (
-              <select value={formation} onChange={e => switchFormation(e.target.value)}
-                className="bg-[#121212] border border-white/10 rounded-lg md:rounded-xl px-2 py-1.5 text-[11px] md:text-xs font-bold text-[#E5C07B] flex-shrink-0">
-                {Object.keys(FORMATIONS_F7).map(key => <option key={key} value={key}>{key}</option>)}
-              </select>
-            )}
-            <button onClick={() => setShowConv(true)} title="Convocatòria"
-              className="px-2.5 md:px-3 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold transition-all flex items-center gap-1 flex-shrink-0 border bg-[#E5C07B]/10 border-[#E5C07B]/30 text-[#E5C07B] hover:bg-[#E5C07B]/20">
-              <span>👥</span> <span className="hidden sm:inline">Convocats</span>
-            </button>
-            <button onClick={() => setShowRivals(v => !v)} title={showRivals ? 'Amagar rivals' : 'Mostrar rivals'}
-              className={`px-2.5 md:px-3 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold transition-all flex items-center gap-1 flex-shrink-0 border ${showRivals
-                  ? 'bg-[#C0392B]/15 border-[#C0392B]/40 text-[#ff8f85] hover:bg-[#C0392B]/25'
-                  : 'bg-white/5 border-white/10 text-gray-400 hover:text-white hover:bg-white/10'}`}>
-              <span>🔴</span> <span className="hidden sm:inline">Rivals</span>
-            </button>
-            {hasSubs && (
-              <button onClick={swapSubs} title="Els suplents entren i els titulars surten"
-                className="px-2.5 md:px-3 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold transition-all flex items-center gap-1 flex-shrink-0 border bg-[#6FA8FF]/10 border-[#6FA8FF]/40 text-[#6FA8FF] hover:bg-[#6FA8FF]/20">
-                <span>⇄</span> <span>Canviar</span>
-              </button>
-            )}
-            <div className="relative ml-auto md:ml-0 flex-shrink-0">
-              <button onClick={() => setShowMore(v => !v)}
-                className={`px-2.5 md:px-3 py-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-bold transition-all flex items-center gap-1 flex-shrink-0 border ${showMore ? 'bg-white/15 border-white/30 text-white' : 'bg-white/5 border-white/10 text-gray-400 hover:text-white hover:bg-white/10'}`}>
-                ⋯ <span className="hidden sm:inline">Més</span>
-              </button>
-              {showMore && (
-                <>
-                  <div className="fixed inset-0 z-30" onClick={() => setShowMore(false)}/>
-                  <div className="absolute right-0 top-full mt-1.5 z-40 w-56 bg-[#1A1A1A] border border-white/10 rounded-xl p-1.5 shadow-2xl space-y-0.5"
-                    onClick={() => setShowMore(false)}>
-                    <button onClick={publishBoard} disabled={publishing} className="w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-gray-300 hover:bg-white/10 flex items-center gap-2 text-[#E5C07B]">📌 Desar per a tot l'equip</button>
-                    <button onClick={shareBoard} className="w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-gray-300 hover:bg-white/10 flex items-center gap-2">🔗 Enviar enllaç</button>
-                    <button onClick={() => setRecording(v => !v)} className="w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-gray-300 hover:bg-white/10 flex items-center gap-2">{recording ? '⏹ Parar de gravar' : '🎥 Gravar jugada'}</button>
-                    <button onClick={reset} className="w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-gray-300 hover:bg-white/10 flex items-center gap-2">↺ Tornar a començar</button>
-                    <div className="border-t border-white/10 my-1"/>
-                    <p className="px-3 pt-1 text-[10px] text-gray-600 font-bold uppercase tracking-wider">Camp</p>
-                    <div className="flex gap-1 px-1.5 pb-1" onClick={e => e.stopPropagation()}>
-                      {Object.entries(MODES).map(([key, { label }]) => (
-                        <button key={key} onClick={() => switchMode(key)}
-                          className={`flex-1 py-1.5 rounded-md text-[11px] font-bold ${mode === key ? 'bg-[#E5C07B]/20 text-[#E5C07B]' : 'text-gray-500 hover:text-white bg-white/5'}`}>
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-            {publishing && <span className="text-[11px] text-[#E5C07B] font-bold">Desant…</span>}
+      <div className="flex items-center gap-2 flex-wrap mb-3">
+        {mode === 'f7' && <div role="group" aria-label="Fase" className="flex rounded-lg bg-ink-800">{[['atac', 'Atac'], ['defensa', 'Defensa']].map(([k, l]) => <button key={k} type="button" aria-pressed={phase === k} onClick={() => switchPhase(k)} className={`${EINA} ${phase === k ? 'bg-crema text-ink-950' : 'text-sorra hover:text-crema'}`}>{l}</button>)}</div>}
+        {mode === 'f7' && <label><span className="sr-only">Sistema</span><select value={formation} onChange={e => switchFormation(e.target.value)} className="min-h-[44px] rounded-lg bg-ink-800 px-3 text-[16px] font-semibold tabular-nums">{Object.keys(FORMATIONS_F7).map(k => <option key={k} value={k}>{k}</option>)}</select></label>}
+        <div className="flex items-center gap-1 ml-auto">
+          {hasSubs && <button type="button" onClick={swapSubs} title="Els suplents entren i els titulars surten" className={`${EINA} text-blau hover:bg-ink-800`}><ArrowLeftRight className="w-5 h-5"/><span className="hidden sm:inline">Canviar</span><span className="sr-only sm:hidden">Canviar suplents i titulars</span></button>}
+          <button type="button" onClick={() => setShowConv(true)} className={`${EINA} hover:bg-ink-800`}><Users className="w-5 h-5"/><span className="sr-only sm:not-sr-only">Convocats</span></button>
+          <button type="button" aria-pressed={showRivals} onClick={() => setShowRivals(v => !v)} className={`${EINA} hover:bg-ink-800 ${showRivals ? '' : 'text-pols'}`}><span aria-hidden className={`w-4 h-4 rounded-full border-2 border-garnet-clar ${showRivals ? 'bg-garnet' : ''}`}/><span className="sr-only sm:not-sr-only">Rivals</span></button>
+          <div className="relative">
+            <button type="button" aria-expanded={showMore} aria-label="Més opcions" onClick={() => setShowMore(v => !v)} className={`${EINA} hover:bg-ink-800`}><MoreHorizontal className="w-5 h-5"/></button>
+            {showMore && <>
+              <div className="fixed inset-0 z-30" onClick={() => setShowMore(false)}/>
+              <div className="absolute right-0 top-full mt-1 z-40 w-72 bg-ink-800 rounded-xl py-2 shadow-2xl shadow-black/60" onClick={() => setShowMore(false)}>
+                <button type="button" onClick={publishBoard} disabled={publishing} className={`${OPCIO} text-gold`}><Users className="w-5 h-5"/>Desar per a tot l'equip</button>
+                <button type="button" onClick={shareBoard} className={OPCIO}><Send className="w-5 h-5"/>Enviar enllaç</button>
+                <button type="button" onClick={() => setRecording(v => !v)} className={OPCIO}><Video className="w-5 h-5"/>{recording ? 'Parar de gravar' : 'Gravar una jugada'}</button>
+                <button type="button" onClick={reset} className={OPCIO}><RotateCcw className="w-5 h-5"/>Tornar a començar</button>
+                <div role="group" aria-label="Camp" className="flex gap-1 px-3 pt-2 mt-2 border-t border-ink-600" onClick={e => e.stopPropagation()}>{Object.entries(MODES).map(([k, { label }]) => <button key={k} type="button" aria-pressed={mode === k} onClick={() => switchMode(k)} className={`flex-1 min-h-[44px] rounded-lg text-sm font-semibold ${mode === k ? 'bg-crema text-ink-950' : 'text-sorra hover:bg-ink-700'}`}>{label}</button>)}</div>
+              </div></>}
           </div>
         </div>
+        {publishing && <span role="status" className="text-gold font-semibold">Desant…</span>}
+      </div>
 
-        {/* Layout: camp + banquillo */}
-        <div className="flex flex-col md:flex-row gap-2 md:gap-3 items-start">
+      <div className="md:grid md:grid-cols-[minmax(0,1fr)_17rem] md:gap-10">
+        <div className="-mx-4 md:mx-0" style={{ touchAction:'none' }}>
+          <svg ref={svgRef} viewBox={`0 0 ${VB_W} ${VB_H}`} width="100%" className="select-none block md:rounded-xl" style={{ touchAction:'none', maxWidth:'100%', maxHeight: isMobile ? undefined : 'calc(100vh - 150px)' }}>
+            <defs><filter id="ballGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="1.8" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+            <rect width={VB_W} height={VB_H} fill="#0D0B0B" rx={8}/>
+            <rect x={F.x} y={F.y} width={F.w} height={F.h} fill="#1c3d1c"/>
+            <FieldLines mode={mode}/>
+            {showRivals && rivalPos.map((pos, i) => <RivalToken key={`r-${i}`} pos={pos} idx={i} onDown={onRivDown} onMove={onRivMove} onUp={onRivUp} adaptiveR={adaptiveR}/>)}
+            {fieldPlayers.map((p, i) => !p.name ? (
+              <circle key={`e-${i}`} cx={p.x} cy={p.y} r={adaptiveR} fill="rgba(0,0,0,0.25)" stroke={SUB_COLOR} strokeWidth={1.5} strokeDasharray="3 3"/>
+            ) : (
+              <OwnToken key={`o-${i}-${p.name}`} p={p} idx={i} info={getInfo(p.name)} late={late.includes(p.name)} onDown={onOwnDown} onMove={onOwnMove} onUp={onOwnUp} adaptiveR={adaptiveR}/>
+            ))}
+            {fieldPlayers.map((p, i) => p.sub && (
+              <SubToken key={`s-${i}-${p.sub}`} p={p} info={getInfo(p.sub)} late={late.includes(p.sub)} adaptiveR={adaptiveR}
+                others={[...fieldPlayers.filter((_, j) => j !== i), ...(showRivals ? rivalPos : [])]} moves={fieldPlayers.some(fp => fp.name === p.sub)} onRemove={() => removeSub(i)}/>
+            ))}
+            {pendingDrop && fieldPlayers[pendingDrop.idx] && <circle cx={fieldPlayers[pendingDrop.idx].x} cy={fieldPlayers[pendingDrop.idx].y} r={adaptiveR + 7} fill="none" stroke="#fff" strokeWidth={2.5} strokeDasharray="5 4"/>}
+            <Ball ball={ball} onDown={onBallDown} onMove={onBallMove} onUp={onBallUp}/>
+          </svg>
+        </div>
 
-          {/* Camp SVG */}
-          <div className="w-full md:flex-1 min-w-0" style={{ touchAction:'none' }}>
-            <svg ref={svgRef} viewBox={`0 0 ${VB_W} ${VB_H}`} width="100%"
-              className="rounded-lg md:rounded-xl select-none block"
-              style={{
-                touchAction:'none',
-                maxWidth: '100%',
-                maxHeight: isMobile ? undefined : 'calc(100vh - 180px)',
-              }}>
-
-              <defs>
-                <filter id="ballGlow" x="-80%" y="-80%" width="260%" height="260%">
-                  <feGaussianBlur stdDeviation="1.8" result="coloredBlur"/>
-                  <feMerge>
-                    <feMergeNode in="coloredBlur"/>
-                    <feMergeNode in="SourceGraphic"/>
-                  </feMerge>
-                </filter>
-              </defs>
-
-              <rect width={VB_W} height={VB_H} fill="#0a0a0a" rx={8}/>
-              <rect x={F.x} y={F.y} width={F.w} height={F.h} fill="#1c3d1c"/>
-
-              <FieldLines mode={mode}/>
-
-              <text x={F.x+F.w/2} y={F.y+F.h-10} textAnchor="middle" fontSize={9}
-                fill="rgba(229,192,123,0.35)" fontWeight="bold" letterSpacing={1}>REAL TIESADA</text>
-              <text x={F.x+F.w/2} y={F.y+18} textAnchor="middle" fontSize={9}
-                fill="rgba(192,57,43,0.35)" fontWeight="bold" letterSpacing={1}>RIVAL</text>
-
-              {showRivals && rivalPos.map((pos, i) => (
-                <RivalToken key={`r-${i}`} pos={pos} idx={i} onDown={onRivDown} onMove={onRivMove} onUp={onRivUp} adaptiveR={adaptiveR}/>
-              ))}
-
-              {fieldPlayers.map((p, i) => !p.name ? (
-                <circle key={`e-${i}`} cx={p.x} cy={p.y} r={adaptiveR} fill="rgba(0,0,0,0.25)"
-                  stroke={SUB_COLOR} strokeWidth={1.5} strokeDasharray="3 3"/>
-              ) : (
-                <OwnToken key={`o-${i}-${p.name}`} p={p} idx={i} info={getInfo(p.name)} late={late.includes(p.name)}
-                  onDown={onOwnDown} onMove={onOwnMove} onUp={onOwnUp} adaptiveR={adaptiveR} />
-              ))}
-
-              {fieldPlayers.map((p, i) => p.sub && (
-                <SubToken key={`s-${i}-${p.sub}`} p={p} info={getInfo(p.sub)} late={late.includes(p.sub)} adaptiveR={adaptiveR}
-                  others={[...fieldPlayers.filter((_, j) => j !== i), ...(showRivals ? rivalPos : [])]}
-                  moves={fieldPlayers.some(fp => fp.name === p.sub)}
-                  onRemove={() => removeSub(i)}/>
-              ))}
-
-              {pendingDrop && fieldPlayers[pendingDrop.idx] && (
-                <circle cx={fieldPlayers[pendingDrop.idx].x} cy={fieldPlayers[pendingDrop.idx].y} r={adaptiveR + 7}
-                  fill="none" stroke="#fff" strokeWidth={2.5} strokeDasharray="5 4" className="animate-pulse"/>
-              )}
-
-              <Ball ball={ball} onDown={onBallDown} onMove={onBallMove} onUp={onBallUp}/>
-            </svg>
-            <p className="mt-1.5 text-[11px] text-gray-600 text-center leading-tight">
-              Arrossega un jugador damunt d'un altre per canviar-lo o fer-lo suplent · doble toc per treure'l
-            </p>
-          </div>
-
-          {/* Banquillo */}
-          <div className={`${isMobile ? 'w-full' : 'w-28 shrink-0'}`}>
-            <p className="text-[10px] md:text-[11px] text-gray-600 font-bold uppercase tracking-wider mb-1.5 md:mb-2">
-              Banquillo {benchPlayers.length > 0 && `(${benchPlayers.length})`}
-            </p>
-            <div className={`flex ${isMobile ? 'flex-row overflow-x-auto no-scrollbar' : 'flex-col overflow-y-auto'} gap-2 pb-1 md:pb-0`}
-              style={{ maxHeight: isMobile ? undefined : 'calc(100vh - 220px)' }}>
+        <div className="mt-4 md:mt-0 space-y-6 min-w-0">
+          <section>
+            <h2 className="font-display font-bold text-2xl mb-3">{benchPlayers.length ? `Banqueta (${benchPlayers.length})` : 'Tots al camp'}</h2>
+            <div className="flex md:flex-wrap gap-3 overflow-x-auto no-scrollbar pb-1">
               {benchPlayers.map(renderBench)}
-              {benchPlayers.length === 0 && (
-                <p className="text-[10px] md:text-[11px] text-gray-700 italic">Tots al camp</p>
-              )}
-              <button onClick={() => setShowConv(true)} title="Afegir un jugador extra"
-                className="flex flex-col items-center gap-0.5 flex-shrink-0 text-gray-500 hover:text-[#E5C07B]">
-                <span className="flex items-center justify-center text-lg font-black border-2 border-dashed border-current rounded-full"
-                  style={{ width: adaptiveBR*2, height: adaptiveBR*2 }}>+</span>
-                <span className="text-[10px] md:text-[10px] font-bold">Extra</span>
-              </button>
+              <button type="button" onClick={() => setShowConv(true)} className="flex flex-col items-center gap-1 w-14 shrink-0 text-sorra hover:text-gold"><span className="w-[52px] h-[52px] rounded-full border-2 border-dashed border-current flex items-center justify-center"><Plus className="w-5 h-5"/></span><span className="text-[13px] font-semibold">Extra</span></button>
             </div>
-
-            {latePlayers.length > 0 && (
-              <div className="mt-3 md:mt-4 border-t border-white/5 pt-2 md:pt-3">
-                <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-wider mb-1.5 md:mb-2" style={{ color: LATE_COLOR }}>
-                  ⏰ Arriben tard ({latePlayers.length})
-                </p>
-                <div className={`flex ${isMobile ? 'flex-row overflow-x-auto no-scrollbar' : 'flex-col'} gap-2 pb-1 md:pb-0`}>
-                  {latePlayers.map(renderBench)}
-                </div>
-              </div>
-            )}
-
-            {unavailable.length > 0 && (
-              <div className="mt-3 md:mt-4 border-t border-white/5 pt-2 md:pt-3">
-                <p className="text-[10px] md:text-[11px] text-[#C0392B] font-bold uppercase tracking-wider mb-1.5 md:mb-2">
-                  No Convocats ({unavailable.length})
-                </p>
-                <div className={`flex ${isMobile ? 'flex-row flex-wrap' : 'flex-col'} gap-1.5 md:gap-2 overflow-x-auto md:overflow-x-visible pb-1 md:pb-0 md:overflow-y-auto`}
-                  style={{ maxHeight: isMobile ? undefined : 160 }}>
-                  {unavailable.map(name => {
-                    const info = getInfo(name);
-                    return (
-                      <div key={name} className="flex flex-col items-center gap-0.5 opacity-40 grayscale flex-shrink-0">
-                        <div className="relative" style={{ width: adaptiveBR*1.5, height: adaptiveBR*1.5, borderRadius:'50%', border:'1px solid #777', overflow:'hidden', display:'flex', alignItems:'center', justifyContent:'center' }}>
-                          {info?.photo ? <img src={`${BASE}${info?.photo}`} style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'top' }}/> : <span style={{ color:'#777', fontWeight:900, fontSize:12 }}>{name[0]}</span>}
-                        </div>
-                        <span className="text-[10px] md:text-[10px] text-gray-500 font-bold text-center leading-tight">
-                          {(info?.shirtName || name.split(' ')[0]).slice(0,7)}
-                        </span>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Llegenda */}
-            <div className="mt-3 md:mt-4 space-y-1.5 hidden md:block text-[10px]">
-              <p className="text-gray-700 font-bold uppercase tracking-wider">Llegenda</p>
-              <div className="flex items-center gap-1.5">
-                <div className="w-2.5 h-2.5 rounded-full border-2 border-[#E5C07B]"/>
-                <span className="text-gray-600">Real Tiesada</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <div className="w-2.5 h-2.5 rounded-full bg-[#C0392B]"/>
-                <span className="text-gray-600">Rival</span>
-              </div>
-              <p className="text-gray-700 mt-2 leading-relaxed">
-                Arrossega fitxes del banquillo al camp per canviar jugadors
-              </p>
-            </div>
-          </div>
+          </section>
+          {latePlayers.length > 0 && <section><h2 className="font-display font-bold text-2xl mb-3" style={{ color: LATE_COLOR }}>Arriben tard</h2><div className="flex md:flex-wrap gap-3 overflow-x-auto no-scrollbar pb-1">{latePlayers.map(renderBench)}</div></section>}
+          {unavailable.length > 0 && <p className="text-sorra"><b className="text-crema">No venen: </b>{unavailable.map(n => nomCurt(getInfo(n) || { name: n }, 14)).join(', ')}</p>}
+          <p className="text-pols max-w-prose">Arrossega un jugador damunt d'un altre per canviar-los o fer-lo suplent. Doble toc per treure'l del camp.</p>
         </div>
       </div>
 
-      {/* Gravadora de jugades */}
       {recording && (
-        <div className="bg-[#1E1E1E] rounded-2xl border border-[#C0392B]/30 p-3 md:p-4 space-y-3">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-sm font-black text-[#ff8f85] flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#C0392B] animate-pulse"/> Gravant jugada
-            </h3>
-            <span className="text-[11px] text-gray-500">{frames.length} fases</span>
-            <div className="flex-1"/>
-            <button onClick={captureFrame}
-              className="px-3 py-1.5 bg-[#E5C07B] text-black rounded-lg text-[11px] font-black hover:bg-[#d4b06a] transition-colors">
-              📸 Capturar fase
-            </button>
-            <button onClick={() => setPreview(buildDrill())} disabled={frames.length < 2}
-              className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-[11px] font-bold text-gray-300 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
-              ▶ Previsualitzar
-            </button>
-            <button onClick={() => setShowSave(true)} disabled={frames.length < 2}
-              className="px-3 py-1.5 bg-[#C0392B] text-white rounded-lg text-[11px] font-black hover:bg-[#a93226] disabled:opacity-30 disabled:cursor-not-allowed transition-all">
-              💾 Desar
-            </button>
+        <section className="mt-8 border-t-2 border-garnet pt-5">
+          <h2 className="font-display font-extrabold text-3xl">Gravant una jugada</h2>
+          <p className="text-sorra max-w-prose mt-1">Col·loca les fitxes i prem «Capturar fase». Repeteix-ho per a cada moment: el moviment i les fletxes surten sols.</p>
+          <div className="flex gap-2 flex-wrap my-4">
+            <Boto onClick={captureFrame}><Camera className="w-[18px] h-[18px]"/>Capturar fase</Boto>
+            <Boto tone="quiet" className="disabled:opacity-40" disabled={frames.length < 2} onClick={() => setPreview(buildDrill())}>Previsualitzar</Boto>
+            <Boto tone="quiet" className="disabled:opacity-40" disabled={frames.length < 2} onClick={() => setShowSave(true)}>Desar</Boto>
           </div>
-
-          <p className="text-[11px] text-gray-500 leading-snug">
-            Col·loca les fitxes com vulguis i prem <strong className="text-gray-300">Capturar fase</strong>.
-            Repeteix-ho per cada moment de la jugada: l'animació i les fletxes es generen soles entre fases.
-          </p>
-
-          {frames.length > 0 && (
-            <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
-              {frames.map((f, i) => (
-                <div key={i} className="flex items-center gap-2 bg-[#121212] border border-white/5 rounded-lg p-2">
-                  <button onClick={() => restoreFrame(i)} title="Carregar aquesta fase al camp"
-                    className="w-6 h-6 shrink-0 rounded-md bg-[#E5C07B]/15 text-[#E5C07B] text-[11px] font-black hover:bg-[#E5C07B]/30 transition-colors">
-                    {i+1}
-                  </button>
-                  <input value={f.note} onChange={e => setFrameNote(i, e.target.value)}
-                    placeholder="Què passa en aquesta fase?"
-                    className="flex-1 min-w-0 bg-transparent text-[11.5px] text-gray-300 placeholder:text-gray-700 outline-none"/>
-                  <button onClick={() => removeFrame(i)}
-                    className="text-gray-700 hover:text-[#C0392B] text-sm px-1 shrink-0">🗑</button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+          <ol>{frames.map((f, i) => (
+            <li key={i} className="flex items-center gap-2 border-t border-ratlla min-h-[56px]">
+              <button type="button" onClick={() => restoreFrame(i)} aria-label={`Tornar a posar la fase ${i + 1} al camp`} className="w-11 h-11 shrink-0 font-display font-extrabold text-2xl text-gold">{i + 1}</button>
+              <input value={f.note} onChange={e => setFrameNote(i, e.target.value)} aria-label={`Què passa a la fase ${i + 1}`} placeholder="Què passa en aquesta fase?" className="flex-1 min-w-0 min-h-[44px] bg-transparent text-[16px] placeholder:text-pols"/>
+              <button type="button" onClick={() => removeFrame(i)} aria-label={`Esborrar la fase ${i + 1}`} className="w-11 h-11 shrink-0 flex items-center justify-center text-pols hover:text-garnet-clar"><Trash2 className="w-5 h-5"/></button>
+            </li>))}</ol>
+        </section>
       )}
 
-      {/* Previsualització */}
-      {preview && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-3 backdrop-blur-sm">
-          <div className="bg-[#1E1E1E] rounded-2xl border border-white/10 w-full max-w-md max-h-[92vh] overflow-y-auto shadow-2xl">
-            <div className="p-3 border-b border-white/5 flex justify-between items-center bg-[#121212] sticky top-0">
-              <h3 className="text-sm font-black text-[#E5C07B]">▶ Previsualització</h3>
-              <button onClick={() => setPreview(null)} className="text-gray-400 hover:text-white text-2xl leading-none">&times;</button>
-            </div>
-            <div className="p-3"><DrillPlayer drill={preview} autoPlay/></div>
-          </div>
-        </div>
-      )}
+      {preview && Finestra({ titol: 'Previsualització', onClose: () => setPreview(null), children: <DrillPlayer drill={preview} autoPlay estret/> })}
 
-      {/* Desar jugada */}
-      {showSave && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm">
-          <div className="bg-[#1E1E1E] rounded-2xl border border-white/10 w-full max-w-sm shadow-2xl overflow-hidden">
-            <div className="p-3 md:p-4 border-b border-white/5 flex justify-between items-center bg-[#121212]">
-              <h3 className="text-base font-black text-[#E5C07B]">💾 Desar jugada</h3>
-              <button onClick={() => setShowSave(false)} className="text-gray-400 hover:text-white text-2xl leading-none">&times;</button>
-            </div>
-            <div className="p-3 md:p-4 space-y-3">
-              <div>
-                <label className="text-[11px] text-gray-600 font-bold uppercase tracking-wider">Nom</label>
-                <input value={meta.title} autoFocus
-                  onChange={e => setMeta(m => ({ ...m, title: e.target.value }))}
-                  placeholder="Ex: Pressió alta al seu treta"
-                  className="w-full mt-1 bg-[#121212] border border-white/10 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#E5C07B]/40"/>
-              </div>
-              <div>
-                <label className="text-[11px] text-gray-600 font-bold uppercase tracking-wider">Categoria</label>
-                <div className="flex gap-1.5 mt-1 flex-wrap">
-                  {Object.entries(DRILL_CATEGORIES).map(([key, c]) => (
-                    <button key={key} onClick={() => setMeta(m => ({ ...m, category: key }))}
-                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${
-                        meta.category === key ? 'border-transparent' : 'bg-white/5 border-white/10 text-gray-500'}`}
-                      style={meta.category === key ? { background: `${c.color}22`, color: c.color } : undefined}>
-                      {c.icon} {c.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <p className="text-[11px] text-gray-600 leading-snug">
-                Es desa en aquest navegador i apareix a <strong className="text-gray-400">Jugades</strong>.
-                Per publicar-la a tot l'equip, exporta el JSON i enganxa'l a <code className="text-[#E5C07B]/70">src/drills.js</code>.
-              </p>
-            </div>
-            <div className="p-3 md:p-4 border-t border-white/5 bg-[#121212] flex gap-2">
-              <button onClick={exportDrill}
-                className="px-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-xs font-bold text-gray-300 hover:bg-white/10 transition-all">
-                ⬇ JSON
-              </button>
-              <button onClick={saveDrill}
-                className="flex-1 py-2.5 bg-[#E5C07B] text-black font-black rounded-lg hover:bg-[#d4b06a] transition-colors text-sm">
-                Desar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {showSave && Finestra({ titol: 'Desar la jugada', onClose: () => setShowSave(false), children: <div className="space-y-5">
+        <label className="block"><span className="block text-sorra mb-1">Nom</span><input value={meta.title} onChange={e => setMeta(m => ({ ...m, title: e.target.value }))} placeholder="Pressió alta al seu treta" className="w-full min-h-[48px] rounded-lg bg-ink-800 px-3 text-[16px] placeholder:text-pols"/></label>
+        <div role="group" aria-label="De quin tipus" className="flex flex-wrap gap-2">{Object.entries(DRILL_CATEGORIES).map(([k, c]) => <button key={k} type="button" aria-pressed={meta.category === k} onClick={() => setMeta(m => ({ ...m, category: k }))} className={`${EINA} ${meta.category === k ? 'bg-crema text-ink-950' : 'bg-ink-800 text-sorra'}`}>{c.label}</button>)}</div>
+        <p className="text-sorra">Es desa en aquest aparell i surt a Jugades. Perquè la vegi tot l'equip, baixa el fitxer i afegeix-lo a <code>src/drills.js</code>.</p>
+      </div>, peu: <div className="flex gap-3"><Boto tone="quiet" onClick={exportDrill}><Download className="w-[18px] h-[18px]"/>Fitxer</Boto><Boto className="flex-1" onClick={saveDrill}>Desar</Boto></div> })}
 
       {pendingDrop && (() => {
-        const target = fieldPlayers[pendingDrop.idx]?.name;
-        const short = n => getInfo(n)?.shirtName || n.split(' ')[0];
-        const left = Math.min(Math.max(pendingDrop.cx - 130, 8), window.innerWidth - 268);
+        const target = fieldPlayers[pendingDrop.idx]?.name, short = n => getInfo(n)?.shirtName || n.split(' ')[0], intern = pendingDrop.fromIdx != null, a = short(pendingDrop.name), b = short(target);
+        const left = Math.min(Math.max(pendingDrop.cx - 145, 8), window.innerWidth - 298);
         // Que no tapi el titular: a sota si és a dalt de la pantalla, a sobre si és a baix
-        const top = pendingDrop.cy < window.innerHeight / 2
-          ? Math.min(pendingDrop.cy + 34, window.innerHeight - 190)
-          : Math.max(pendingDrop.cy - 34 - 175, 8);
+        const top = pendingDrop.cy < window.innerHeight / 2 ? Math.min(pendingDrop.cy + 34, window.innerHeight - 190) : Math.max(pendingDrop.cy - 34 - 160, 8);
         return (
           <div className="fixed inset-0 z-[9998]" onClick={() => setPendingDrop(null)}>
-            <div className="absolute w-[260px] bg-[#1E1E1E] border border-white/15 rounded-2xl p-3 shadow-2xl animate-fade-in"
-              style={{ left, top }} onClick={e => e.stopPropagation()}>
-              <p className="text-[11px] text-gray-400 font-bold mb-2 text-center">
-                <span className="text-white">{short(pendingDrop.name)}</span> i <span className="text-white">{short(target)}</span>: què vols fer?
-              </p>
-              <button onClick={() => resolveDrop(false)}
-                className="w-full mb-1.5 px-3 py-2 rounded-xl bg-[#E5C07B]/15 border border-[#E5C07B]/40 text-left hover:bg-[#E5C07B]/25 transition-colors">
-                {pendingDrop.fromIdx != null ? (
-                  <>
-                    <span className="block text-sm font-black text-[#E5C07B]">⇄ Intercanviar posicions</span>
-                    <span className="block text-[11px] text-gray-400">{short(pendingDrop.name)} i {short(target)} es canvien de lloc</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="block text-sm font-black text-[#E5C07B]">🔁 Substituir</span>
-                    <span className="block text-[11px] text-gray-400">Entra {short(pendingDrop.name)}, {short(target)} va a la banqueta</span>
-                  </>
-                )}
-              </button>
-              <button onClick={() => resolveDrop(true)}
-                className="w-full px-3 py-2 rounded-xl bg-[#6FA8FF]/10 border border-[#6FA8FF]/40 text-left hover:bg-[#6FA8FF]/20 transition-colors">
-                <span className="block text-sm font-black text-[#6FA8FF]">🔵 Suplent</span>
-                <span className="block text-[11px] text-gray-400">
-                  {pendingDrop.fromIdx != null
-                    ? `Quan surti ${short(target)}, ${short(pendingDrop.name)} passa a la seva posició`
-                    : `${short(pendingDrop.name)} queda de suplent de ${short(target)}`}
-                </span>
-              </button>
+            <div role="dialog" aria-label={`${a} i ${b}`} className="absolute w-[290px] bg-ink-800 rounded-xl py-2 shadow-2xl shadow-black/70" style={{ left, top }} onClick={e => e.stopPropagation()}>
+              <button type="button" autoFocus onClick={() => resolveDrop(false)} className="w-full px-4 py-3 text-left hover:bg-ink-700"><b className="block text-gold text-lg leading-tight">{intern ? 'Intercanviar posicions' : 'Substituir'}</b><span className="text-sorra">{intern ? `${a} i ${b} es canvien de lloc` : `Entra ${a}, ${b} va a la banqueta`}</span></button>
+              <button type="button" onClick={() => resolveDrop(true)} className="w-full px-4 py-3 text-left hover:bg-ink-700"><b className="block text-blau text-lg leading-tight">Suplent</b><span className="text-sorra">{intern ? `Quan surti ${b}, ${a} passa al seu lloc` : `${a} queda de suplent de ${b}`}</span></button>
             </div>
           </div>
         );
       })()}
 
-      {/* Ghost banquillo */}
-      {ghost && (() => {
-        const info = getInfo(ghost.name);
-        return (
-          <div style={{
-            position:'fixed', left: ghost.x-adaptiveBR, top: ghost.y-adaptiveBR,
-            width: adaptiveBR*2, height: adaptiveBR*2, borderRadius:'50%',
-            border:'2.5px solid #E5C07B',
-            overflow:'hidden', background:'rgba(229,192,123,0.15)',
-            display:'flex', alignItems:'center', justifyContent:'center',
-            pointerEvents:'none', zIndex:9999, opacity:0.88,
-            boxShadow:'0 4px 20px rgba(229,192,123,0.4)',
-          }}>
-            {info?.photo ? (
-              <img src={`${BASE}${info.photo}`}
-                style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'top'}}/>
-            ) : (
-              <span style={{color:'#E5C07B',fontWeight:900,fontSize:18}}>{ghost.name[0]}</span>
-            )}
-          </div>
-        );
-      })()}
+      {ghost && <div className="fixed z-[9999] pointer-events-none rounded-full p-[2px] border-2 border-gold bg-ink-950" style={{ left: ghost.x - 30, top: ghost.y - 30 }}><Cara p={getInfo(ghost.name) || { name: ghost.name }} size={52} className="block"/></div>}
 
-      {/* Modal Convocatoria */}
-      {showConv && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 md:p-4 backdrop-blur-sm">
-          <div className="bg-[#1E1E1E] rounded-2xl border border-white/10 w-full max-w-sm overflow-hidden flex flex-col max-h-[85vh] md:max-h-[80vh] shadow-2xl">
-            <div className="p-3 md:p-4 border-b border-white/5 flex justify-between items-center bg-[#121212]">
-              <h3 className="text-base md:text-lg font-black text-[#E5C07B]">👥 Convocatòria</h3>
-              <button onClick={() => setShowConv(false)} className="text-gray-400 hover:text-white text-2xl leading-none">&times;</button>
+      {showConv && Finestra({ titol: 'Convocatòria', onClose: () => setShowConv(false), children: <>
+        <p className="text-sorra mb-2">Qui arriba tard surt marcat en taronja. També el pots posar de titular o de suplent.</p>
+        {roster.map(p => { const st = statusOf(p.name); return (
+          <div key={p.name} className="flex items-center gap-3 border-t border-ratlla min-h-[60px]">
+            <Cara p={p} size={38} className={st === 'no' ? 'opacity-40 grayscale' : ''}/>
+            <span className={`flex-1 min-w-0 font-display font-bold text-xl truncate ${st === 'no' ? 'text-pols line-through' : ''}`}>{p.shirtName || p.name}{p.status === 'lesionat' && <span className="ml-2 font-sans font-normal text-sm text-garnet-clar">lesionat</span>}</span>
+            <div role="group" aria-label={p.name} className="flex shrink-0">
+              {[['ve', 'Ve', '#E5C07B'], ['tard', 'Tard', LATE_COLOR], ...(p.extra ? [] : [['no', 'No', '#EE6C56']])].map(([k, l, c]) => <button key={k} type="button" onClick={() => setStatus(p.name, k)} aria-pressed={st === k} className="min-w-[46px] min-h-[44px] px-2 rounded-lg font-semibold text-pols hover:text-crema" style={st === k ? { background: c, color: '#0D0B0B' } : undefined}>{l}</button>)}
+              {p.extra && <button type="button" onClick={() => removeExtra(p.name)} aria-label={`Treure ${p.name}`} className="w-[46px] h-11 flex items-center justify-center text-pols hover:text-garnet-clar"><X className="w-5 h-5"/></button>}
             </div>
-            <div className="p-3 md:p-4 overflow-y-auto flex-1 space-y-2">
-              <p className="text-[11px] md:text-xs text-gray-400 mb-3 md:mb-4">Qui <strong style={{ color: LATE_COLOR }}>arriba tard</strong> surt marcat amb ⏰. El pots posar de titular o de suplent.</p>
-              {roster.map(p => {
-                const st = statusOf(p.name);
-                return (
-                  <div key={p.name} className={`flex items-center gap-2 p-2 md:p-2.5 rounded-lg md:rounded-xl border ${st === 'no' ? 'bg-black/40 border-black/50' : 'bg-white/5 border-white/10'}`}>
-                    <div className={`w-7 h-7 md:w-8 md:h-8 rounded-full overflow-hidden bg-black flex-shrink-0 flex items-center justify-center border ${p.extra ? 'border-dashed border-[#E5C07B]/60' : 'border-white/10'} ${st === 'no' ? 'opacity-40 grayscale' : ''}`}>
-                      {p.photo ? <img src={`${BASE}${p.photo}`} alt="" className="w-full h-full object-cover object-top" /> : <span className="text-[#E5C07B] text-[10px] md:text-xs font-bold">{p.name[0]}</span>}
-                    </div>
-                    <span className={`flex-1 min-w-0 truncate font-bold text-xs md:text-sm ${st === 'no' ? 'text-gray-500 line-through' : 'text-white'}`}>{p.name}{p.status === 'lesionat' && ' 🩹'}</span>
-                    <div className="flex gap-0.5 bg-[#121212] rounded-lg p-0.5 flex-shrink-0">
-                      {[['ve', 'Ve', '#E5C07B'], ['tard', '⏰ Tard', LATE_COLOR], ...(p.extra ? [] : [['no', 'No', '#ff8f85']])].map(([key, label, color]) => (
-                        <button key={key} onClick={() => setStatus(p.name, key)} aria-pressed={st === key}
-                          className="px-2 py-1.5 rounded-md text-[11px] font-bold text-gray-500 hover:text-white"
-                          style={st === key ? { background: `${color}2b`, color } : undefined}>
-                          {label}
-                        </button>
-                      ))}
-                      {p.extra && (
-                        <button onClick={() => removeExtra(p.name)} title="Treure aquest jugador extra" aria-label={`Treure ${p.name}`}
-                          className="px-2.5 py-1.5 rounded-md text-[11px] font-bold text-gray-500 hover:text-[#ff8f85]">✕</button>
-                      )}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-            <form onSubmit={e => { e.preventDefault(); addExtra(); }} className="px-3 md:px-4 pt-3 border-t border-white/5 bg-[#121212] flex gap-2">
-              <input value={extraName} onChange={e => setExtraName(e.target.value)} maxLength={12}
-                placeholder="Jugador extra (nom)" aria-label="Nom del jugador extra"
-                className="flex-1 min-w-0 bg-[#1E1E1E] border border-white/10 rounded-lg px-3 py-2 text-base md:text-sm text-white outline-none focus:border-[#E5C07B]/40"/>
-              <button type="submit" className="px-3 py-2 rounded-lg text-xs font-bold border bg-[#E5C07B]/10 border-[#E5C07B]/30 text-[#E5C07B] hover:bg-[#E5C07B]/20">+ Afegir</button>
-            </form>
-            <div className="p-3 md:p-4 bg-[#121212]">
-              <button onClick={() => setShowConv(false)} className="w-full py-2.5 md:py-3 bg-[#E5C07B] text-black font-black rounded-lg md:rounded-xl hover:bg-[#d4b06a] transition-colors text-sm md:text-base">Confirmar</button>
-            </div>
-          </div>
-        </div>
-      )}
-
+          </div>); })}
+      </>, peu: <>
+        <form onSubmit={e => { e.preventDefault(); addExtra(); }} className="flex gap-2 mb-3"><input value={extraName} onChange={e => setExtraName(e.target.value)} maxLength={12} placeholder="Jugador de fora (nom)" aria-label="Nom del jugador extra" className="flex-1 min-w-0 min-h-[48px] rounded-lg bg-ink-800 px-3 text-[16px] placeholder:text-pols"/><Boto type="submit" tone="quiet">Afegir</Boto></form>
+        <Boto className="w-full" onClick={() => setShowConv(false)}>Fet</Boto></> })}
     </div>
   );
 }

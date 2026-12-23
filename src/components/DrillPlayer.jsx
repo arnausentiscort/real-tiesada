@@ -118,7 +118,7 @@ const RivalToken = memo(function RivalToken({ pos, idx, k = 1 }) {
 });
 
 // ── Reproductor ──────────────────────────────────────────────────
-export default function DrillPlayer({ drill, autoPlay = false }) {
+export default function DrillPlayer({ drill, autoPlay = false, estret }) {
   const steps = drill?.steps || [];
   const timeline = useMemo(() => buildTimeline(steps), [drill]);
   const [t, setT] = useState(0);
@@ -196,15 +196,15 @@ export default function DrillPlayer({ drill, autoPlay = false }) {
   }, [drill?.id]);
 
   return (
-    <div className="space-y-2.5" tabIndex={0} onKeyDown={onKey} style={{ outline: 'none' }}>
+    <div className={`space-y-2.5 ${estret ? '' : 'lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-x-14 lg:grid-rows-[auto_auto_1fr]'}`} tabIndex={0} onKeyDown={onKey} style={{ outline: 'none' }}>
 
       {/* La frase de la fase, gran i DAMUNT del camp: sota no la llegia ningú. *així* = subratllat */}
-      <p key={frame.display} aria-live={playing ? 'off' : 'polite'} className="min-h-[3.4em] md:min-h-[2.6em] flex items-center font-semibold text-xl md:text-2xl leading-snug"><span>{emphasize(step?.note)}</span></p>
+      {steps.some(x => x.note) && <p key={frame.display} aria-live={playing ? 'off' : 'polite'} className="min-h-[3.4em] lg:min-h-[5.2em] flex items-center font-semibold text-xl md:text-2xl lg:text-3xl leading-snug lg:col-start-2 lg:row-start-1"><span>{emphasize(step?.note)}</span></p>}
 
       {/* Camp */}
-      <div className="rounded-xl overflow-hidden bg-ink-950 mx-auto w-full"
+      <div className="rounded-xl overflow-hidden bg-ink-950 mx-auto w-full lg:col-start-1 lg:row-start-1 lg:row-span-3"
         ref={pitchRef}
-        style={{ maxWidth: fitH ? `${fitH * VB_W / vbH}px` : `calc(min(62vh, 600px) * ${VB_W / vbH})` }}>
+        style={{ maxWidth: fitH ? `${fitH * VB_W / vbH}px` : `calc(min(70vh, 640px) * ${VB_W / vbH})` }}>
         <svg viewBox={`0 ${vy0} ${VB_W} ${vbH}`} width="100%" className="block select-none">
           <defs>
             {Object.entries(ARROW_STYLE).map(([k, st]) => (
@@ -278,7 +278,7 @@ export default function DrillPlayer({ drill, autoPlay = false }) {
         </svg>
       </div>
 
-      <div className="flex items-center gap-1 max-w-xl mx-auto">
+      <div className="flex items-center gap-1 max-w-xl mx-auto lg:mx-0 lg:w-full lg:col-start-2 lg:mt-6">
         <button type="button" onClick={prevStep} aria-label="Fase anterior" className={BT}><SkipBack className="w-5 h-5"/></button>
         <button type="button" onClick={() => setPlaying(p => !p)} aria-label={playing ? 'Parar' : 'Reproduir'} className="w-14 h-14 rounded-full bg-gold text-ink-950 flex items-center justify-center hover:bg-[#f0d298]">{playing ? <Pause className="w-6 h-6" fill="currentColor"/> : <Play className="w-6 h-6 ml-0.5" fill="currentColor"/>}</button>
         <button type="button" onClick={nextStep} aria-label="Fase següent" className={BT}><SkipForward className="w-5 h-5"/></button>
@@ -286,7 +286,7 @@ export default function DrillPlayer({ drill, autoPlay = false }) {
         <button type="button" onClick={() => setLoop(l => !l)} aria-pressed={loop} aria-label="Repetir sense parar" className={`${BT} ml-auto ${loop ? 'text-gold' : 'text-pols'}`}><Repeat className="w-5 h-5"/></button>
         <button type="button" onClick={() => setSpeed(v => ({ 0.5: 1, 1: 1.5, 1.5: 0.5 })[v])} aria-label={`Velocitat ${speed}. Canviar`} className={`${BT} font-semibold tabular-nums`}>{String(speed).replace('.', ',')}×</button>
       </div>
-      <div className="max-w-xl mx-auto">
+      <div className="max-w-xl mx-auto lg:mx-0 lg:w-full lg:col-start-2 lg:mt-3">
         <input type="range" aria-label="Moment de la jugada" min={0} max={timeline.total} value={t} step={10} onChange={e => { setPlaying(false); seek(Number(e.target.value)); }} className="block w-full h-8 accent-gold cursor-pointer"/>
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-sorra mt-1">{[...new Set(steps.flatMap(x => (x.arrows || []).map(a => a.type)))].map(k => ARROW_STYLE[k] && <span key={k} className="flex items-center gap-1.5"><svg width="22" height="6" aria-hidden><line x1="1" x2="21" y1="3" y2="3" stroke={ARROW_STYLE[k].color} strokeWidth="2.5" strokeDasharray={ARROW_STYLE[k].dash || undefined}/></svg>{NOM[k]}</span>)}</p>
       </div>
