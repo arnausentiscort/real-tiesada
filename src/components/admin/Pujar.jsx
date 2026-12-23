@@ -16,7 +16,7 @@ export default function Pujar({ base, match, isNew, dirty, checks, code, id, sea
   };
   const Fila = ({ c, Icon, cls }) => {
     const t = c.text.match(/\d{2,3}:\d{2}/)?.[0];
-    return <li className="flex items-start gap-3 py-3 border-t border-ratlla/70"><Icon className={`w-5 h-5 mt-0.5 shrink-0 ${cls}`}/><span className="flex-1 leading-snug">{c.text}</span>
+    return <li className="flex items-start gap-3 py-3 border-t border-ratlla"><Icon className={`w-5 h-5 mt-0.5 shrink-0 ${cls}`}/><span className="flex-1 leading-snug">{c.text}</span>
       {t && c.level !== 'ok' && <button type="button" onClick={() => onGo(t)} className="-my-2.5 min-h-[44px] px-2 font-semibold text-gold hover:underline underline-offset-4 whitespace-nowrap">Anar-hi</button>}</li>;
   };
 

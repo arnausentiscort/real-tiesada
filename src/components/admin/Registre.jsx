@@ -57,7 +57,7 @@ export default function Registre({ items, current, onSeek, onEdit, onDelete }) {
           const Icon = ICON[it.kind];
           const col = it.kind === 'gol' ? 'text-gold' : it.kind === 'golC' ? 'text-garnet-clar' : it.kind === 'targeta' && it.ref.color === 'red' ? 'text-garnet-clar' : 'text-pols';
           return (
-            <li key={i} className={`flex items-center border-b border-ratlla/60 ${it.ref === current ? 'bg-ink-800' : 'hover:bg-ink-850'}`}>
+            <li key={i} className={`flex items-center border-b border-ratlla ${it.ref === current ? 'bg-ink-800' : 'hover:bg-ink-850'}`}>
               <button type="button" onClick={() => onSeek(it)} aria-label={`Anar al ${it.t}`}
                 className={`w-14 min-h-[44px] shrink-0 text-left pl-1 font-display font-semibold text-lg tabular-nums ${it.pending ? 'text-pols' : 'text-gold'}`}>{it.pending ? `~${parseInt(it.t, 10)}'` : normTime(it.t) || it.t}</button>
               <button type="button" onClick={() => onEdit(it)} className="flex-1 min-w-0 min-h-[44px] py-2 flex items-start gap-2.5 text-left">

@@ -42,7 +42,7 @@ export default function Partits({ db, season, published, onOpen, onNew, pendingC
       </div>
       <ul>
         {rows.map(r => (
-          <li key={r.m.id} className="border-t border-ratlla/70">
+          <li key={r.m.id} className="border-t border-ratlla">
             <button type="button" onClick={() => onOpen(r.m)} style={{ '--n': r.parts.length }}
               className="w-full text-left grid grid-cols-[44px_64px_1fr_24px] lg:grid-cols-[52px_72px_1fr_repeat(var(--n),72px)_24px] items-center min-h-[60px] py-2 hover:bg-ink-850 transition-colors">
               <span className="font-display font-semibold text-lg text-pols">{r.m.jornada.replace('Jornada ', 'J')}</span>

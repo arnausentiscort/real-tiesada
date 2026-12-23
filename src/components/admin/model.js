@@ -376,7 +376,7 @@ export const scoreOf = (m) => {
 export const isPending = (g) => !g._located && /:00$/.test(normTime(g.time) || '');
 export const pendingGoals = (m) => {
   const l = (m.goals || []).filter(isPending);
-  return l.length > 1 || l.some(g => !(g.onPitch || []).length) ? l : [];
+  return l.length > 1 || l.some(g => !(g.onPitch || []).length) || (m.goals || []).some(g => g._located) ? l : [];
 };
 
 const nEvents = (map) => Object.values(map || {}).reduce((a, l) => a + (l?.length || 0), 0);

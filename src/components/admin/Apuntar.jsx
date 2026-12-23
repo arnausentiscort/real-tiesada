@@ -17,19 +17,19 @@ import Editor, { Alineacio, MOMENTS, PlayersToggle, removeItem } from './Editor.
 import Pauses from './Pauses.jsx';
 
 const typing = (e) => !!e.target.closest?.('input, textarea, select');
+const A_PROP = 5;  // la crònica s'enganxa a l'última cosa si el vídeo encara hi és a prop
 const JUNTS = 6;   // dos canvis en menys d'això són el mateix
 
 // Botons sempre al mateix lloc: la mà se'ls aprèn. `key2` és la tecla quan ja hi ha un jugador triat
 const GRUPS = [
-  { nom: 'Atac', accions: [
-    { id: 'gol', label: 'Gol', k: 'g', tone: 'text-gold' },
+  { nom: 'Pilota', accions: [
+    { id: 'gol', label: 'Gol', k: 'g', tone: 'text-gold' }, { id: 'golC', label: 'En contra', title: 'Gol en contra', k: 'e', tone: 'text-garnet-clar' },
     { id: 'xut', opt: 'porta', label: 'A porta', k: 'q' }, { id: 'xut', opt: 'fora', label: 'Fora', k: 'w' }, { id: 'xut', opt: 'pal', label: 'Al pal', key2: 'e' },
-    { id: 'pas', label: 'Passi clau', k: 'p' }, { id: 'regat', label: 'Regat', k: 'r' }] },
+    { id: 'pas', label: 'Passi clau', k: 'p' }, { id: 'regat', label: 'Regat', k: 'r' }, { id: 'parada', label: 'Aturada', k: 'a' }] },
   { nom: 'Defensa', accions: DEFENSE_TYPES.map((t, i) => ({ id: 'defensa', opt: t.key, label: t.short === 'Salv. gol' ? 'Salva gol' : t.short, k: `d${i + 1}`, title: t.hint, tone: t.fora ? 'text-garnet-clar' : '' })) },
   { nom: 'Partit', accions: [
-    { id: 'golC', label: 'Gol en contra', k: 'e', tone: 'text-garnet-clar' }, { id: 'parada', label: 'Aturada', k: 'a' },
     { id: 'canvi', label: 'Canvi', k: 'c' }, { id: 'porter', label: 'A porteria', k: 'k' }, { id: 'targeta', label: 'Targeta', k: 't' },
-    { id: 'moment', label: 'Crònica', k: 'm' }, { id: 'final', label: 'Final', k: 'f' }] },
+    { id: 'moment', label: 'Crònica', k: 'm' }] },
 ];
 const LLETRES = { g: ['gol'], x: ['xut'], q: ['xut', 'porta'], w: ['xut', 'fora'], p: ['pas'], r: ['regat'], d: ['defensa'], e: ['golC'], a: ['parada'],
   c: ['canvi'], k: ['porter'], t: ['targeta'], m: ['moment'], f: ['final'] };
@@ -144,8 +144,8 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
     if (lu && onIt(n) !== onIt(a.p) && !a.kind) return swap(a, a.p, n);
     setA({ ...a, from: a.from === n ? undefined : n });
   };
-  const act = (kind, opt) => {
-    if (kind === 'moment' && !a && last) return begin({ t: last.t, kind, step: 'moment', players: (last.players || []).filter(Boolean), goal: last.goal, type: last.type });
+  const act = (kind, opt, fromLast) => {
+    if (kind === 'moment' && !a && last && !last.gone && (fromLast || Math.abs(toSec(minut()) - toSec(last.t)) <= A_PROP)) return begin({ t: last.t, kind, step: 'moment', players: (last.players || []).filter(Boolean), goal: last.goal, type: last.type });
     const cur = a ? { ...a, kind, opt, step: null } : begin({ kind, opt });
     if (kind === 'golC') return near('contra').length ? setA({ ...cur, p: null, step: 'situar' }) : commit({ ...cur, p: null, from: null });
     if (kind === 'final') return toSec(cur.t) < format.totalMinutes * 45 || subs.some(s => s._isBreak) ? setA({ ...cur, step: 'final' }) : commit(cur);
@@ -237,11 +237,11 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
   const sc = scoreOf(match);
 
   return (
-    <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(400px,460px)] lg:h-full lg:min-h-0">
+    <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(420px,480px)] lg:h-full lg:min-h-0">
       {/* Vídeo, rellotge i registre */}
       <div className="lg:min-h-0 lg:overflow-y-auto contents lg:block">
         <div className="sticky top-0 z-20 bg-ink-900 lg:static order-1">
-          {ytId && <div ref={wrap} className="w-full aspect-video max-h-[62vh] bg-black [&>*]:w-full [&>*]:h-full"/>}
+          {ytId && <div ref={wrap} className="w-full aspect-video max-h-[58vh] bg-black [&>*]:w-full [&>*]:h-full"/>}
           <div className="px-3 lg:px-5 flex items-center gap-1 h-14 border-b border-ratlla lg:border-0">
             <IconBtn label="5 segons enrere" onClick={() => R.seek(-5)}><Rewind className="w-5 h-5"/></IconBtn>
             <button type="button" onClick={R.toggle} aria-label={R.playing ? 'Pausa' : ytId ? 'Reproduir' : 'Engegar el cronòmetre'} className="w-12 h-11 rounded-lg bg-gold text-ink-950 flex items-center justify-center hover:bg-[#f0d298]">
@@ -287,13 +287,6 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
                 <Btn tone="bare" className="px-2.5" k="Z" onClick={() => { P.undo(); setLast(null); }}>Desfer</Btn>
               </> : <span className="text-[16px] text-sorra leading-snug">Toca qui ha estat i després què ha fet. Per un canvi, qui surt i qui entra.</span>}
             </div>
-            {!a && last && !last.gone && (last.plus || last.after || last.players) && (
-              <div className="flex flex-wrap gap-1.5 -mt-2">
-                {last.plus && <Btn k="V" onClick={plus}>{last.plus.label}</Btn>}
-                {last.after && <Btn onClick={() => { edit(last.after.fn, 'Passar el canvi als següents'); setLast({ ...last, text: `${last.text}, també als ${last.after.n} següents`, after: null }); }}>Fer-ho també als {last.after.n} canvis següents</Btn>}
-                {(last.players?.length > 0 || last.goal) && <Btn tone="bare" k="M" onClick={() => act('moment')}>Explicar-ho</Btn>}
-              </div>
-            )}
             {!a && !last && lu && lu.onPitch.length !== fieldN && <p className="flex items-center gap-2 text-[15px] text-garnet-clar"><TriangleAlert className="w-4 h-4"/>Al camp n'hi ha {lu.onPitch.length}, i n'haurien de ser {fieldN}</p>}
 
             {a?.step === 'moment' ? <Moment a={a} roster={roster} onSave={(text, type, players) => a.goal
@@ -313,7 +306,14 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
 
               {lu ? <div className="space-y-1.5">
                 <div className="grid grid-cols-2 gap-1.5">{field.map(n => tile(n))}</div>
-                {gk && tile(gk)}
+                <div className="flex flex-wrap gap-1.5 min-h-[52px]">
+                  {gk && tile(gk)}
+                  {!a && last && !last.gone && <>
+                    {last.plus && <Btn k="V" className="min-h-[52px]" onClick={plus}>{last.plus.label}</Btn>}
+                    {last.after && <Btn className="min-h-[52px] flex-1 text-left leading-tight" onClick={() => { edit(last.after.fn, 'Passar el canvi als següents'); setLast({ ...last, text: `${last.text}, també als ${last.after.n} següents`, after: null }); }}>També als {last.after.n} canvis següents</Btn>}
+                    {(last.players?.length > 0 || last.goal) && <Btn tone="bare" className="min-h-[52px] px-3" onClick={() => act('moment', null, true)}>Explicar-ho</Btn>}
+                  </>}
+                </div>
                 <div className="grid grid-cols-3 gap-1.5 pt-1.5">{bench.map(n => tile(n, true))}</div>
               </div> : <div className="space-y-2">
                 <p className="text-[15px] text-garnet-clar">En aquest minut no hi ha ningú al camp: surten tots.</p>
@@ -322,14 +322,15 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
 
               {a?.step !== 'assist' && a?.step !== 'plus' && <div className="space-y-3">
                 {GRUPS.map(g => <div key={g.nom}>
-                  <p className="text-sm text-pols mb-1.5 flex justify-between"><span>{g.nom}</span>{g.nom === 'Defensa' && <button type="button" className="hover:text-crema underline underline-offset-4 -my-3 py-3" onClick={() => setGuide(x => !x)}>{guide ? 'Amagar' : 'Com es decideix?'}</button>}</p>
+                  <p className="text-sm text-pols mb-1.5 flex justify-between"><span>{g.nom}</span>{g.nom === 'Defensa' && <button type="button" className="hover:text-crema underline underline-offset-4 -my-3 py-3" onClick={() => setGuide(x => !x)}>{guide ? 'Amagar' : 'Com es decideix?'}</button>}
+                    {g.nom === 'Partit' && !a?.p && <button type="button" className="hover:text-crema font-semibold text-sorra -my-3 py-3" onClick={() => act('final')}>Final del partit <Kbd>F</Kbd></button>}</p>
                   {g.nom === 'Defensa' && guide && <ol className="text-[15px] text-sorra space-y-1.5 mb-3 list-decimal pl-5">{DEFENSE_GUIDE.map(x => <li key={x}>{x}</li>)}</ol>}
                   <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-1.5">
                     {g.accions.map(b => {
                       const on = a?.kind === b.id && (!a.opt || a.opt === b.opt) && (b.opt ? a.step === b.id || a.opt : true);
-                      const off = a?.p && (b.id === 'golC' || b.id === 'final');
+                      const off = a?.p && b.id === 'golC';
                       return <button key={b.label} type="button" title={b.title} disabled={off} onClick={() => act(b.id, b.opt)}
-                        className={`min-h-[46px] px-2.5 rounded-lg flex items-center justify-between gap-1 text-left text-[15px] leading-tight font-semibold transition-colors active:scale-[0.98] disabled:opacity-25 ${on ? 'bg-gold text-ink-950' : `bg-ink-850 hover:bg-ink-700 ${b.tone || 'text-crema'}`}`}>
+                        className={`min-h-[46px] px-2.5 rounded-lg flex items-center justify-between gap-1 text-left text-[15px] lg:text-[14px] leading-tight font-semibold transition-colors active:scale-[0.98] disabled:opacity-25 ${on ? 'bg-gold text-ink-950' : `bg-ink-850 hover:bg-ink-700 ${b.tone || 'text-crema'}`}`}>
                         {b.label}<Kbd>{(b.k || (a?.p ? b.key2 : '') || '').toUpperCase()}</Kbd></button>;
                     })}
                   </div>
