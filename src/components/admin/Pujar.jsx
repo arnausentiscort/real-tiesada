@@ -60,8 +60,8 @@ export default function Pujar({ base, match, isNew, dirty, checks, code, id, sea
         <div className="flex gap-2"><input id="gh" type="password" value={tk} onChange={e => setTk(e.target.value)} className={inputCls}/><Btn type="submit" disabled={!tk.trim()}>Desar</Btn></div></form>}
 
       <div className="sticky bottom-0 bg-ink-900 py-4 border-t border-ratlla flex flex-wrap items-center gap-2">
-        <Btn tone={errors.length ? 'bad' : 'gold'} className="min-h-[52px] px-7 text-[17px] flex-1 sm:flex-none" disabled={pushing || !hasTk || (!isNew && !dirty)} onClick={() => onPush(false)}>
-          {pushing ? <><Loader className="w-5 h-5 animate-spin motion-reduce:animate-none"/>Pujant</> : errors.length ? 'Pujar tal com està' : PROVA ? 'Pujar (de prova)' : 'Pujar a la web'}</Btn>
+        {state.kind !== 'canviat' && <Btn tone={errors.length ? 'bad' : 'gold'} className="min-h-[52px] px-7 text-[17px] flex-1 sm:flex-none" disabled={pushing || !hasTk || (!isNew && !dirty)} onClick={() => onPush(false)}>
+          {pushing ? <><Loader className="w-5 h-5 animate-spin motion-reduce:animate-none"/>Pujant</> : errors.length ? 'Pujar tal com està' : PROVA ? 'Pujar (de prova)' : 'Pujar a la web'}</Btn>}
         <Btn tone="bare" onClick={copy}>{copied ? 'Copiat' : 'Copiar el fitxer'}</Btn>
       </div>
       <details><summary className="min-h-[44px] flex items-center cursor-pointer text-[15px] text-pols hover:text-crema">Veure el fitxer ({SEASON_PATHS[seasonId]?.matchesDir}/{matchFileName(id)})</summary>

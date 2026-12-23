@@ -81,7 +81,7 @@ export function reviewMatch(match, fieldN) {
       if (g.assist && !a.onPitch.includes(g.assist)) add('warn', `Gol del ${g.time}: ${g.assist} (assistència) no era al camp`);
     }
   });
-  if (goalsChecked && goalsOk === goalsChecked) add('ok', `Els ${goalsChecked} gols tenen l'alineació del moment`);
+  if (goalsChecked && goalsOk === goalsChecked) add('ok', goalsChecked === 1 ? 'El gol té l\'alineació del moment' : `Els ${goalsChecked} gols tenen l'alineació del moment`);
 
   let acts = 0, actsOk = 0;
   for (const [k, label] of ACTIONS)
@@ -93,7 +93,7 @@ export function reviewMatch(match, fieldN) {
         if (a.onPitch.includes(p) || a.goalkeeper === p) actsOk++;
         else add('warn', `${label[0].toUpperCase() + label.slice(1)} del ${e.time}: ${p} no era al camp`);
       }
-  if (acts && actsOk === acts) add('ok', `Les ${acts} accions són de gent que era al camp`);
+  if (acts && actsOk === acts) add('ok', acts === 1 ? 'L\'acció és de qui era al camp' : `Les ${acts} accions són de gent que era al camp`);
   return out;
 }
 

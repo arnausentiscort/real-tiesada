@@ -62,11 +62,13 @@ export function usePartit(base, initial) {
       setSavedAt(at);
     } catch { setSavedAt('error'); }
   }, [id, baseCode]);
+  const intacte = !h.past.length && !h.next.length;   // obrir i mirar no és començar res
   useEffect(() => {
+    if (intacte) return;
     pending.current = { m: h.now, dirty };
     const t = setTimeout(flush, 200);
     return () => clearTimeout(t);
-  }, [h.now, dirty, flush]);
+  }, [h.now, dirty, intacte, flush]);
   useEffect(() => {
     const now = () => flush();
     window.addEventListener('pagehide', now);

@@ -4,7 +4,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, Redo2, Undo2, X } from 'lucide-react';
 import { useSeason } from '../SeasonContext.jsx';
-import { buildMatchCode, completeness, extraChecks, finalize, makeId, matchToForm, reviewMatch, scoreOf, emptyGoal } from './admin/model.js';
+import { buildMatchCode, completeness, faltaText, extraChecks, finalize, makeId, matchToForm, reviewMatch, scoreOf, emptyGoal } from './admin/model.js';
 import { CanviatFora, PROVA, publish } from './admin/repo.js';
 import { draftKey, dropDraft, readDraft, usePartit } from './admin/usePartit.js';
 import { Btn, IconBtn } from './admin/kit.jsx';
@@ -137,7 +137,7 @@ function Partit({ base, initial, old, draftAt, isNew, db, format, season, pendin
           {k === 'pujar' && P.dirty && !fet && <span className={`min-w-[20px] h-5 px-1 rounded-full text-[13px] font-bold tabular-nums inline-flex items-center justify-center ${nErr ? 'bg-garnet text-white' : 'bg-gold text-ink-950'}`}>{nErr || nWarn || '✓'}</span>}</button>)}
       </nav>
       <span className="hidden lg:block flex-1 text-[15px] text-pols truncate text-right" title={falten.map(f => f.falta).join(', ')}>
-        {P.savedAt === 'error' ? <span className="text-garnet-clar">L'esborrany no es pot desar: puja-ho aviat</span> : P.dirty && P.savedAt ? `Desat aquí a les ${hora(P.savedAt)}, sense pujar` : falten.length ? `Falten ${falten.length} coses` : 'Al dia'}</span>
+        {fet ? '' : P.savedAt === 'error' ? <span className="text-garnet-clar">L'esborrany no es pot desar: puja-ho aviat</span> : P.dirty && P.savedAt ? `Desat aquí a les ${hora(P.savedAt)}, sense pujar` : falten.length ? falten.length === 1 ? `${faltaText(falten).verb} ${faltaText(falten).llista}` : `Falten ${falten.length} coses` : 'Al dia'}</span>
       <IconBtn label={P.canUndo ? `Desfer: ${P.nextUndo}` : 'Desfer'} disabled={!P.canUndo || fet} onClick={P.undo}><Undo2 className="w-5 h-5"/></IconBtn>
       <IconBtn label="Refer" className="hidden sm:inline-flex" disabled={!P.canRedo || fet} onClick={P.redo}><Redo2 className="w-5 h-5"/></IconBtn>
     </header>

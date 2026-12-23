@@ -411,6 +411,7 @@ export default function TacticalBoard() {
 
   const [publishing, setPublishing] = useState(false);
   const publishBoard = async () => {
+    if (import.meta.env.VITE_PROVA === '1') return window.alert('Mode de prova: la pissarra no es puja.');
     let tk = localStorage.getItem('gh_token');
     if (!tk) {
       tk = window.prompt("Token de GitHub (el mateix de l'Admin):");
