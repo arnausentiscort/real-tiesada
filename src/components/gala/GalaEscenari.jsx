@@ -67,14 +67,14 @@ function StageAvatar({ name, sizeClass = 'w-14 h-14 text-lg' }) {
         src={`${import.meta.env.BASE_URL}${p.photo}`}
         alt={p.name}
         onError={() => setBroken(true)}
-        className={`${sizeClass} rounded-full object-cover ring-2 ring-[#E5C07B]/70`}
+        className={`${sizeClass} rounded-full object-cover ring-2 ring-gold/70`}
       />
     );
   }
 
   return (
     <div
-      className={`${sizeClass} rounded-full bg-[#1E1E1E] ring-2 ring-[#E5C07B]/70 flex items-center justify-center font-semibold text-white`}
+      className={`${sizeClass} rounded-full bg-ink-800 ring-2 ring-gold/70 flex items-center justify-center font-semibold text-white`}
     >
       {initials}
     </div>
@@ -370,7 +370,7 @@ export default function GalaEscenari() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#121212] text-white flex items-center justify-center">
+      <div className="min-h-screen bg-ink-900 text-white flex items-center justify-center">
         <p className="text-xl text-white/60">Carregant la gala…</p>
       </div>
     );
@@ -378,7 +378,7 @@ export default function GalaEscenari() {
 
   if (!galaStatus.open) {
     return (
-      <div className="min-h-screen bg-[#121212] text-white flex flex-col items-center justify-center px-8 text-center">
+      <div className="min-h-screen bg-ink-900 text-white flex flex-col items-center justify-center px-8 text-center">
         <img
           src={`${import.meta.env.BASE_URL}escut.svg`}
           alt="Escut Real Tiesada"
@@ -387,7 +387,7 @@ export default function GalaEscenari() {
         <p className="text-3xl sm:text-4xl font-semibold text-white">
           La votació encara és oberta
         </p>
-        <p className="mt-3 text-2xl text-[#E5C07B]">
+        <p className="mt-3 text-2xl text-gold">
           {galaStatus.done.length} de {VOTERS.length} han votat
         </p>
 
@@ -404,24 +404,24 @@ export default function GalaEscenari() {
               setAdminCode(e.target.value);
             }}
             placeholder="••••••"
-            className="w-full min-h-[52px] rounded-2xl bg-[#1E1E1E] px-4 text-center text-xl text-white placeholder:text-white/25 outline-none ring-1 ring-white/15 focus:ring-2 focus:ring-[#E5C07B]"
+            className="w-full min-h-[52px] rounded-2xl bg-ink-800 px-4 text-center text-xl text-white placeholder:text-white/25 outline-none ring-1 ring-white/15 focus:ring-2 focus:ring-gold"
           />
           </>)}
 
-          {openError && <p className="mt-3 text-sm text-[#C0392B]">{openError}</p>}
+          {openError && <p className="mt-3 text-sm text-garnet-clar">{openError}</p>}
 
           {!confirmOpen ? (
             <button
               type="button"
               disabled={!adminCode.trim() || opening}
               onClick={() => (prova ? handleConfirmOpenGala() : setConfirmOpen(true))}
-              className="mt-5 w-full min-h-[52px] rounded-2xl bg-[#E5C07B] hover:bg-[#ebd09a] disabled:opacity-40 text-[#121212] font-semibold text-base inline-flex items-center justify-center gap-2 transition-colors"
+              className="mt-5 w-full min-h-[52px] rounded-2xl bg-gold hover:bg-[#f0d298] disabled:opacity-40 text-ink-950 font-semibold text-base inline-flex items-center justify-center gap-2 transition-colors"
             >
               <Lock className="w-5 h-5" />
               <span>{prova ? 'Veure la gala' : 'Tancar la votació i començar la gala'}</span>
             </button>
           ) : (
-            <div className="mt-5 rounded-2xl bg-[#1E1E1E] p-5 ring-1 ring-[#E5C07B]/50">
+            <div className="mt-5 rounded-2xl bg-ink-800 p-5 ring-1 ring-gold/50">
               <p className="text-base text-white font-medium">
                 Ningú més podrà votar. Vols començar la gala?
               </p>
@@ -438,7 +438,7 @@ export default function GalaEscenari() {
                   type="button"
                   disabled={opening}
                   onClick={handleConfirmOpenGala}
-                  className="flex-1 min-h-[44px] rounded-xl bg-[#E5C07B] hover:bg-[#ebd09a] text-[#121212] text-sm font-semibold"
+                  className="flex-1 min-h-[44px] rounded-xl bg-gold hover:bg-[#f0d298] text-ink-950 text-sm font-semibold"
                 >
                   {opening ? 'Obrint…' : 'Sí, començar'}
                 </button>
@@ -451,7 +451,7 @@ export default function GalaEscenari() {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#121212] text-white overflow-hidden flex flex-col justify-center px-8 py-12">
+    <div className="relative min-h-screen bg-ink-900 text-white overflow-hidden flex flex-col justify-center px-8 py-12">
       <style>{`
         @keyframes stageEnter {
           from { opacity: 0; transform: translateY(14px) scale(0.985); }
@@ -479,8 +479,8 @@ export default function GalaEscenari() {
               alt="Escut Real Tiesada"
               className="w-36 h-36 sm:w-44 sm:h-44 mx-auto object-contain mb-10"
             />
-            <h1 className="text-5xl sm:text-7xl font-semibold tracking-tight text-white">
-              Gala del <span className="text-[#E5C07B]">{GALA.title}</span>
+            <h1 className="text-5xl sm:text-9xl font-display font-extrabold text-white">
+              Gala del <span className="text-gold">{GALA.title}</span>
             </h1>
             <p className="mt-6 text-2xl sm:text-3xl text-white/65">
               Real Tiesada · Split 3
@@ -496,13 +496,13 @@ export default function GalaEscenari() {
             <h2 className="mt-4 text-5xl sm:text-6xl font-semibold text-white">
               {currentStep.award.name}
             </h2>
-            <p className="mt-8 text-3xl text-[#E5C07B]">Premi desert</p>
+            <p className="mt-8 text-3xl text-gold">Premi desert</p>
           </div>
         )}
 
         {currentStep?.type === 'title' && (
           <div className="text-center py-8 stage-zoom motion-reduce:animate-none">
-            <p className="text-xl sm:text-2xl text-[#E5C07B]">
+            <p className="text-xl sm:text-2xl text-gold">
               Premi {currentStep.awardIndex + 1} de {AWARDS.length}
             </p>
             <h2 className="mt-5 text-5xl sm:text-7xl font-semibold text-white leading-tight">
@@ -512,7 +512,7 @@ export default function GalaEscenari() {
               {currentStep.award.desc}
             </p>
             {currentStep.presenter && (
-              <div className="mt-14 inline-flex items-center gap-4 px-6 py-3 rounded-full bg-[#1E1E1E]">
+              <div className="mt-14 inline-flex items-center gap-4 px-6 py-3 rounded-full bg-ink-800">
                 <span className="text-xl text-white/70">Presenta:</span>
                 <StageAvatar name={currentStep.presenter} sizeClass="w-12 h-12 text-base" />
                 <span className="text-2xl font-semibold text-white">
@@ -525,7 +525,7 @@ export default function GalaEscenari() {
 
         {currentStep?.type === 'finalists_summary' && (
           <div className="text-center">
-            <p className="text-xl text-[#E5C07B]">{currentStep.award.name}</p>
+            <p className="text-xl text-gold">{currentStep.award.name}</p>
             <h2 className="mt-3 text-4xl sm:text-5xl font-semibold text-white">
               Els finalistes
             </h2>
@@ -545,7 +545,7 @@ export default function GalaEscenari() {
         {currentStep?.type === 'finalist_player' && (
           <div>
             <div className="mb-8 flex items-center justify-between text-lg text-white/55">
-              <span className="text-[#E5C07B]">{currentStep.award.name}</span>
+              <span className="text-gold">{currentStep.award.name}</span>
               <span>
                 Finalista {currentStep.idx + 1} de {currentStep.total}
               </span>
@@ -565,7 +565,7 @@ export default function GalaEscenari() {
           return (
             <div className="max-w-5xl mx-auto text-center">
               <div className="mb-4 flex items-center justify-between text-lg text-white/55">
-                <span className="text-[#E5C07B]">{currentStep.award.name}</span>
+                <span className="text-gold">{currentStep.award.name}</span>
                 <span>
                   Finalista {currentStep.idx + 1} de {currentStep.total}
                 </span>
@@ -583,7 +583,7 @@ export default function GalaEscenari() {
 
         {currentStep?.type === 'envelope' && (
           <div className="text-center py-8">
-            <p className="text-2xl text-[#E5C07B]">{currentStep.award.name}</p>
+            <p className="text-2xl text-gold">{currentStep.award.name}</p>
             <h2 className="mt-3 text-4xl sm:text-6xl font-semibold text-white">
               I el guanyador és…
             </h2>
@@ -594,7 +594,7 @@ export default function GalaEscenari() {
               type="button"
               disabled={winnerLoading}
               onClick={() => handleOpenEnvelope(currentStep.award.id)}
-              className="min-h-[56px] px-10 rounded-2xl bg-[#E5C07B] hover:bg-[#ebd09a] disabled:opacity-50 text-[#121212] font-semibold text-xl transition-colors"
+              className="min-h-[56px] px-10 rounded-2xl bg-gold hover:bg-[#f0d298] disabled:opacity-50 text-ink-950 font-semibold text-xl transition-colors"
             >
               {winnerLoading ? 'Obrint…' : 'Obrir el sobre'}
             </button>
@@ -607,7 +607,7 @@ export default function GalaEscenari() {
 
           return (
             <div className="text-center stage-zoom motion-reduce:animate-none">
-              <p className="text-2xl sm:text-3xl text-[#E5C07B] font-medium">
+              <p className="text-2xl sm:text-3xl text-gold font-medium">
                 {currentStep.award.name}
               </p>
 
@@ -674,7 +674,7 @@ export default function GalaEscenari() {
         {currentStep?.type === 'palmares' && (
           <div>
             <div className="text-center mb-10">
-              <div className="inline-flex items-center gap-3 text-[#E5C07B]">
+              <div className="inline-flex items-center gap-3 text-gold">
                 <Trophy className="w-8 h-8" />
                 <h2 className="text-4xl sm:text-5xl font-semibold text-white">
                   Palmarès · {GALA.title}
@@ -691,16 +691,16 @@ export default function GalaEscenari() {
                   <div
                     key={a.id}
                     style={{ animationDelay: `${idx * 90}ms` }}
-                    className="stage-enter motion-reduce:animate-none rounded-2xl bg-[#1E1E1E] p-5 flex items-center gap-4"
+                    className="stage-enter motion-reduce:animate-none rounded-2xl bg-ink-800 p-5 flex items-center gap-4"
                   >
                     {ws.length === 0 ? (
                       <div className="min-w-0">
-                        <p className="text-sm text-[#E5C07B]">{a.name}</p>
+                        <p className="text-sm text-gold">{a.name}</p>
                         <p className="mt-1 text-lg text-white/50">Premi desert</p>
                       </div>
                     ) : isPlay ? (
                       <div className="min-w-0">
-                        <p className="text-sm text-[#E5C07B]">{a.name}</p>
+                        <p className="text-sm text-gold">{a.name}</p>
                         {ws.map((id) => {
                           const c = a.candidates.find((x) => x.id === id);
                           if (!c) return null;
@@ -722,7 +722,7 @@ export default function GalaEscenari() {
                       <>
                         <StageAvatar name={ws[0]} sizeClass="w-14 h-14 text-lg shrink-0" />
                         <div className="min-w-0">
-                          <p className="text-sm text-[#E5C07B]">{a.name}</p>
+                          <p className="text-sm text-gold">{a.name}</p>
                           <p className="mt-1 text-xl font-semibold text-white truncate">
                             {ws.join(' · ')}
                           </p>
@@ -748,7 +748,7 @@ export default function GalaEscenari() {
             disabled={stepIndex === 0}
             onClick={goPrev}
             aria-label="Pas anterior"
-            className="min-w-[44px] min-h-[44px] rounded-xl bg-[#1E1E1E]/90 hover:bg-white/15 disabled:opacity-25 flex items-center justify-center text-white"
+            className="min-w-[44px] min-h-[44px] rounded-xl bg-ink-800/90 hover:bg-white/15 disabled:opacity-25 flex items-center justify-center text-white"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -757,7 +757,7 @@ export default function GalaEscenari() {
             disabled={stepIndex >= steps.length - 1}
             onClick={goNext}
             aria-label="Pas següent"
-            className="min-w-[44px] min-h-[44px] rounded-xl bg-[#1E1E1E]/90 hover:bg-white/15 disabled:opacity-25 flex items-center justify-center text-white"
+            className="min-w-[44px] min-h-[44px] rounded-xl bg-ink-800/90 hover:bg-white/15 disabled:opacity-25 flex items-center justify-center text-white"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -771,10 +771,10 @@ export default function GalaEscenari() {
             type="button"
             onClick={() => setSoundEnabled((s) => !s)}
             aria-label={soundEnabled ? 'Silenciar efectes' : 'Activar efectes'}
-            className="min-w-[44px] min-h-[44px] rounded-xl bg-[#1E1E1E]/90 hover:bg-white/15 flex items-center justify-center text-white/80"
+            className="min-w-[44px] min-h-[44px] rounded-xl bg-ink-800/90 hover:bg-white/15 flex items-center justify-center text-white/80"
           >
             {soundEnabled ? (
-              <Volume2 className="w-5 h-5 text-[#E5C07B]" />
+              <Volume2 className="w-5 h-5 text-gold" />
             ) : (
               <VolumeX className="w-5 h-5" />
             )}
@@ -783,7 +783,7 @@ export default function GalaEscenari() {
             type="button"
             onClick={toggleFullscreen}
             aria-label={isFullscreen ? 'Sortir de pantalla completa' : 'Pantalla completa'}
-            className="min-w-[44px] min-h-[44px] rounded-xl bg-[#1E1E1E]/90 hover:bg-white/15 flex items-center justify-center text-white/80"
+            className="min-w-[44px] min-h-[44px] rounded-xl bg-ink-800/90 hover:bg-white/15 flex items-center justify-center text-white/80"
           >
             {isFullscreen ? <Minimize className="w-5 h-5" /> : <Maximize className="w-5 h-5" />}
           </button>

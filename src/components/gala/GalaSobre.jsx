@@ -23,13 +23,13 @@ function WinnerAvatar({ name }) {
         src={`${import.meta.env.BASE_URL}${p.photo}`}
         alt={p.name}
         onError={() => setBroken(true)}
-        className="w-24 h-24 rounded-full object-cover ring-2 ring-[#E5C07B]"
+        className="w-24 h-24 rounded-full object-cover ring-2 ring-gold"
       />
     );
   }
 
   return (
-    <div className="w-24 h-24 rounded-full bg-[#121212] ring-2 ring-[#E5C07B] flex items-center justify-center text-2xl font-semibold text-white">
+    <div className="w-24 h-24 rounded-full bg-ink-900 ring-2 ring-gold flex items-center justify-center text-2xl font-semibold text-white">
       {initials}
     </div>
   );
@@ -161,7 +161,7 @@ export default function GalaSobre() {
 
   if (checking) {
     return (
-      <div className="min-h-screen bg-[#121212] text-white flex items-center justify-center">
+      <div className="min-h-screen bg-ink-900 text-white flex items-center justify-center">
         <p className="text-white/60">Carregant…</p>
       </div>
     );
@@ -169,10 +169,10 @@ export default function GalaSobre() {
 
   if (!voterName) {
     return (
-      <div className="min-h-screen bg-[#121212] text-white flex flex-col items-center justify-center px-6">
+      <div className="min-h-screen bg-ink-900 text-white flex flex-col items-center justify-center px-6">
         <form onSubmit={handleLogin} className="w-full max-w-xs text-center">
-          <Mail className="w-10 h-10 text-[#E5C07B] mx-auto mb-5" />
-          <h1 className="text-3xl font-semibold text-white">El teu codi</h1>
+          <Mail className="w-10 h-10 text-gold mx-auto mb-5" />
+          <h1 className="text-5xl font-display font-extrabold text-white">El teu codi</h1>
           <p className="mt-2 text-sm text-white/55">Per veure els sobres que presentes</p>
 
           <input
@@ -188,15 +188,15 @@ export default function GalaSobre() {
             autoCorrect="off"
             spellCheck={false}
             placeholder="ABCD"
-            className="mt-8 w-full min-h-[64px] rounded-2xl bg-[#1E1E1E] text-center text-3xl font-semibold tracking-[0.25em] text-[#E5C07B] placeholder:text-white/20 outline-none ring-1 ring-white/15 focus:ring-2 focus:ring-[#E5C07B]"
+            className="mt-8 w-full min-h-[64px] rounded-2xl bg-ink-800 text-center text-3xl font-semibold tracking-[0.25em] text-gold placeholder:text-white/20 outline-none ring-1 ring-white/15 focus:ring-2 focus:ring-gold"
           />
 
-          {authError && <p className="mt-3 text-sm text-[#C0392B]">{authError}</p>}
+          {authError && <p className="mt-3 text-sm text-garnet-clar">{authError}</p>}
 
           <button
             type="submit"
             disabled={authLoading || inputCode.trim().length === 0}
-            className="mt-6 w-full min-h-[50px] rounded-2xl bg-[#E5C07B] hover:bg-[#ebd09a] disabled:opacity-40 text-[#121212] font-semibold text-base transition-colors"
+            className="mt-6 w-full min-h-[50px] rounded-2xl bg-gold hover:bg-[#f0d298] disabled:opacity-40 text-ink-950 font-semibold text-base transition-colors"
           >
             {authLoading ? 'Comprovant…' : 'Entrar'}
           </button>
@@ -214,7 +214,7 @@ export default function GalaSobre() {
   }
 
   return (
-    <div className="min-h-screen bg-[#121212] text-white px-5 py-6">
+    <div className="min-h-screen bg-ink-900 text-white px-5 py-6">
       <div className="max-w-md mx-auto">
         <header className="flex items-center justify-between gap-2 pb-6">
           <p className="text-sm text-white/75">
@@ -231,31 +231,31 @@ export default function GalaSobre() {
         </header>
 
         {error && (
-          <div className="mb-5 px-4 py-3 rounded-xl bg-[#1E1E1E] ring-1 ring-[#C0392B] text-sm text-white flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-[#C0392B] shrink-0" />
+          <div className="mb-5 px-4 py-3 rounded-xl bg-ink-800 ring-1 ring-garnet text-sm text-white flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-garnet-clar shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         {!galaOpen ? (
           <div className="py-16 text-center">
-            <Mail className="w-12 h-12 text-[#E5C07B] mx-auto mb-5" />
-            <h1 className="text-2xl font-semibold text-white">Encara falta una mica</h1>
+            <Mail className="w-12 h-12 text-gold mx-auto mb-5" />
+            <h1 className="text-4xl font-display font-extrabold text-white">Encara falta una mica</h1>
             <p className="mt-3 text-base text-white/65">
               Quan comenci la gala, aquí veuràs els sobres que presentes.
             </p>
           </div>
         ) : myAwards.length === 0 ? (
           <div className="py-16 text-center">
-            <h1 className="text-2xl font-semibold text-white">Avui descanses</h1>
+            <h1 className="text-4xl font-display font-extrabold text-white">Avui descanses</h1>
             <p className="mt-3 text-base text-white/65">
               Avui no presentes cap premi. Gaudeix-ne!
             </p>
           </div>
         ) : (
           <div>
-            <h1 className="text-2xl font-semibold text-white">Els teus sobres</h1>
-            <p className="mt-2 text-sm text-[#E5C07B]">
+            <h1 className="text-4xl font-display font-extrabold text-white">Els teus sobres</h1>
+            <p className="mt-2 text-sm text-gold">
               No ho diguis fins que a la pantalla s'obri el sobre.
             </p>
 
@@ -265,7 +265,7 @@ export default function GalaSobre() {
                 const isRevealed = Array.isArray(ws);
 
                 return (
-                  <div key={award.id} className="rounded-2xl bg-[#1E1E1E] p-5">
+                  <div key={award.id} className="rounded-2xl bg-ink-800 p-5">
                     <h2 className="text-xl font-semibold text-white">{award.name}</h2>
                     <p className="mt-1 text-sm text-white/55">{award.desc}</p>
 
@@ -274,7 +274,7 @@ export default function GalaSobre() {
                         type="button"
                         disabled={loadingAward === award.id}
                         onClick={() => handleReveal(award.id)}
-                        className="mt-5 w-full min-h-[48px] rounded-xl bg-[#E5C07B] hover:bg-[#ebd09a] disabled:opacity-50 text-[#121212] font-semibold text-base inline-flex items-center justify-center gap-2 transition-colors"
+                        className="mt-5 w-full min-h-[48px] rounded-xl bg-gold hover:bg-[#f0d298] disabled:opacity-50 text-ink-950 font-semibold text-base inline-flex items-center justify-center gap-2 transition-colors"
                       >
                         <Eye className="w-5 h-5" />
                         <span>{loadingAward === award.id ? 'Obrint…' : 'Mirar el sobre'}</span>
@@ -286,14 +286,14 @@ export default function GalaSobre() {
                         ) : award.kind === 'play' ? (
                           <div className="space-y-4">
                             {ws.length > 1 && (
-                              <p className="text-sm text-[#E5C07B]">Ex aequo</p>
+                              <p className="text-sm text-gold">Ex aequo</p>
                             )}
                             {ws.map((id) => {
                               const c = award.candidates.find((x) => x.id === id);
                               if (!c) return null;
                               return (
                                 <div key={id}>
-                                  <p className="text-2xl font-semibold text-[#E5C07B]">
+                                  <p className="text-2xl font-semibold text-gold">
                                     {c.title}
                                   </p>
                                   {c.players?.length > 0 && (
@@ -310,7 +310,7 @@ export default function GalaSobre() {
                             {ws.map((name) => (
                               <div key={name} className="flex flex-col items-center">
                                 <WinnerAvatar name={name} />
-                                <p className="mt-3 text-2xl font-semibold text-[#E5C07B]">
+                                <p className="mt-3 text-2xl font-semibold text-gold">
                                   {name}
                                 </p>
                               </div>

@@ -244,7 +244,7 @@ export default function Galeria() {
     <div>
       {cap}
       {matchesWithContent.length > 1 && <Pestanyes label="Quin partit" value={filter} onChange={setFilter} items={[['all', 'Tots'], ...matchesWithContent.map(m => [m.id, m.opponent])]} className="mb-6"/>}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-x-3 gap-y-6 md:gap-x-6 md:gap-y-9">{filtered.map((item, i) => <Foto key={i} item={item} onClick={() => openLightbox(i)}/>)}</div>
+      <div className="grid items-start grid-cols-2 md:grid-cols-3 gap-x-3 gap-y-6 md:gap-x-6 md:gap-y-9">{filtered.map((item, i) => <Foto key={i} item={item} onClick={() => openLightbox(i)}/>)}</div>
       {lightboxIdx !== null && <Lightbox items={filtered} idx={lightboxIdx} onClose={closeLightbox} onPrev={prevItem} onNext={nextItem} onJump={jumpItem} roster={DATABASE.roster}/>}
     </div>
   );

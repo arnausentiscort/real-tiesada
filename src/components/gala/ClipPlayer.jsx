@@ -273,7 +273,7 @@ export default function ClipPlayer({ clip, autoplay = true, muted = true, classN
           value={Math.min(Math.max(now, clip.start), limit)}
           onChange={(e) => seek(Number(e.target.value))}
           aria-label="Posició del vídeo"
-          className="w-full h-2 accent-[#E5C07B] cursor-pointer"
+          className="w-full h-2 accent-gold cursor-pointer"
         />
         <div className="flex items-center gap-0.5 text-white/85">
           <button type="button" onClick={togglePlay} aria-label={playing ? 'Pausa' : 'Reproduir'} className={btn}>
@@ -290,7 +290,7 @@ export default function ClipPlayer({ clip, autoplay = true, muted = true, classN
             aria-label={isMuted ? 'Activar so' : 'Silenciar'}
             className={`ml-auto ${btn}`}
           >
-            {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5 text-[#E5C07B]" />}
+            {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5 text-gold" />}
           </button>
           <button
             type="button"

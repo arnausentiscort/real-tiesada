@@ -12,7 +12,7 @@ const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
 function Item({ n, item, active, onPlay, picked, onPick }) {
   const clip = clipFor(item.match, item.time);
   return (
-    <li className={`rounded-2xl bg-[#1A1A1A] p-3 ring-1 ${picked ? 'ring-[#E5C07B]' : 'ring-white/10'}`}>
+    <li className={`rounded-2xl bg-[#1A1A1A] p-3 ring-1 ${picked ? 'ring-gold' : 'ring-white/10'}`}>
       {active ? (
         <ClipPlayer clip={clip} autoplay muted />
       ) : (
@@ -34,7 +34,7 @@ function Item({ n, item, active, onPlay, picked, onPick }) {
           onClick={onPick}
           aria-pressed={picked}
           className={`shrink-0 min-w-[64px] min-h-[44px] px-3 rounded-xl text-sm font-medium flex items-center justify-center gap-1 ${
-            picked ? 'bg-[#E5C07B] text-[#121212]' : 'bg-[#1E1E1E] text-white ring-1 ring-white/15'
+            picked ? 'bg-gold text-ink-950' : 'bg-ink-800 text-white ring-1 ring-white/15'
           }`}
         >
           {picked ? <><Check className="w-4 h-4" /> Sí</> : 'Sí'}
@@ -77,16 +77,16 @@ export default function GalaRevisar() {
 
   return (
     <div className="max-w-lg mx-auto px-4 pt-6 pb-32">
-      <h1 className="text-2xl font-semibold text-white">Revisar jugades</h1>
+      <h1 className="text-4xl font-display font-extrabold text-white">Revisar jugades</h1>
       <p className="mt-1 text-white/55">Mira-les i marca amb «Sí» les que han d'entrar. Quan acabis, envia.</p>
 
-      <div className="mt-5 grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#1E1E1E]">
+      <div className="mt-5 grid grid-cols-2 gap-1 p-1 rounded-xl bg-ink-800">
         {REVIEW_AWARDS.map((a) => (
           <button
             key={a}
             type="button"
             onClick={() => { setTab(a); setActive(null); setState(null); window.scrollTo(0, 0); }}
-            className={`min-h-[44px] rounded-lg text-sm font-medium ${tab === a ? 'bg-[#121212] text-white' : 'text-white/55'}`}
+            className={`min-h-[44px] rounded-lg text-sm font-medium ${tab === a ? 'bg-ink-900 text-white' : 'text-white/55'}`}
           >
             {awardById(a).name} <span className="text-white/40">{reviewPool(a).length}</span>
           </button>
@@ -107,7 +107,7 @@ export default function GalaRevisar() {
         ))}
       </ol>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 bg-[#121212]/95 backdrop-blur border-t border-white/10 px-4 py-3">
+      <div className="fixed inset-x-0 bottom-0 z-40 bg-ink-900/95 backdrop-blur border-t border-white/10 px-4 py-3">
         <div className="max-w-lg mx-auto flex items-center gap-3">
           <p className="flex-1 text-sm text-white/70">
             {state === 'ok' ? 'Enviat. Gràcies!' : state === 'error' ? "No s'ha pogut enviar" : `${mine.length} marcades`}
@@ -116,7 +116,7 @@ export default function GalaRevisar() {
             type="button"
             onClick={send}
             disabled={state === 'sending'}
-            className="min-h-[48px] px-5 rounded-xl bg-[#E5C07B] disabled:opacity-50 text-[#121212] font-semibold flex items-center gap-2"
+            className="min-h-[48px] px-5 rounded-xl bg-gold disabled:opacity-50 text-ink-950 font-semibold flex items-center gap-2"
           >
             <Send className="w-4 h-4" /> {state === 'sending' ? 'Enviant…' : 'Enviar'}
           </button>

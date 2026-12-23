@@ -38,14 +38,14 @@ function Feedback({ page, who }) {
 
   if (!open) return (
     <button type="button" onClick={() => setOpen(true)}
-      className="fixed bottom-5 right-5 z-[60] min-h-[48px] px-4 rounded-full bg-[#E5C07B] text-[#121212] font-semibold shadow-lg shadow-black/40 flex items-center gap-2">
+      className="fixed bottom-5 right-5 z-[60] min-h-[48px] px-4 rounded-full bg-gold text-ink-950 font-semibold shadow-lg shadow-black/40 flex items-center gap-2">
       <MessageCircle className="w-5 h-5" /> Comentar
     </button>
   );
 
   return (
     <div className="fixed inset-0 z-[70] bg-black/60 flex items-end sm:items-center justify-center p-3" onClick={() => setOpen(false)}>
-      <div className="w-full max-w-md bg-[#1E1E1E] rounded-2xl p-5" onClick={e => e.stopPropagation()}>
+      <div className="w-full max-w-md bg-ink-800 rounded-2xl p-5" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-1">
           <h3 className="text-lg font-semibold text-white">Què canviaries?</h3>
           <button type="button" onClick={() => setOpen(false)} aria-label="Tancar" className="w-11 h-11 flex items-center justify-center text-white/50"><X className="w-5 h-5" /></button>
@@ -53,12 +53,12 @@ function Feedback({ page, who }) {
         <p className="text-sm text-white/50 mb-3">Sobre aquesta pantalla: {screenName(page)}</p>
         <textarea value={text} onChange={e => setText(e.target.value)} rows={4} autoFocus maxLength={1000}
           placeholder="Ex.: el vídeo tarda molt a sortir"
-          className="w-full rounded-xl bg-[#121212] border border-white/10 p-3 text-white placeholder:text-white/30 focus:outline-none focus:border-[#E5C07B]/60" />
+          className="w-full rounded-xl bg-ink-900 border border-white/10 p-3 text-white placeholder:text-white/30 focus:outline-none focus:border-gold/60" />
         <button type="button" onClick={submit} disabled={!text.trim() || state === 'sending'}
-          className="mt-3 w-full min-h-[48px] rounded-xl bg-[#E5C07B] disabled:opacity-40 text-[#121212] font-semibold flex items-center justify-center gap-2">
+          className="mt-3 w-full min-h-[48px] rounded-xl bg-gold disabled:opacity-40 text-ink-950 font-semibold flex items-center justify-center gap-2">
           <Send className="w-4 h-4" /> {state === 'ok' ? 'Gràcies!' : state === 'sending' ? 'Enviant…' : 'Enviar'}
         </button>
-        {state === 'error' && <p className="mt-2 text-sm text-[#e57373]">No s'ha pogut enviar. Torna-ho a provar.</p>}
+        {state === 'error' && <p className="mt-2 text-sm text-garnet-clar">No s'ha pogut enviar. Torna-ho a provar.</p>}
       </div>
     </div>
   );
@@ -69,7 +69,7 @@ const exitProva = () => { saveCode(null); sessionStorage.removeItem('rt:gala:pro
 
 function ProvaBar({ who, onWho }) {
   return (
-    <div className="sticky top-0 z-[55] bg-[#C0392B] text-white text-sm px-3 py-1.5 flex items-center gap-2">
+    <div className="sticky top-0 z-[55] bg-garnet text-white text-sm px-3 py-1.5 flex items-center gap-2">
       <span className="font-semibold">Prova</span>
       {who && <span className="text-white/85 truncate">· Ets {who.split(' ')[0]}</span>}
       <span className="ml-auto" />
@@ -86,12 +86,12 @@ function ProvaBar({ who, onWho }) {
 function ProvaWho({ onWho }) {
   return (
     <div className="max-w-md mx-auto px-5 pt-8 pb-28">
-      <h1 className="text-2xl font-semibold text-white">Qui ets?</h1>
+      <h1 className="text-4xl font-display font-extrabold text-white">Qui ets?</h1>
       <p className="mt-2 text-white/60">És una prova: els vots són inventats i no compten. Tria el teu nom i vota com si fos de veritat.</p>
       <div className="mt-6 grid grid-cols-2 gap-2">
         {VOTERS.map(n => (
           <button key={n} type="button" onClick={() => onWho(n)}
-            className="min-h-[52px] rounded-xl bg-[#1E1E1E] ring-1 ring-white/10 px-3 text-left text-white active:bg-white/10">
+            className="min-h-[52px] rounded-xl bg-ink-800 ring-1 ring-white/10 px-3 text-left text-white active:bg-white/10">
             {n}
           </button>
         ))}
@@ -125,7 +125,7 @@ export default function Gala({ page }) {
   const Page = PAGES[page] || GalaHome;
 
   return (
-    <div className="min-h-screen bg-[#121212] text-[#E2E8F0] font-sans antialiased">
+    <div className="min-h-screen bg-ink-900 text-crema font-sans antialiased">
       {prova && <ProvaBar who={who} onWho={onWho} />}
       {prova && !who && page !== 'escenari' ? <ProvaWho onWho={onWho} /> : <Page key={prova ? who : undefined} />}
       {prova && <Feedback page={page} who={who} />}

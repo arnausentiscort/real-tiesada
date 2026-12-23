@@ -62,9 +62,9 @@ function SeasonToggle({ season, onChange }) {
 // Cinc llocs. La lliga en té tres a dins: taula, calendari i rivals
 const NAV = [
   { id: 'dashboard', label: 'Inici',  Icon: House,       views: ['dashboard'] },
-  { id: 'squad',     label: 'Equip',  Icon: Users,        views: ['squad', 'compare', 'mvp'] },
+  { id: 'squad',     label: 'Equip',  Icon: Users,        views: ['squad', 'compare'] },
   { id: 'clasificacion', label: 'Lliga', Icon: Trophy,    views: ['clasificacion', 'calendari', 'rivals'] },
-  { id: 'dades',     label: 'Dades',  Icon: BarChart3,    views: ['dades', 'heatmap', 'galeria'] },
+  { id: 'dades',     label: 'Dades',  Icon: BarChart3,    views: ['dades', 'heatmap', 'galeria', 'mvp'] },
   { id: 'pissarra',  label: 'Tàctica', Icon: Presentation, views: ['pissarra'] },
 ];
 const ORDRE = ['dashboard', 'squad', 'clasificacion', 'calendari', 'rivals', 'dades', 'pissarra'];

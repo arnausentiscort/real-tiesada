@@ -15,9 +15,9 @@ import { goTo } from '../../router.js';
 import ClipPlayer from './ClipPlayer.jsx';
 
 const MEDAL_BADGES = [
-  { label: '1', bg: 'bg-[#E5C07B]', text: 'text-[#121212]', ring: 'ring-[#E5C07B]' },
-  { label: '2', bg: 'bg-[#D1D5DB]', text: 'text-[#121212]', ring: 'ring-[#D1D5DB]' },
-  { label: '3', bg: 'bg-[#CD7F32]', text: 'text-[#121212]', ring: 'ring-[#CD7F32]' },
+  { label: '1', bg: 'bg-gold', text: 'text-ink-950', ring: 'ring-gold' },
+  { label: '2', bg: 'bg-[#D1D5DB]', text: 'text-ink-950', ring: 'ring-[#D1D5DB]' },
+  { label: '3', bg: 'bg-[#CD7F32]', text: 'text-ink-950', ring: 'ring-[#CD7F32]' },
 ];
 
 function PlayerFace({ name, rank }) {
@@ -46,7 +46,7 @@ function PlayerFace({ name, rank }) {
         />
       ) : (
         <div
-          className={`w-full h-full rounded-full bg-[#1E1E1E] flex items-center justify-center text-lg font-semibold text-white/85 transition-all motion-reduce:transition-none ${
+          className={`w-full h-full rounded-full bg-ink-800 flex items-center justify-center text-lg font-semibold text-white/85 transition-all motion-reduce:transition-none ${
             badge ? `ring-4 ${badge.ring}` : 'ring-1 ring-white/15'
           }`}
         >
@@ -124,7 +124,7 @@ function PlayCandidateCard({ candidate, rank, onToggle, disabled }) {
           className={`shrink-0 min-h-[44px] min-w-[92px] px-4 rounded-xl font-medium text-sm flex items-center justify-center gap-1.5 transition-colors ${
             badge
               ? `${badge.bg} ${badge.text}`
-              : 'bg-[#1E1E1E] hover:bg-white/10 text-white ring-1 ring-white/15'
+              : 'bg-ink-800 hover:bg-white/10 text-white ring-1 ring-white/15'
           }`}
         >
           {badge ? (
@@ -336,7 +336,7 @@ export default function GalaVota() {
 
   if (checking) {
     return (
-      <div className="min-h-screen bg-[#121212] text-white flex items-center justify-center px-6">
+      <div className="min-h-screen bg-ink-900 text-white flex items-center justify-center px-6">
         <p className="text-white/60">Carregant…</p>
       </div>
     );
@@ -344,15 +344,15 @@ export default function GalaVota() {
 
   if (galaOpen) {
     return (
-      <div className="min-h-screen bg-[#121212] text-white flex flex-col items-center justify-center px-6 text-center">
-        <h1 className="text-2xl font-semibold text-[#E5C07B]">La votació s'ha tancat</h1>
+      <div className="min-h-screen bg-ink-900 text-white flex flex-col items-center justify-center px-6 text-center">
+        <h1 className="text-4xl font-display font-extrabold text-gold">La votació s'ha tancat</h1>
         <p className="mt-3 text-white/70 max-w-sm">
           La gala ja és oberta i no s'admeten més vots.
         </p>
         <button
           type="button"
           onClick={() => goTo('/gala')}
-          className="mt-8 min-h-[44px] px-6 rounded-xl bg-[#1E1E1E] text-white hover:bg-white/10 transition-colors"
+          className="mt-8 min-h-[44px] px-6 rounded-xl bg-ink-800 text-white hover:bg-white/10 transition-colors"
         >
           Tornar a l'inici
         </button>
@@ -362,9 +362,9 @@ export default function GalaVota() {
 
   if (!voterName) {
     return (
-      <div className="min-h-screen bg-[#121212] text-white flex flex-col items-center justify-center px-6">
+      <div className="min-h-screen bg-ink-900 text-white flex flex-col items-center justify-center px-6">
         <form onSubmit={handleLogin} className="w-full max-w-xs text-center">
-          <h1 className="text-3xl font-semibold text-white">El teu codi</h1>
+          <h1 className="text-5xl font-display font-extrabold text-white">El teu codi</h1>
           <p className="mt-2 text-sm text-white/55">Introdueix el codi de 4 lletres</p>
 
           <input
@@ -380,17 +380,17 @@ export default function GalaVota() {
             autoCorrect="off"
             spellCheck={false}
             placeholder="ABCD"
-            className="mt-8 w-full min-h-[64px] rounded-2xl bg-[#1E1E1E] text-center text-3xl font-semibold tracking-[0.25em] text-[#E5C07B] placeholder:text-white/20 outline-none ring-1 ring-white/15 focus:ring-2 focus:ring-[#E5C07B]"
+            className="mt-8 w-full min-h-[64px] rounded-2xl bg-ink-800 text-center text-3xl font-semibold tracking-[0.25em] text-gold placeholder:text-white/20 outline-none ring-1 ring-white/15 focus:ring-2 focus:ring-gold"
           />
 
           {authError && (
-            <p className="mt-3 text-sm text-[#C0392B]">{authError}</p>
+            <p className="mt-3 text-sm text-garnet-clar">{authError}</p>
           )}
 
           <button
             type="submit"
             disabled={authLoading || inputCode.trim().length === 0}
-            className="mt-6 w-full min-h-[50px] rounded-2xl bg-[#E5C07B] hover:bg-[#ebd09a] disabled:opacity-40 text-[#121212] font-semibold text-base transition-colors"
+            className="mt-6 w-full min-h-[50px] rounded-2xl bg-gold hover:bg-[#f0d298] disabled:opacity-40 text-ink-950 font-semibold text-base transition-colors"
           >
             {authLoading ? 'Comprovant…' : 'Entrar'}
           </button>
@@ -413,7 +413,7 @@ export default function GalaVota() {
   );
 
   return (
-    <div className="min-h-screen bg-[#121212] text-white flex flex-col">
+    <div className="min-h-screen bg-ink-900 text-white flex flex-col">
       <header className="px-4 pt-4 pb-2 max-w-xl w-full mx-auto">
         <div className="flex items-center justify-between gap-2">
           <div className="text-sm text-white/75">
@@ -444,10 +444,10 @@ export default function GalaVota() {
                 <span
                   className={`block w-full h-1.5 rounded-full transition-colors ${
                     isVoted
-                      ? 'bg-[#E5C07B]'
+                      ? 'bg-gold'
                       : isCurrent
                       ? 'bg-white/50'
-                      : 'bg-[#1E1E1E]'
+                      : 'bg-ink-800'
                   }`}
                 />
               </button>
@@ -491,11 +491,11 @@ export default function GalaVota() {
             </div>
 
             <div className="mt-3">
-              <h1 className="text-2xl sm:text-3xl font-semibold text-white">
+              <h1 className="text-4xl sm:text-6xl font-display font-extrabold text-white">
                 {currentAward.name}
               </h1>
               <p className="mt-1.5 text-base text-white/65">{currentAward.desc}</p>
-              <p className="mt-3 text-sm text-[#E5C07B]">
+              <p className="mt-3 text-sm text-gold">
                 {currentAward.format === 'top3'
                   ? 'Tria\'n 3: or, plata i bronze'
                   : 'Un sol vot'}
@@ -519,7 +519,7 @@ export default function GalaVota() {
                         <PlayerFace name={name} rank={rank} />
                         <span
                           className={`mt-2 text-sm leading-tight ${
-                            rank >= 0 ? 'text-[#E5C07B] font-medium' : 'text-white/85'
+                            rank >= 0 ? 'text-gold font-medium' : 'text-white/85'
                           }`}
                         >
                           {name}
@@ -544,12 +544,12 @@ export default function GalaVota() {
           </>
         ) : (
           <div className="py-8 text-center">
-            <div className="mx-auto w-14 h-14 rounded-full bg-[#E5C07B]/15 text-[#E5C07B] flex items-center justify-center">
+            <div className="mx-auto w-14 h-14 rounded-full bg-gold/15 text-gold flex items-center justify-center">
               <Check className="w-7 h-7" />
             </div>
-            <h1 className="mt-5 text-3xl font-semibold text-white">Fet!</h1>
+            <h1 className="mt-5 text-5xl font-display font-extrabold text-white">Fet!</h1>
             <p className="mt-2 text-lg text-white/80">
-              Has votat <span className="text-[#E5C07B] font-semibold">{votedCount}</span> de {AWARDS.length} premis.
+              Has votat <span className="text-gold font-semibold">{votedCount}</span> de {AWARDS.length} premis.
             </p>
             <p className="mt-2 text-sm text-white/55">
               {doneCount} de {VOTERS.length} jugadors ja han votat.
@@ -564,7 +564,7 @@ export default function GalaVota() {
                       key={award.id}
                       type="button"
                       onClick={() => setStep(idx)}
-                      className="w-full min-h-[48px] px-4 rounded-xl bg-[#1E1E1E] hover:bg-white/10 flex items-center justify-between text-left transition-colors"
+                      className="w-full min-h-[48px] px-4 rounded-xl bg-ink-800 hover:bg-white/10 flex items-center justify-between text-left transition-colors"
                     >
                       <span className="text-base text-white">{award.name}</span>
                       <ChevronRight className="w-5 h-5 text-white/45" />
@@ -578,14 +578,14 @@ export default function GalaVota() {
               <button
                 type="button"
                 onClick={() => setStep(0)}
-                className="w-full min-h-[48px] rounded-2xl bg-[#1E1E1E] hover:bg-white/10 text-white font-medium transition-colors"
+                className="w-full min-h-[48px] rounded-2xl bg-ink-800 hover:bg-white/10 text-white font-medium transition-colors"
               >
                 Revisar els meus vots
               </button>
               <button
                 type="button"
                 onClick={() => goTo('/gala')}
-                className="w-full min-h-[48px] rounded-2xl bg-[#E5C07B] hover:bg-[#ebd09a] text-[#121212] font-semibold transition-colors"
+                className="w-full min-h-[48px] rounded-2xl bg-gold hover:bg-[#f0d298] text-ink-950 font-semibold transition-colors"
               >
                 Tornar a l'inici
               </button>
@@ -602,7 +602,7 @@ export default function GalaVota() {
                 type="button"
                 disabled={saving}
                 onClick={handleSavePlay}
-                className="w-full min-h-[52px] rounded-2xl bg-[#E5C07B] hover:bg-[#ebd09a] disabled:opacity-50 text-[#121212] font-semibold text-base shadow-lg transition-colors"
+                className="w-full min-h-[52px] rounded-2xl bg-gold hover:bg-[#f0d298] disabled:opacity-50 text-ink-950 font-semibold text-base shadow-lg transition-colors"
               >
                 {saving ? 'Desant…' : 'Desar i següent'}
               </button>
@@ -612,8 +612,8 @@ export default function GalaVota() {
 
       {toast && (
         <div className="fixed bottom-20 inset-x-4 z-30 flex justify-center pointer-events-none">
-          <div className="max-w-md px-4 py-2.5 rounded-xl bg-[#1E1E1E] ring-1 ring-[#C0392B] text-sm text-white flex items-center gap-2 shadow-xl">
-            <AlertCircle className="w-4 h-4 text-[#C0392B] shrink-0" />
+          <div className="max-w-md px-4 py-2.5 rounded-xl bg-ink-800 ring-1 ring-garnet text-sm text-white flex items-center gap-2 shadow-xl">
+            <AlertCircle className="w-4 h-4 text-garnet-clar shrink-0" />
             <span>{toast}</span>
           </div>
         </div>

@@ -3,6 +3,7 @@ import { Monitor, Mail, ArrowRight } from 'lucide-react';
 import { GALA, VOTERS } from '../../gala/premis.js';
 import { status } from '../../gala/api.js';
 import { player } from '../../gala/stats.js';
+import { Ratlles } from '../ui.jsx';
 import { goTo } from '../../router.js';
 
 function VoterAvatar({ name }) {
@@ -31,7 +32,7 @@ function VoterAvatar({ name }) {
   return (
     <div
       title={name}
-      className="w-10 h-10 rounded-full bg-[#1E1E1E] ring-1 ring-white/15 flex items-center justify-center text-xs font-medium text-white/80"
+      className="w-10 h-10 rounded-full bg-ink-800 ring-1 ring-white/15 flex items-center justify-center text-xs font-medium text-white/80"
     >
       {initials}
     </div>
@@ -75,18 +76,12 @@ export default function GalaHome() {
   const pct = Math.min(100, Math.round((done.length / Math.max(1, total)) * 100));
 
   return (
-    <div className="min-h-screen bg-[#121212] text-white flex flex-col items-center justify-between px-6 py-12">
-      <div className="w-full max-w-md flex-1 flex flex-col items-center justify-center text-center">
-        <img
-          src={`${import.meta.env.BASE_URL}escut.svg`}
-          alt="Escut Real Tiesada"
-          className="w-20 h-20 object-contain mb-8"
-        />
-
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-          Gala del {GALA.title}
-        </h1>
-        <p className="mt-3 text-base text-white/60">{GALA.dateLabel}</p>
+    <div className="relative isolate min-h-screen bg-ink-950 text-crema flex flex-col items-center justify-between px-6 py-10 overflow-hidden">
+      <Ratlles className="absolute inset-x-0 bottom-0 h-[70%] opacity-60 -z-10 [--w:12.5vw] md:[--w:6.25vw]"/>
+      <div className="w-full max-w-md flex-1 flex flex-col justify-center">
+        <img src={`${import.meta.env.BASE_URL}escut.svg`} alt="" className="w-24 h-28 object-contain object-left mb-6"/>
+        <h1 className="font-display font-black text-7xl md:text-8xl leading-[0.85]"><span className="block text-4xl font-bold mb-1">Gala del</span><span className="text-gold">{GALA.title}</span></h1>
+        <p className="mt-4 text-lg text-sorra">{GALA.dateLabel}</p>
 
         <div className="w-full mt-12">
           {loading ? (
@@ -94,22 +89,22 @@ export default function GalaHome() {
               Carregant…
             </div>
           ) : error ? (
-            <p className="text-sm text-[#C0392B]">{error}</p>
+            <p className="text-sm text-garnet-clar">{error}</p>
           ) : (
             <>
               <p className="text-2xl sm:text-3xl font-semibold text-white">
-                <span className="text-[#E5C07B]">{done.length}</span> de {total} ja han votat
+                <span className="text-gold">{done.length}</span> de {total} ja han votat
               </p>
 
-              <div className="mt-4 w-full h-1.5 rounded-full bg-[#1E1E1E] overflow-hidden">
+              <div className="mt-4 w-full h-1.5 rounded-full bg-ink-800 overflow-hidden">
                 <div
-                  className="h-full bg-[#E5C07B] transition-all duration-500 motion-reduce:transition-none"
+                  className="h-full bg-gold transition-all duration-500 motion-reduce:transition-none"
                   style={{ width: `${pct}%` }}
                 />
               </div>
 
               {done.length > 0 && (
-                <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+                <div className="mt-6 flex flex-wrap items-center gap-2">
                   {done.map((name) => (
                     <VoterAvatar key={name} name={name} />
                   ))}
@@ -121,14 +116,14 @@ export default function GalaHome() {
 
         <div className="w-full mt-12">
           {galaStatus?.open ? (
-            <p className="text-lg text-[#E5C07B] font-medium px-4 py-3">
+            <p className="text-lg text-gold font-medium px-4 py-3">
               La votació s'ha tancat. Ens veiem a la gala.
             </p>
           ) : (
             <button
               type="button"
               onClick={() => goTo('/gala/vota')}
-              className="w-full min-h-[52px] rounded-2xl bg-[#E5C07B] hover:bg-[#ebd09a] active:scale-[0.99] text-[#121212] font-semibold text-lg flex items-center justify-center gap-2 transition-all motion-reduce:transition-none"
+              className="w-full min-h-[52px] rounded-2xl bg-gold hover:bg-[#f0d298] active:scale-[0.99] text-ink-950 font-semibold text-lg flex items-center justify-center gap-2 transition-all motion-reduce:transition-none"
             >
               <span>Votar</span>
               <ArrowRight className="w-5 h-5" />
@@ -141,7 +136,7 @@ export default function GalaHome() {
         <button
           type="button"
           onClick={() => goTo('/gala/escenari')}
-          className="min-h-[44px] px-3 inline-flex items-center gap-2 text-sm text-white/50 hover:text-white/90 transition-colors"
+          className="min-h-[44px] px-3 inline-flex items-center gap-2 text-sm text-sorra hover:text-crema transition-colors"
         >
           <Monitor className="w-4 h-4" />
           <span>Pantalla de la gala</span>
@@ -149,7 +144,7 @@ export default function GalaHome() {
         <button
           type="button"
           onClick={() => goTo('/gala/sobre')}
-          className="min-h-[44px] px-3 inline-flex items-center gap-2 text-sm text-white/50 hover:text-white/90 transition-colors"
+          className="min-h-[44px] px-3 inline-flex items-center gap-2 text-sm text-sorra hover:text-crema transition-colors"
         >
           <Mail className="w-4 h-4" />
           <span>Sóc presentador</span>

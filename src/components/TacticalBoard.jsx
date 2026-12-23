@@ -189,7 +189,7 @@ const SubToken = ({ p, info, adaptiveR, others, moves, late, onRemove }) => {
   const free = ([x, y]) => y + r + 2 < F.y + F.h && y - r > F.y && x - r > F.x && x + r + 40 < F.x + F.w + 30
     && others.every(o => Math.hypot(o.x - x, o.y - y) > adaptiveR + r + 12);
   const [cx, cy] = spots.find(free) || spots[0];
-  const label = (info?.shirtName || p.sub.split(' ')[0]).slice(0, 9) + (late ? ', tard' : '');
+  const label = (info?.shirtName || p.sub.split(' ')[0]).slice(0, 9).trim() + (late ? ', tard' : '');
   const clipId = `sub-${p.sub.replace(/\W/g, '')}`;
   return (
     <g style={{ cursor: 'pointer' }} onClick={onRemove}>
@@ -826,7 +826,7 @@ export default function TacticalBoard() {
 
   return (
     <div>
-      {teamMsg && <div role="status" className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-lg bg-crema text-ink-950 font-semibold whitespace-nowrap">{teamMsg}</div>}
+      {teamMsg && <div role="status" className="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-lg bg-crema text-ink-950 font-semibold whitespace-nowrap">{teamMsg}</div>}
       {canUndo && <button type="button" onClick={recoverMine} className="mb-3 min-h-[44px] inline-flex items-center gap-2 text-gold font-semibold"><Undo2 className="w-[18px] h-[18px]"/>Recuperar la meva pissarra d'abans</button>}
 
       <div className="flex items-center gap-2 flex-wrap mb-3">

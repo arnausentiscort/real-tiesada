@@ -20,14 +20,14 @@ function PlayerPhoto({ p, sizeClass }) {
         src={`${import.meta.env.BASE_URL}${p.photo}`}
         alt={p.name}
         onError={() => setBroken(true)}
-        className={`${sizeClass} rounded-full object-cover ring-2 ring-[#E5C07B]/60`}
+        className={`${sizeClass} rounded-full object-cover ring-2 ring-gold/60`}
       />
     );
   }
 
   return (
     <div
-      className={`${sizeClass} rounded-full bg-[#1E1E1E] ring-2 ring-[#E5C07B]/60 flex items-center justify-center font-semibold text-white/85`}
+      className={`${sizeClass} rounded-full bg-ink-800 ring-2 ring-gold/60 flex items-center justify-center font-semibold text-white/85`}
     >
       {initials}
     </div>
@@ -179,7 +179,7 @@ export default function PlayerRecap({ name, pool = VOTERS, compact = false }) {
         <div className="mt-10 w-full flex flex-wrap justify-center lg:justify-start gap-8">
           {statItems.map((s) => (
             <div key={s.label}>
-              <p className="text-4xl sm:text-5xl font-semibold text-[#E5C07B] tabular-nums">
+              <p className="text-4xl sm:text-5xl font-semibold text-gold tabular-nums">
                 {s.value}
               </p>
               <p className="mt-1 text-sm text-white/60">{s.label}</p>
@@ -210,7 +210,7 @@ export default function PlayerRecap({ name, pool = VOTERS, compact = false }) {
                 >
                   <span
                     className={`h-2.5 rounded-full transition-all motion-reduce:transition-none ${
-                      idx === clipIdx ? 'w-8 bg-[#E5C07B]' : 'w-2.5 bg-white/25 hover:bg-white/50'
+                      idx === clipIdx ? 'w-8 bg-gold' : 'w-2.5 bg-white/25 hover:bg-white/50'
                     }`}
                   />
                 </button>
