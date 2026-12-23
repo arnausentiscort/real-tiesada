@@ -147,7 +147,7 @@ function Partit({ base, initial, old, draftAt, isNew, db, format, season, pendin
       <Btn tone="bare" className="px-2" onClick={() => setNote(null)}>{note === 'recuperat' ? 'D\'acord' : 'No'}</Btn>
     </div>}
     <main key={tab} className={`flex-1 min-h-0 overflow-y-auto ${tab === 'apuntar' ? 'lg:overflow-hidden flex flex-col lg:block' : ''}`}>
-      {tab === 'apuntar' && <Apuntar P={P} roster={roster} fieldN={format.fieldPlayers} format={format} suggested={suggested} target={target} onTargetDone={() => setTarget(null)}/>}
+      {tab === 'apuntar' && <Apuntar P={P} roster={roster} fieldN={format.fieldPlayers} format={format} suggested={suggested} target={target} onTargetDone={() => setTarget(null)} onFi={() => setTab('pujar')}/>}
       {tab === 'dades' && <Fitxa P={P} roster={roster} base={db.roster || []} isNew={isNew} pendingCal={pendingCal} fromCalendar={fromCalendar} format={format}/>}
       {tab === 'pujar' && <Pujar base={base} match={final} isNew={isNew} dirty={P.dirty} checks={checks} code={code} id={id} seasonId={season.id} state={push} onPush={doPush} onList={onList}
         onGo={t => { setTarget(t); setTab('apuntar'); }} onUseRemote={() => { dropDraft(base._id); onReload({ ...push.form, _id: id }); }}/>}

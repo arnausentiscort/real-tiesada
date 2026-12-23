@@ -34,7 +34,7 @@ const GRUPS = [
 const LLETRES = { g: ['gol'], x: ['xut'], q: ['xut', 'porta'], w: ['xut', 'fora'], p: ['pas'], r: ['regat'], d: ['defensa'], e: ['golC'], a: ['parada'],
   c: ['canvi'], k: ['porter'], t: ['targeta'], m: ['moment'], f: ['final'] };
 
-export default function Apuntar({ P, roster, fieldN, format, suggested, target, onTargetDone }) {
+export default function Apuntar({ P, roster, fieldN, format, suggested, target, onTargetDone, onFi }) {
   const { match, edit } = P;
   const ytId = ytIdOf(match.youtubeUrl), offset = match.videoOffset || 0;
   const wrap = useRef(null);
@@ -319,7 +319,8 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
                 </div>
                 <div ref={banc} className="flex overflow-x-auto no-scrollbar -mx-3 px-3 lg:mx-0 lg:px-0 lg:grid lg:grid-cols-3 gap-1.5 lg:pt-1.5 [&>*]:shrink-0">{bench.map(n => tile(n, true))}</div>
               </div> : <div className="space-y-2">
-                <p className="text-[15px] text-garnet-clar">En aquest minut no hi ha ningú al camp: surten tots.</p>
+                {!a && subs.some(s => s._isBreak && toSec(s.time) <= toSec(t)) ? <div className="flex items-center gap-3 pb-2"><p className="flex-1 text-[15px] text-sorra">El partit ja s'ha acabat.</p><Btn tone="gold" onClick={onFi}>Revisar i pujar</Btn></div>
+                  : <p className="text-[15px] text-garnet-clar">En aquest minut no hi ha ningú al camp: surten tots.</p>}
                 <div className="grid grid-cols-3 gap-1.5">{available.map(p => tile(p.name, true))}</div>
               </div>}
 
