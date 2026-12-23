@@ -31,25 +31,25 @@ export default function FormChart({ rows, max, line, detail, refValue, refLabel,
         <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <line x1="0" x2="100" y1="100" y2="100" stroke="rgba(255,255,255,0.15)" vectorEffect="non-scaling-stroke"/>
           {refValue != null && <line x1="0" x2="100" y1={y(refValue)} y2={y(refValue)} stroke="rgba(255,255,255,0.35)" strokeDasharray="3 3" vectorEffect="non-scaling-stroke"/>}
-          {pts.length > 1 && <polyline points={pts.join(' ')} fill="none" stroke="#1a1a1a" strokeWidth="5" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>}
-          {pts.length > 1 && <polyline points={pts.join(' ')} fill="none" stroke="#F5F5F5" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>}
+          {pts.length > 1 && <polyline points={pts.join(' ')} fill="none" stroke="#131010" strokeWidth="5" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>}
+          {pts.length > 1 && <polyline points={pts.join(' ')} fill="none" stroke="#F4EDE3" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>}
         </svg>
       </div>
       <div className="flex mt-1">
         {rows.map((row, i) => (
-          <span key={row.match.id} className={`flex-1 min-w-0 text-center text-[11px] sm:text-[11px] tabular-nums ${i === active ? 'text-white font-bold' : 'text-gray-500'}`}>{curt(row.match)}{row.tag && <span className="block text-gray-400">{row.tag}</span>}</span>
+          <span key={row.match.id} className={`flex-1 min-w-0 text-center text-[13px] md:text-base tabular-nums ${i === active ? 'text-crema font-bold' : 'text-pols'}`}>{curt(row.match)}{row.tag && <span className="block">{row.tag}</span>}</span>
         ))}
       </div>
-      {refValue != null && refLabel && <p className="mt-1 text-[11px] text-gray-500">┄ {refLabel}</p>}
+      {refValue != null && refLabel && <p className="mt-1 text-sm text-pols">Línia de punts: {refLabel}</p>}
       {r && (
-        <div className="mt-2 pt-2 border-t border-white/8 flex items-center gap-2 min-h-[44px]">
-          <p className="flex-1 text-xs text-gray-400 leading-snug">
-            <b className="text-white">{curt(r.match)} · {r.match.opponent}</b> <span className="text-gray-500">({r.match.result})</span><br/>
+        <div className="mt-2 pt-3 border-t border-ratlla flex items-center gap-2 min-h-[44px]">
+          <p className="flex-1 text-sorra leading-snug">
+            <b className="text-crema">{curt(r.match)}, {r.match.opponent}</b> {r.match.result.replace(/\s*-\s*/, '–')}<br/>
             {detail(r, active)}
           </p>
           {onOpen && (
             <button type="button" onClick={() => onOpen(r.match)}
-              className="shrink-0 min-h-[44px] px-3 rounded-xl text-xs font-bold text-[#E5C07B] bg-[#E5C07B]/10 border border-[#E5C07B]/25">
+              className="shrink-0 min-h-[44px] px-2 font-semibold text-gold">
               Veure partit
             </button>
           )}

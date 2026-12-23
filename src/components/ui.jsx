@@ -1,5 +1,5 @@
 // Les peces que es repeteixen a tota la web
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { goBack } from '../router.js';
 import { COLOR_R, marcador } from '../portada.js';
@@ -50,12 +50,14 @@ export const Capcalera = ({ children, sub, dreta }) => (
 export const H2 = ({ children, dreta, className = '' }) => (
   <div className={`flex items-baseline justify-between gap-3 mb-3 ${className}`}><h2 className="font-display font-bold text-3xl leading-none text-crema">{children}</h2>{dreta}</div>
 );
-export const Pestanyes = ({ items, value, onChange, label, className = '' }) => (
-  <div role="group" aria-label={label} className={`flex gap-1 overflow-x-auto no-scrollbar border-b border-ratlla ${className}`}>
+export const Pestanyes = ({ items, value, onChange, label, className = '' }) => {
+  const ref = useRef(null);
+  useEffect(() => { const c = ref.current, b = c?.querySelector('[aria-pressed="true"]'); if (b) c.scrollLeft = b.offsetLeft - c.offsetLeft - (c.clientWidth - b.offsetWidth) / 2; }, [value]);
+  return <div ref={ref} role="group" aria-label={label} className={`flex gap-1 overflow-x-auto no-scrollbar border-b border-ratlla ${className}`}>
     {items.map(([id, l]) => <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)}
       className={`min-h-[48px] px-3 first:pl-0 whitespace-nowrap font-semibold border-b-2 -mb-px transition-colors ${value === id ? 'text-crema border-gold' : 'text-pols border-transparent hover:text-crema'}`}>{l}</button>)}
-  </div>
-);
+  </div>;
+};
 export const Tornar = ({ to, children }) => (
   <button type="button" onClick={() => goBack(to)} className="min-h-[44px] -ml-1 pr-3 inline-flex items-center gap-1.5 text-sorra hover:text-crema font-semibold"><ArrowLeft className="w-5 h-5"/>{children}</button>
 );

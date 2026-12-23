@@ -1,211 +1,86 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { useSeason } from '../SeasonContext.jsx';
 import { goTo } from '../router.js';
+import { COLOR_R, PARAULA, coma, nomTram, ordinal, previa, quan } from '../portada.js';
+import { Capcalera, Escut, Forma, H2, Ratlles, Tornar, equipPerNom } from './ui.jsx';
+import LligaTabs from './LligaTabs.jsx';
 
-const BASE = import.meta.env.BASE_URL;
-const MESOS = ['Gen', 'Feb', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Des'];
-const dataCurta = d => { const x = new Date(d.replace(' ', 'T')); return `${x.getDate()} ${MESOS[x.getMonth()]}`; };
-const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+export { Escut, equipPerNom };
 
-// L'escut d'un equip; si apuntamelo no en té, les inicials amb el color de la samarreta
-export function Escut({ equip, size = 28, className = '' }) {
-  if (!equip) return null;
-  const st = { width: size, height: size };
-  if (equip.escut) {
-    return <img src={BASE + equip.escut} alt="" loading="lazy" style={st}
-      className={`object-contain shrink-0 ${className}`} />;
-  }
-  const inicials = equip.nom.split(/\s+/).filter(w => !/^fc$/i.test(w)).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  return (
-    <span style={{ ...st, background: equip.color || '#333', fontSize: size * 0.38 }}
-      className={`rounded-full shrink-0 flex items-center justify-center font-black text-black/70 ${className}`}>
-      {inicials}
-    </span>
-  );
-}
-
-// Busca l'equip pel nom tal com surt al calendari o a la classificació
-export function equipPerNom(rivals, nom) {
-  if (!rivals || !nom) return null;
-  return rivals.equips.find(e => norm(e.nom) === norm(nom)) || null;
-}
-
-function Forma({ forma }) {
-  return (
-    <span className="flex gap-[3px]">
-      {(forma || []).map((r, i) => (
-        <span key={i} className="w-2 h-2 rounded-full"
-          style={{ background: r === 'V' ? '#4ade80' : r === 'E' ? '#facc15' : '#f87171' }} />
-      ))}
-    </span>
-  );
-}
-
-// Resultat d'un partit vist des d'un equip: V / E / D
-const resultat = (p, slug) => {
-  const meus = p.a === slug ? p.ga : p.gb, seus = p.a === slug ? p.gb : p.ga;
-  return { meus, seus, r: meus > seus ? 'V' : meus < seus ? 'D' : 'E' };
-};
-const COLOR = { V: 'text-emerald-400', E: 'text-yellow-400', D: 'text-red-400' };
-const FONS = { V: 'bg-emerald-400/10', E: 'bg-yellow-400/10', D: 'bg-red-400/10' };
+// Resultat d'un partit vist des d'un equip
+const vist = (p, slug) => { const m = p.a === slug ? p.ga : p.gb, s = p.a === slug ? p.gb : p.ga; return { m, s, r: m > s ? 'V' : m < s ? 'D' : 'E' }; };
 
 export default function Rivals({ slug }) {
   const { db } = useSeason();
   const R = db.rivals;
-  if (!R) {
-    return <p className="text-gray-500 text-center py-24">Encara no hi ha dades dels rivals d'aquesta temporada.</p>;
-  }
-  const equip = slug && R.equips.find(e => e.slug === slug);
-  return equip ? <FitxaRival R={R} equip={equip} db={db} /> : <LlistaRivals R={R} />;
+  if (!R) return <div><LligaTabs on="rivals"/><Capcalera>Rivals</Capcalera><p className="py-10 text-sorra text-lg">D'aquesta temporada no hi ha dades dels rivals.</p></div>;
+  return slug && R.equips.some(e => e.slug === slug) ? <Fitxa R={R} slug={slug} db={db}/> : <Llista R={R}/>;
 }
 
-function LlistaRivals({ R }) {
-  const nosaltres = R.equips.find(e => e.nosaltres);
-  const altres = R.equips.filter(e => !e.nosaltres);
+function Llista({ R }) {
+  const nos = R.equips.find(e => e.nosaltres);
   return (
-    <div className="space-y-6 animate-fade-in">
-      <header>
-        <h2 className="text-3xl font-black text-white mb-1">Rivals</h2>
-        <p className="text-gray-500 text-sm">Fins a la jornada {R.jornada} · font: apuntamelo</p>
-      </header>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {altres.map(e => {
-          const nostres = R.partits.filter(p => (p.a === e.slug || p.b === e.slug) && (p.a === nosaltres?.slug || p.b === nosaltres?.slug));
+    <div>
+      <LligaTabs on="rivals"/>
+      <Capcalera sub={`Tot el que diuen les actes fins a la jornada ${R.jornada}`}>Rivals</Capcalera>
+      <ul className="grid md:grid-cols-2 md:gap-x-12">
+        {R.equips.filter(e => !e.nosaltres).map(e => {
+          const nostres = R.partits.filter(p => p.ga != null && [p.a, p.b].includes(e.slug) && [p.a, p.b].includes(nos.slug));
           return (
-            <button key={e.slug} onClick={() => goTo('/rivals/' + e.slug)}
-              className="bg-[#1a1a1a] border border-white/5 hover:border-[#E5C07B]/30 rounded-2xl p-4 flex items-center gap-4 text-left transition-colors">
-              <Escut equip={e} size={52} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-[#E5C07B] font-black text-sm">#{e.pos}</span>
-                  <span className="text-white font-bold truncate">{e.nom}</span>
-                </div>
-                <p className="text-gray-500 text-xs mt-0.5">
-                  {e.pts} pts · {e.pg}V {e.pe}E {e.pp}D · {e.gf}-{e.gc}
-                </p>
-                <div className="flex items-center gap-3 mt-1.5">
-                  <Forma forma={e.forma} />
-                  {nostres.map(p => {
-                    const { meus, seus, r } = resultat(p, nosaltres.slug);
-                    return <span key={p.id} className={`text-[11px] font-bold px-1.5 rounded ${FONS[r]} ${COLOR[r]}`}>J{p.jornada} {meus}-{seus}</span>;
-                  })}
-                </div>
-              </div>
-              <span className="text-gray-600 text-lg">›</span>
-            </button>
-          );
+            <li key={e.slug}><button type="button" onClick={() => goTo('/rivals/' + e.slug)} className="group w-full min-h-[96px] py-3 border-t border-ratlla flex items-center gap-4 text-left hover:bg-ink-850 transition-colors">
+              <Escut equip={e} size={60}/>
+              <span className="flex-1 min-w-0"><b className="block font-display text-3xl leading-none truncate">{e.nom}</b><span className="block text-sorra mt-1">{ordinal(e.pos)}, {e.pts} punts <Forma forma={e.forma} className="ml-1.5"/></span></span>
+              <span className="text-right leading-none">{nostres.map(p => { const x = vist(p, nos.slug); return <span key={p.id} className={`block font-display font-bold text-2xl tabular-nums ${COLOR_R[x.r]}`}>{x.m}–{x.s}</span>; })}{!nostres.length && <span className="text-pols">per jugar</span>}</span>
+              <ChevronRight className="w-5 h-5 text-pols transition-transform group-hover:translate-x-0.5"/></button></li>);
         })}
-      </div>
-      <p className="text-xs text-gray-700 text-center">Els requadres de colors són els nostres resultats contra ells.</p>
+      </ul>
+      <p className="text-pols mt-5">Els marcadors de la dreta són els nostres partits contra ells.</p>
     </div>
   );
 }
 
-function FitxaRival({ R, equip, db }) {
-  const perSlug = Object.fromEntries(R.equips.map(e => [e.slug, e]));
-  const nosaltres = R.equips.find(e => e.nosaltres);
-  const seus = R.partits.filter(p => p.a === equip.slug || p.b === equip.slug).sort((a, b) => b.jornada - a.jornada);
-  const contraNosaltres = seus.filter(p => p.a === nosaltres?.slug || p.b === nosaltres?.slug);
-  const ara = new Date();
-  const proper = (db.calendar || []).find(c => new Date(c.date) > ara && norm(c.opponent) === norm(equip.nom));
-  const pj = equip.pj || 1;
-
+// La prèvia: el que l'acta diu d'ells, posat per preparar el partit
+function Fitxa({ R, slug, db }) {
+  const P = useMemo(() => previa(R, slug), [R, slug]), { eq, nos } = P;
+  const next = (db.calendar || []).find(c => new Date(c.date) > new Date() && equipPerNom(R, c.opponent)?.slug === slug), q = next && quan(next.date);
+  const pj = eq.pj || 1, G = eq.golejadors || [], perSlug = Object.fromEntries(R.equips.map(e => [e.slug, e]));
+  const pc = (v, t) => Math.round((v / (t || 1)) * 100), maxT = Math.max(1, ...P.trams.flatMap(t => [t.fa, t.rep]));
+  const claus = [
+    P.tot.rep > 4 && <>Encaixen més entre el minut <b className="text-gold">{nomTram(P.fluix)}</b>: {pc(P.trams[P.fluix].rep, P.tot.rep)} de cada 100 gols els reben allà.</>,
+    P.tot.fa > 4 && <>Quan més marquen: <b className="text-gold">{P.trams.map((t, i) => t.fa === P.trams[P.fort].fa ? nomTram(i) : null).filter(Boolean).join(' i ')}</b>.</>,
+    G[0] && <><b className="text-gold">{G[0].nom}</b> fa {pc(G[0].gols, eq.gf)} de cada 100 gols seus{G[1] ? `; amb ${G[1].nom}, ${pc(G[0].gols + G[1].gols, eq.gf)}` : ''}.</>,
+  ].filter(Boolean);
   return (
-    <div className="space-y-6 animate-fade-in">
-      <button onClick={() => goTo('/rivals')} className="text-gray-500 hover:text-white text-sm">‹ Rivals</button>
-
-      {/* Capçalera */}
-      <div className="bg-[#1a1a1a] border border-white/5 rounded-2xl p-5 flex items-center gap-5"
-        style={equip.color ? { boxShadow: `inset 4px 0 0 ${equip.color}` } : undefined}>
-        <Escut equip={equip} size={84} />
-        <div className="min-w-0">
-          <h2 className="text-2xl sm:text-3xl font-black text-white leading-tight">{equip.nom}</h2>
-          <p className="text-gray-400 text-sm mt-1">
-            <span className="text-[#E5C07B] font-black">{equip.pos}r</span> · {equip.pts} punts · {equip.pj} partits
-          </p>
-          <div className="mt-2"><Forma forma={equip.forma} /></div>
-        </div>
-      </div>
-
-      {/* Xifres */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          ['Victòries', `${equip.pg}`, `${equip.pe} empats · ${equip.pp} derrotes`],
-          ['Gols a favor', (equip.gf / pj).toFixed(1), 'per partit'],
-          ['Gols en contra', (equip.gc / pj).toFixed(1), 'per partit'],
-          ['Diferència', `${equip.gf - equip.gc > 0 ? '+' : ''}${equip.gf - equip.gc}`, `${equip.gf}-${equip.gc}`],
-        ].map(([t, v, s]) => (
-          <div key={t} className="bg-[#1a1a1a] border border-white/5 rounded-2xl p-4">
-            <p className="text-gray-500 text-xs">{t}</p>
-            <p className="text-white text-2xl font-black mt-1">{v}</p>
-            <p className="text-gray-600 text-[11px]">{s}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Contra nosaltres */}
-      <section className="bg-[#1a1a1a] border border-white/5 rounded-2xl p-4">
-        <h3 className="text-white font-bold mb-3">Contra nosaltres</h3>
-        {contraNosaltres.length === 0 && !proper && <p className="text-gray-600 text-sm">Encara no hi hem jugat.</p>}
-        <div className="space-y-2">
-          {contraNosaltres.map(p => {
-            const { meus, seus: ells, r } = resultat(p, nosaltres.slug);
-            return (
-              <div key={p.id} className={`flex items-center gap-3 rounded-xl px-3 py-2 ${FONS[r]}`}>
-                <span className="text-gray-500 text-xs w-16">J{p.jornada} · {dataCurta(p.data)}</span>
-                <span className={`font-black ${COLOR[r]}`}>{r === 'V' ? 'Guanyem' : r === 'D' ? 'Perdem' : 'Empat'} {meus}-{ells}</span>
-              </div>
-            );
-          })}
-          {proper && (
-            <div className="flex items-center gap-3 rounded-xl px-3 py-2 border border-[#E5C07B]/30">
-              <span className="text-gray-500 text-xs w-16">{proper.jornada.replace('Jornada ', 'J')}</span>
-              <span className="text-[#E5C07B] font-bold">Pròxim: {proper.dateLabel}</span>
-            </div>
-          )}
-        </div>
+    <div>
+      <Tornar to="/rivals">Rivals</Tornar>
+      <section className="relative overflow-hidden -mx-4 md:mx-0 mt-2 md:rounded-2xl bg-ink-950 px-4 md:px-12 py-9 md:py-12">
+        <Ratlles className="absolute inset-x-0 bottom-0 h-full md:[--w:44px]"/><div className="absolute inset-0 bg-ink-950/45"/>
+        <div className="relative flex flex-col md:flex-row md:items-center gap-6 md:gap-12"><Escut equip={eq} size={130} className="md:!w-[190px] md:!h-[190px]"/>
+          <div><p className="text-lg">{q ? <><b className="text-gold">{q.falta}</b>, {q.dia} {q.num} {q.mes} a les {q.hora}</> : `${ordinal(eq.pos)} de la lliga`}</p>
+            <h1 className="font-display font-black uppercase text-[clamp(3.5rem,17vw,8rem)] md:text-8xl leading-[0.84] mt-2 text-balance">{eq.nom}</h1>
+            <p className="mt-3 text-[17px]">{q && `${ordinal(eq.pos)}, `}{eq.pts} punts en {eq.pj} partits <Forma forma={eq.forma} className="ml-2 text-xl"/></p></div></div>
       </section>
 
-      <div className="grid grid-cols-1 md:grid-cols-[1fr_280px] gap-6 items-start">
-        {/* Tots els seus partits */}
-        <section className="bg-[#1a1a1a] border border-white/5 rounded-2xl p-4">
-          <h3 className="text-white font-bold mb-3">Els seus partits</h3>
-          <div className="divide-y divide-white/5">
-            {seus.map(p => {
-              const altre = perSlug[p.a === equip.slug ? p.b : p.a];
-              const { meus, seus: ells, r } = resultat(p, equip.slug);
-              return (
-                <button key={p.id} onClick={() => altre.nosaltres || goTo('/rivals/' + altre.slug)}
-                  className="w-full flex items-center gap-3 py-2.5 text-left hover:bg-white/[0.02] rounded-lg px-1">
-                  <span className="text-gray-600 text-xs w-8 shrink-0">J{p.jornada}</span>
-                  <Escut equip={altre} size={26} />
-                  <span className={`flex-1 truncate text-sm ${altre.nosaltres ? 'text-[#E5C07B] font-bold' : 'text-gray-300'}`}>
-                    {p.a === equip.slug ? 'vs' : 'a'} {altre.nom}
-                  </span>
-                  <span className={`w-12 text-center text-xs font-black rounded-md py-0.5 ${FONS[r]} ${COLOR[r]}`}>{meus}-{ells}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+      <div className="grid md:grid-cols-2 gap-x-14 gap-y-12 mt-10 items-start">
+        {claus.length > 0 && <section><H2>Què sabem d'ells</H2><ul className="text-lg leading-snug">{claus.map((c, i) => <li key={i} className="py-3.5 border-t border-ratlla">{c}</li>)}</ul></section>}
+        <section><H2>Contra nosaltres</H2>
+          {P.cara.length ? <ul>{P.cara.map(p => { const x = vist(p, nos.slug), m = db.matches.find(y => y.jornada === `Jornada ${p.jornada}`); const T = m ? 'button' : 'div'; return (
+            <li key={p.id}><T {...(m ? { type: 'button', onClick: () => goTo('/partit/' + m.id) } : {})} className="w-full py-3 border-t border-ratlla flex items-center gap-5 text-left"><span className={`font-display font-black text-6xl leading-none tabular-nums ${COLOR_R[x.r]}`}>{x.m}–{x.s}</span><span className="flex-1"><b>{PARAULA[x.r]}</b><span className="block text-sorra">Jornada {p.jornada}</span></span>{m && <ChevronRight className="w-5 h-5 text-pols"/>}</T></li>); })}</ul>
+            : <p className="py-3.5 border-t border-ratlla text-sorra text-lg">Encara no hi hem jugat.</p>}</section>
 
-        {/* Golejadors */}
-        <section className="bg-[#1a1a1a] border border-white/5 rounded-2xl p-4">
-          <h3 className="text-white font-bold mb-1">Qui marca</h3>
-          <p className="text-gray-600 text-xs mb-3">Els que més vigilar</p>
-          {equip.golejadors.length === 0 && <p className="text-gray-600 text-sm">Sense gols apuntats.</p>}
-          <div className="space-y-2.5">
-            {equip.golejadors.map((g, i) => (
-              <div key={g.nom} className="flex items-center gap-3">
-                <span className={`w-5 text-sm font-black ${i === 0 ? 'text-[#E5C07B]' : 'text-gray-600'}`}>{i + 1}</span>
-                <span className="flex-1 text-sm text-white truncate">{g.nom}</span>
-                <span className="text-white font-black">{g.gols}</span>
-                <span className="text-gray-600 text-[11px] w-16 text-right">en {g.partits} part.</span>
-              </div>
-            ))}
-          </div>
-        </section>
+        {P.tot.fa + P.tot.rep > 8 && <section className="md:col-span-2"><H2>Quan marquen i quan encaixen</H2>
+          <div className="flex gap-5 text-sorra mb-5"><span className="flex items-center gap-2"><i className="w-3 h-3 bg-garnet rounded-sm"/>Marquen</span><span className="flex items-center gap-2"><i className="w-3 h-3 bg-gold rounded-sm"/>Encaixen</span></div>
+          <div className="grid grid-cols-5 gap-2 md:gap-6">{P.trams.map((t, i) => <div key={i}>
+            <div className="h-40 flex items-end gap-1 md:gap-2 border-b border-crema/30">{[['fa', 'bg-garnet'], ['rep', 'bg-gold']].map(([k, c]) => <div key={k} className="flex-1 flex flex-col justify-end text-center h-full"><span className="font-display font-bold text-xl tabular-nums leading-none mb-1">{t[k]}</span><span className={`${c} rounded-t-sm`} style={{ height: `${(t[k] / maxT) * 78}%` }}/></div>)}</div>
+            <p className="text-center text-sm md:text-base text-sorra mt-2 tabular-nums">{nomTram(i)}'</p></div>)}</div></section>}
+
+        <section><H2>Qui marca</H2>{G.length ? <ol>{G.map(g => (
+          <li key={g.nom} className="grid grid-cols-[1fr_auto] items-center min-h-[52px] border-t border-ratlla"><span className="font-semibold text-[17px]">{g.nom}<span className="text-pols font-normal"> en {g.partits} {g.partits === 1 ? 'partit' : 'partits'}</span></span><b className="font-display text-3xl tabular-nums">{g.gols}</b></li>))}</ol> : <p className="text-sorra">Sense gols a les actes.</p>}
+          <p className="text-sorra mt-4">Fan {coma(eq.gf / pj)} gols per partit i n'encaixen {coma(eq.gc / pj)}.</p></section>
+        <section><H2>Els seus partits</H2><ul>{[...P.jugats].reverse().map(p => { const altre = perSlug[p.a === slug ? p.b : p.a], x = vist(p, slug); return (
+          <li key={p.id}><button type="button" onClick={() => goTo(altre.nosaltres ? '/classificacio' : '/rivals/' + altre.slug)} className="w-full min-h-[52px] border-t border-ratlla grid grid-cols-[2.5rem_2rem_minmax(0,1fr)_auto] items-center gap-2 text-left hover:bg-ink-850">
+            <span className="text-pols">J{p.jornada}</span><Escut equip={altre} size={26}/><span className={`truncate font-semibold ${altre.nosaltres ? 'text-gold' : ''}`}>{altre.nom}</span><b className={`font-display text-2xl tabular-nums ${x.r === 'D' ? 'text-pols' : ''}`}>{x.m}–{x.s}</b></button></li>); })}</ul></section>
       </div>
     </div>
   );

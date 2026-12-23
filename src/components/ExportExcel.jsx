@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Download } from 'lucide-react';
 // xlsx pesa ~300 kB: es carrega en prémer el botó, no en obrir el dashboard
 let XLSX = null;
 const loadXLSX = async () => (XLSX ??= await import('xlsx'));
@@ -557,12 +558,10 @@ export default function ExportExcelButton() {
   };
   return (
     <button onClick={handleExport} disabled={loading}
-      className="flex items-center gap-2 px-4 py-2 rounded-xl border border-emerald-500/30
-        bg-emerald-500/10 text-emerald-400 text-sm font-bold hover:bg-emerald-500/20
-        transition-all disabled:opacity-50">
+      className="shrink-0 inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg bg-ink-800 text-crema font-semibold hover:bg-ink-700 transition-colors disabled:opacity-50">
       {loading
-        ? <><svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>Generant...</>
-        : <>📊 Exportar Excel</>
+        ? <><svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>Generant…</>
+        : <><Download className="w-[18px] h-[18px]"/>Excel</>
       }
     </button>
   );
