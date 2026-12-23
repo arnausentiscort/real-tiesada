@@ -26,7 +26,7 @@ function AnimatedScore({ home, away, resultColor }) {
       setDisplayHome(h);
       setDisplayAway(a);
       if (h >= home && a >= away) { clearInterval(interval); setDone(true); }
-    }, 350);
+    }, Math.min(350, 1800 / (home + away)));
     return () => clearInterval(interval);
   }, [home, away]);
 

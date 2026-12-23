@@ -72,12 +72,13 @@ export default function Compare({ a, b }) {
     const per50 = v => (camp >= 60 * 50 ? (v * 3000) / camp : null);
     const g = val(stats.topScorers, p.name), as = val(stats.topAssists, p.name);
     const isGK = p.position === 'Porter';
+    const ambMinuts = isGK ? 0 : playerForm(db, p.name, format, false).reduce((s, r) => s + (r.senseMinuts ? 0 : r.gols + r.ass), 0);
     const sv = val(stats.saves, p.name), gc = val(stats.goalsAgainstGK, p.name);
     const ex = buildRatings(db)[p.name]?.rating != null ? buildRatings(db)[p.name].explica : null;
     return {
       nota: calcRating(p, ratingStats(stats), db), min: (camp + porter) / 60, g, as,
       xuts: val(stats.shotsTotal, p.name), porta: val(stats.shotsOnTarget, p.name), kp: val(stats.keyPasses, p.name),
-      ga50: isGK ? null : per50(g + as), atac: ex?.notes.atac ?? null, defensa: ex?.defensaApuntada ? ex.notes.defensa : null,
+      ga50: isGK ? null : per50(ambMinuts), atac: ex?.notes.atac ?? null, defensa: ex?.defensaApuntada ? ex.notes.defensa : null,
       gf50: isGK ? null : per50(val(stats.goalsFor, p.name)), gc50: isGK ? null : per50(val(stats.goalsAgainst, p.name)),
       sv: isGK ? sv : null, pct: isGK && sv + gc > 0 ? (100 * sv) / (sv + gc) : null,
       gcp: isGK && porter > 0 ? (gc * 3000) / porter : null,

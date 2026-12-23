@@ -30,9 +30,11 @@ export function buildRatings(db, format) {
   let hiHaDefensa = false;
 
   for (const m of db.matches) {
+    const { totals } = calcMatchStats(m, format);
+    // Partit acabat d'importar, sense canvis apuntats: no compta fins que hi hagi minuts
+    if (!Object.values(totals).some(s => s > 0)) continue;
     const hasDef = Object.keys(m.defense || {}).length > 0;
     if (hasDef) hiHaDefensa = true;
-    const { totals } = calcMatchStats(m, format);
     for (const n of names) {
       const mn = (totals[n] || 0) / 60;
       R[n].min += mn;

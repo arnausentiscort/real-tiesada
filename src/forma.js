@@ -24,10 +24,11 @@ export const playerForm = (db, name, format, isGK) => db.matches.map(match => {
   const { totals } = calcMatchStats(match, format);
   const gkSecs = (calcGoalkeeperStints(match, format)[name] || []).reduce((a, s) => a + s.end - s.start + (s.bonus || 0), 0);
   const goals = match.events?.goals || [];
+  const senseMinuts = !Object.values(totals).some(s => s > 0);
   if (isGK) {
     const saves = match.savesManual?.[name] || 0;
     const ga = goals.filter(g => g.type === 'contra' && g.goalkeeper === name).length;
-    return { match, secs: gkSecs, saves, ga, valor: gkSecs > 0 && saves > 0 ? (saves / (saves + ga)) * 100 : null };
+    return { match, secs: gkSecs, senseMinuts, saves, ga, valor: gkSecs > 0 && saves > 0 ? (saves / (saves + ga)) * 100 : null };
   }
   const secs = totals[name] || 0;
   const gols = goals.filter(g => g.type === 'favor' && g.scorer === name).length;
@@ -37,7 +38,7 @@ export const playerForm = (db, name, format, isGK) => db.matches.map(match => {
   const kp = (match.keyPasses?.[name] || []).length;
   const played = secs > 0 || gols + ass + shots.length + kp > 0;
   return {
-    match, secs, gols, ass, xuts: shots.length, kp, parcial: !noted(match),
+    match, secs, senseMinuts, gols, ass, xuts: shots.length, kp, parcial: !noted(match),
     valor: played ? gols * A.gol + ass * A.assist + porta * A.xutPorta + (shots.length - porta) * A.xutFora + kp * A.passClau : null,
   };
 });

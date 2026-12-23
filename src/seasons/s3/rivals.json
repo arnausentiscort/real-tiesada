@@ -1,6 +1,6 @@
 {
- "actualitzat": "2026-12-21",
- "jornada": 13,
+ "actualitzat": "2026-12-23",
+ "jornada": 14,
  "equips": [
   {
    "id": 32162,
@@ -10,13 +10,13 @@
    "color": "#000000",
    "nosaltres": false,
    "pos": 1,
-   "pj": 11,
-   "pg": 11,
+   "pj": 12,
+   "pg": 12,
    "pe": 0,
    "pp": 0,
-   "gf": 74,
-   "gc": 37,
-   "pts": 33,
+   "gf": 88,
+   "gc": 40,
+   "pts": 36,
    "forma": [
     "V",
     "V",
@@ -32,13 +32,13 @@
     },
     {
      "nom": "Brais M.",
-     "gols": 14,
-     "partits": 9
+     "gols": 15,
+     "partits": 10
     },
     {
      "nom": "Lorenzo C.",
-     "gols": 9,
-     "partits": 7
+     "gols": 10,
+     "partits": 8
     },
     {
      "nom": "Francisco M.",
@@ -46,9 +46,9 @@
      "partits": 6
     },
     {
-     "nom": "Jorge D.",
-     "gols": 3,
-     "partits": 2
+     "nom": "Alvaro M.",
+     "gols": 8,
+     "partits": 4
     }
    ]
   },
@@ -60,25 +60,25 @@
    "color": "#00ff00",
    "nosaltres": false,
    "pos": 2,
-   "pj": 10,
+   "pj": 11,
    "pg": 7,
    "pe": 1,
-   "pp": 2,
-   "gf": 63,
-   "gc": 44,
+   "pp": 3,
+   "gf": 68,
+   "gc": 52,
    "pts": 22,
    "forma": [
-    "V",
     "D",
     "V",
     "D",
-    "V"
+    "V",
+    "D"
    ],
    "golejadors": [
     {
      "nom": "Ivan V.",
-     "gols": 15,
-     "partits": 8
+     "gols": 18,
+     "partits": 9
     },
     {
      "nom": "Jose Manuel F.",
@@ -87,8 +87,8 @@
     },
     {
      "nom": "Eric M.",
-     "gols": 8,
-     "partits": 5
+     "gols": 10,
+     "partits": 6
     },
     {
      "nom": "Ruben B.",
@@ -110,15 +110,15 @@
    "color": "#e0e0e0",
    "nosaltres": false,
    "pos": 3,
-   "pj": 10,
-   "pg": 6,
+   "pj": 11,
+   "pg": 7,
    "pe": 0,
    "pp": 4,
-   "gf": 58,
+   "gf": 62,
    "gc": 52,
-   "pts": 18,
+   "pts": 21,
    "forma": [
-    "D",
+    "V",
     "V",
     "V",
     "V",
@@ -127,13 +127,13 @@
    "golejadors": [
     {
      "nom": "Marc P.",
-     "gols": 15,
-     "partits": 9
+     "gols": 16,
+     "partits": 10
     },
     {
      "nom": "Antonio S.",
-     "gols": 6,
-     "partits": 6
+     "gols": 7,
+     "partits": 7
     },
     {
      "nom": "Vicente G.",
@@ -160,35 +160,35 @@
    "color": "#00ff00",
    "nosaltres": false,
    "pos": 4,
-   "pj": 11,
-   "pg": 5,
+   "pj": 12,
+   "pg": 6,
    "pe": 1,
    "pp": 5,
-   "gf": 53,
-   "gc": 52,
-   "pts": 16,
+   "gf": 61,
+   "gc": 57,
+   "pts": 19,
    "forma": [
-    "E",
     "V",
     "D",
     "D",
-    "D"
+    "D",
+    "V"
    ],
    "golejadors": [
     {
      "nom": "David H.",
-     "gols": 19,
-     "partits": 9
+     "gols": 22,
+     "partits": 10
     },
     {
      "nom": "Daniel I.",
-     "gols": 8,
-     "partits": 3
+     "gols": 12,
+     "partits": 4
     },
     {
      "nom": "Marc B.",
-     "gols": 8,
-     "partits": 3
+     "gols": 9,
+     "partits": 4
     },
     {
      "nom": "Sergi B.",
@@ -210,25 +210,25 @@
    "color": null,
    "nosaltres": false,
    "pos": 5,
-   "pj": 10,
+   "pj": 11,
    "pg": 5,
    "pe": 1,
-   "pp": 4,
-   "gf": 51,
-   "gc": 51,
+   "pp": 5,
+   "gf": 52,
+   "gc": 64,
    "pts": 16,
    "forma": [
-    "D",
     "E",
     "V",
+    "D",
     "D",
     "D"
    ],
    "golejadors": [
     {
      "nom": "Robert C.",
-     "gols": 12,
-     "partits": 6
+     "gols": 13,
+     "partits": 7
     },
     {
      "nom": "Ferran P.",
@@ -260,16 +260,16 @@
    "color": "#00ffff",
    "nosaltres": false,
    "pos": 6,
-   "pj": 11,
-   "pg": 4,
+   "pj": 12,
+   "pg": 5,
    "pe": 0,
    "pp": 7,
-   "gf": 58,
-   "gc": 54,
-   "pts": 12,
+   "gf": 71,
+   "gc": 55,
+   "pts": 15,
    "forma": [
     "D",
-    "D",
+    "V",
     "V",
     "V",
     "V"
@@ -277,13 +277,13 @@
    "golejadors": [
     {
      "nom": "Matias L.",
-     "gols": 25,
-     "partits": 9
+     "gols": 29,
+     "partits": 10
     },
     {
      "nom": "Mirko L.",
-     "gols": 18,
-     "partits": 10
+     "gols": 21,
+     "partits": 11
     },
     {
      "nom": "Franco I.",
@@ -292,12 +292,12 @@
     },
     {
      "nom": "Izan V.",
-     "gols": 3,
-     "partits": 2
+     "gols": 4,
+     "partits": 3
     },
     {
-     "nom": "Facundo A.",
-     "gols": 1,
+     "nom": "Moaad B.",
+     "gols": 4,
      "partits": 1
     }
    ]
@@ -360,17 +360,17 @@
    "color": "#e6dada",
    "nosaltres": false,
    "pos": 8,
-   "pj": 11,
+   "pj": 12,
    "pg": 2,
    "pe": 2,
-   "pp": 7,
+   "pp": 8,
    "gf": 45,
-   "gc": 63,
+   "gc": 67,
    "pts": 8,
    "forma": [
     "D",
-    "D",
     "E",
+    "D",
     "D",
     "D"
    ],
@@ -410,30 +410,30 @@
    "color": "#000000",
    "nosaltres": true,
    "pos": 9,
-   "pj": 11,
+   "pj": 12,
    "pg": 2,
    "pe": 1,
-   "pp": 8,
-   "gf": 45,
-   "gc": 57,
+   "pp": 9,
+   "gf": 48,
+   "gc": 71,
    "pts": 7,
    "forma": [
-    "D",
     "V",
     "D",
     "E",
-    "V"
+    "V",
+    "D"
    ],
    "golejadors": [
     {
      "nom": "Marti C.",
-     "gols": 14,
-     "partits": 7
+     "gols": 15,
+     "partits": 8
     },
     {
      "nom": "Sergi M.",
-     "gols": 10,
-     "partits": 5
+     "gols": 11,
+     "partits": 6
     },
     {
      "nom": "Chengzhi L.",
@@ -3388,6 +3388,290 @@
      "min": 46,
      "equip": "pozito-murcia",
      "nom": "Marc P."
+    }
+   ]
+  },
+  {
+   "id": 394092,
+   "jornada": 14,
+   "data": "2026-12-22 20:15:00",
+   "a": "inafumaybeben",
+   "b": "real-tiesada",
+   "ga": 14,
+   "gb": 3,
+   "gols": [
+    {
+     "min": 1,
+     "equip": "inafumaybeben",
+     "nom": "Alvaro M."
+    },
+    {
+     "min": 4,
+     "equip": "inafumaybeben",
+     "nom": "Alvaro M."
+    },
+    {
+     "min": 5,
+     "equip": "inafumaybeben",
+     "nom": "Lorenzo C."
+    },
+    {
+     "min": 13,
+     "equip": "inafumaybeben",
+     "nom": "Alejandro P."
+    },
+    {
+     "min": 18,
+     "equip": "inafumaybeben",
+     "nom": "Alejandro P."
+    },
+    {
+     "min": 21,
+     "equip": "real-tiesada",
+     "nom": "Marti C."
+    },
+    {
+     "min": 22,
+     "equip": "inafumaybeben",
+     "nom": "Alejandro P."
+    },
+    {
+     "min": 24,
+     "equip": "real-tiesada",
+     "nom": "Prov"
+    },
+    {
+     "min": 30,
+     "equip": "inafumaybeben",
+     "nom": "Alejandro P."
+    },
+    {
+     "min": 32,
+     "equip": "inafumaybeben",
+     "nom": "Alvaro M."
+    },
+    {
+     "min": 36,
+     "equip": "inafumaybeben",
+     "nom": "Alejandro P."
+    },
+    {
+     "min": 38,
+     "equip": "inafumaybeben",
+     "nom": "Alvaro M."
+    },
+    {
+     "min": 41,
+     "equip": "inafumaybeben",
+     "nom": "Bosco P."
+    },
+    {
+     "min": 43,
+     "equip": "inafumaybeben",
+     "nom": "Alvaro M."
+    },
+    {
+     "min": 45,
+     "equip": "inafumaybeben",
+     "nom": "Alejandro P."
+    },
+    {
+     "min": 45,
+     "equip": "real-tiesada",
+     "nom": "Sergi M."
+    },
+    {
+     "min": 47,
+     "equip": "inafumaybeben",
+     "nom": "Brais M."
+    }
+   ]
+  },
+  {
+   "id": 394121,
+   "jornada": 14,
+   "data": "2026-12-22 21:10:00",
+   "a": "josefas-fc",
+   "b": "polanco-fc",
+   "ga": 5,
+   "gb": 8,
+   "gols": [
+    {
+     "min": 6,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 9,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 11,
+     "equip": "polanco-fc",
+     "nom": "Daniel I."
+    },
+    {
+     "min": 15,
+     "equip": "josefas-fc",
+     "nom": "Eric M."
+    },
+    {
+     "min": 15,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    },
+    {
+     "min": 27,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    },
+    {
+     "min": 31,
+     "equip": "josefas-fc",
+     "nom": "Eric M."
+    },
+    {
+     "min": 35,
+     "equip": "polanco-fc",
+     "nom": "David H."
+    },
+    {
+     "min": 39,
+     "equip": "josefas-fc",
+     "nom": "Ivan V."
+    },
+    {
+     "min": 43,
+     "equip": "polanco-fc",
+     "nom": "Daniel I."
+    },
+    {
+     "min": 46,
+     "equip": "polanco-fc",
+     "nom": "Daniel I."
+    },
+    {
+     "min": 47,
+     "equip": "polanco-fc",
+     "nom": "Daniel I."
+    },
+    {
+     "min": 49,
+     "equip": "polanco-fc",
+     "nom": "Marc B."
+    }
+   ]
+  },
+  {
+   "id": 394150,
+   "jornada": 14,
+   "data": "2026-12-22 22:05:00",
+   "a": "pozito-murcia",
+   "b": "star-warros-fc",
+   "ga": 4,
+   "gb": 0,
+   "gols": [
+    {
+     "min": 9,
+     "equip": "pozito-murcia",
+     "nom": "Marc P."
+    },
+    {
+     "min": 15,
+     "equip": "pozito-murcia",
+     "nom": "Prov"
+    },
+    {
+     "min": 17,
+     "equip": "pozito-murcia",
+     "nom": "Antonio S."
+    },
+    {
+     "min": 28,
+     "equip": "pozito-murcia",
+     "nom": "Marc C."
+    }
+   ]
+  },
+  {
+   "id": 394174,
+   "jornada": 14,
+   "data": "2026-12-22 23:00:00",
+   "a": "fc-lucky",
+   "b": "fc-manguito",
+   "ga": 13,
+   "gb": 1,
+   "gols": [
+    {
+     "min": 0,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 3,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 5,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 15,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 21,
+     "equip": "fc-lucky",
+     "nom": "Moaad B."
+    },
+    {
+     "min": 25,
+     "equip": "fc-lucky",
+     "nom": "Agustin U."
+    },
+    {
+     "min": 28,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 31,
+     "equip": "fc-manguito",
+     "nom": "Robert C."
+    },
+    {
+     "min": 35,
+     "equip": "fc-lucky",
+     "nom": "Moaad B."
+    },
+    {
+     "min": 38,
+     "equip": "fc-lucky",
+     "nom": "Mirko L."
+    },
+    {
+     "min": 39,
+     "equip": "fc-lucky",
+     "nom": "Izan V."
+    },
+    {
+     "min": 42,
+     "equip": "fc-lucky",
+     "nom": "Moaad B."
+    },
+    {
+     "min": 45,
+     "equip": "fc-lucky",
+     "nom": "Matias L."
+    },
+    {
+     "min": 47,
+     "equip": "fc-lucky",
+     "nom": "Moaad B."
     }
    ]
   }

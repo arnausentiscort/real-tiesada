@@ -15,6 +15,7 @@ import j9GolaSecaFc from './matches/j9-gola-seca-fc.js';
 import j10PolancoFc from './matches/j10-polanco-fc.js';
 import j11StarWarrosFc from './matches/j11-star-warros-fc.js';
 import j12FcManguito from './matches/j12-fc-manguito.js';
+import j14Inafumaybeben from './matches/j14-inafumaybeben.js';
 import { normDefenseMatch } from '../../defensa.js';
 // Rivals: classificació, tots els partits de la lliga, escuts i golejadors (`npm run rivals`)
 import RIVALS from './rivals.json';
@@ -49,17 +50,17 @@ export const DATABASE_S3 = {
     { date: "2027-02-02T23:00:00", dateLabel: "02 Feb · 23:00h", jornada: "Jornada 18", opponent: "Gola Seca FC",    location: "Velòdrom F7", isHome: false },
   ],
 
-  // Actualitzada a la jornada 12 amb `npm run importar` (font: apuntamelo.com; la forma, els últims 5)
+  // Actualitzada a la jornada 14 amb `npm run importar` (font: apuntamelo.com; la forma, els últims 5)
   classification: [
-    { pos: 1, equipo: 'Inafumaybeben',   pj: 10, pg: 10, pe: 0, pp: 0, gf: 67, gc: 32, pts: 30,  forma: ['V','V','V','V','V'], esNosaltres: false },
-    { pos: 2, equipo: 'Josefas FC',      pj: 9, pg: 6, pe: 1, pp: 2, gf: 56, gc: 39, pts: 19,  forma: ['V','V','D','V','D'], esNosaltres: false },
-    { pos: 3, equipo: 'Polanco FC',      pj: 10, pg: 5, pe: 1, pp: 4, gf: 50, gc: 48, pts: 16,  forma: ['V','E','V','D','D'], esNosaltres: false },
-    { pos: 4, equipo: 'FC Manguito',     pj: 9, pg: 5, pe: 1, pp: 3, gf: 46, gc: 44, pts: 16,  forma: ['D','D','E','V','D'], esNosaltres: false },
-    { pos: 5, equipo: 'Pozito Murcia',   pj: 9, pg: 5, pe: 0, pp: 4, gf: 54, gc: 49, pts: 15,  forma: ['V','D','V','V','V'], esNosaltres: false },
-    { pos: 6, equipo: 'FC Lucky',        pj: 10, pg: 3, pe: 0, pp: 7, gf: 52, gc: 50, pts: 9,   forma: ['D','D','D','V','V'], esNosaltres: false },
-    { pos: 7, equipo: 'Gola Seca FC',    pj: 10, pg: 3, pe: 0, pp: 7, gf: 33, gc: 68, pts: 9,   forma: ['V','D','D','D','D'], esNosaltres: false },
-    { pos: 8, equipo: 'Star Warros FC',  pj: 10, pg: 2, pe: 2, pp: 6, gf: 41, gc: 57, pts: 8,   forma: ['V','D','D','E','D'], esNosaltres: false },
-    { pos: 9, equipo: 'Real Tiesada',    pj: 11, pg: 2, pe: 1, pp: 8, gf: 45, gc: 57, pts: 7,   forma: ['D','V','D','E','V'], esNosaltres: true  },
+    { pos: 1, equipo: 'Inafumaybeben',   pj: 12, pg: 12, pe: 0, pp: 0, gf: 88, gc: 40, pts: 36,  forma: ['V','V','V','V','V'], esNosaltres: false },
+    { pos: 2, equipo: 'Josefas FC',      pj: 11, pg: 7, pe: 1, pp: 3, gf: 68, gc: 52, pts: 22,  forma: ['D','V','D','V','D'], esNosaltres: false },
+    { pos: 3, equipo: 'Pozito Murcia',   pj: 11, pg: 7, pe: 0, pp: 4, gf: 62, gc: 52, pts: 21,  forma: ['V','V','V','V','V'], esNosaltres: false },
+    { pos: 4, equipo: 'Polanco FC',      pj: 12, pg: 6, pe: 1, pp: 5, gf: 61, gc: 57, pts: 19,  forma: ['V','D','D','D','V'], esNosaltres: false },
+    { pos: 5, equipo: 'FC Manguito',     pj: 11, pg: 5, pe: 1, pp: 5, gf: 52, gc: 64, pts: 16,  forma: ['E','V','D','D','D'], esNosaltres: false },
+    { pos: 6, equipo: 'FC Lucky',        pj: 12, pg: 5, pe: 0, pp: 7, gf: 71, gc: 55, pts: 15,  forma: ['D','V','V','V','V'], esNosaltres: false },
+    { pos: 7, equipo: 'Gola Seca FC',    pj: 11, pg: 3, pe: 0, pp: 8, gf: 38, gc: 75, pts: 9,   forma: ['D','D','D','D','D'], esNosaltres: false },
+    { pos: 8, equipo: 'Star Warros FC',  pj: 12, pg: 2, pe: 2, pp: 8, gf: 45, gc: 67, pts: 8,   forma: ['D','E','D','D','D'], esNosaltres: false },
+    { pos: 9, equipo: 'Real Tiesada',    pj: 12, pg: 2, pe: 1, pp: 9, gf: 48, gc: 71, pts: 7,   forma: ['V','D','E','V','D'], esNosaltres: true  },
   ],
 
   roster: [
@@ -80,5 +81,5 @@ export const DATABASE_S3 = {
     { id: 'ivan-mico',     name: 'Ivan Mico',     number: 4,    position: 'Davanter',    altPositions: ['Defensa'], status: 'actiu' },
   ],
 
-  matches: [j1Polanco, j2StarWarros, j3Manguito, j5Inafumaybeben, j6FcLucky, j7PozitoMurcia, j8JosefasFc, j9GolaSecaFc, j10PolancoFc, j11StarWarrosFc, j12FcManguito].map(normDefenseMatch),
+  matches: [j1Polanco, j2StarWarros, j3Manguito, j5Inafumaybeben, j6FcLucky, j7PozitoMurcia, j8JosefasFc, j9GolaSecaFc, j10PolancoFc, j11StarWarrosFc, j12FcManguito, j14Inafumaybeben].map(normDefenseMatch),
 };

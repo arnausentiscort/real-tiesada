@@ -6,8 +6,8 @@ import { goTo } from '../router.js';
 const plural = (n, un, molts) => `${n} ${n === 1 ? un : molts}`;
 
 export const formDetail = (r, isGK) => {
-  if (r.secs <= 0 && r.valor == null) return 'No va jugar';
-  const min = `${Math.round(r.secs / 60)} min`;
+  if (r.secs <= 0 && r.valor == null) return r.senseMinuts ? 'Canvis sense apuntar' : 'No va jugar';
+  const min = r.senseMinuts ? 'minuts sense apuntar' : `${Math.round(r.secs / 60)} min`;
   if (isGK) return r.valor == null ? `${min} · aturades sense apuntar` : `${min} · ${plural(r.saves, 'aturada', 'aturades')}, ${plural(r.ga, 'gol encaixat', 'gols encaixats')} · ${Math.round(r.valor)} %`;
   return [min, plural(r.gols, 'gol', 'gols'), plural(r.ass, 'assistència', 'assistències'),
     ...(r.parcial ? ['xuts sense apuntar'] : [plural(r.xuts, 'xut', 'xuts'), plural(r.kp, 'passe clau', 'passes clau')])].join(' · ');
