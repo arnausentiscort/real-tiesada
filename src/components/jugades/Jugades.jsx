@@ -30,7 +30,8 @@ import {
   setInfo,
   setTrim,
   syncMarks,
-  synced,
+  onSyncState,
+  setCode,
   withTrim,
 } from '../../jugades/marques.js';
 
@@ -654,7 +655,14 @@ export default function Jugades({ db, playerName, onClose }) {
   const [filterIndex, setFilterIndex] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [muted, setMuted] = useState(true);
-  const [isSynced, setIsSynced] = useState(true);
+  const [syncState, setSyncState] = useState('ok');
+  useEffect(() => onSyncState(setSyncState), []);
+  const askCode = () => {
+    const code = window.prompt('Codi per desar les marques per a tothom:');
+    if (!code?.trim()) return;
+    setCode(code);
+    syncMarks().then(setMarks);
+  };
   const [uiOn, setUiOn] = useState(true);
   const uiTimer = useRef(null);
   const poke = useCallback(() => {
@@ -750,7 +758,6 @@ export default function Jugades({ db, playerName, onClose }) {
     syncMarks().then((merged) => {
       if (!mounted) return;
       setMarks(merged);
-      setIsSynced(synced);
     });
     return () => {
       mounted = false;
@@ -975,10 +982,12 @@ export default function Jugades({ db, playerName, onClose }) {
                   ? `${Math.min(activeIndex + 1, visiblePlays.length)} / ${visiblePlays.length}`
                   : '0 / 0'}
               </div>
-              {!isSynced && (
-                <div className="flex items-center gap-1 text-[11px] text-[#E5C07B] leading-tight mt-0.5" title="Les marques i retalls no es comparteixen amb altres dispositius">
-                  <CloudOff className="w-3 h-3" /> Només en aquest navegador
-                </div>
+              {syncState !== 'ok' && (
+                <button type="button" onClick={syncState === 'codi' ? askCode : () => syncMarks().then(setMarks)}
+                  className="flex items-center gap-1 min-h-[32px] text-[11px] text-[#E5C07B] leading-tight text-left pointer-events-auto"
+                  title="Les marques i retalls no es comparteixen amb altres dispositius">
+                  <CloudOff className="w-3 h-3 shrink-0" /> Només en aquest navegador · <b className="underline">{syncState === 'codi' ? 'Posa el codi' : 'Torna-ho a provar'}</b>
+                </button>
               )}
             </div>
           </div>

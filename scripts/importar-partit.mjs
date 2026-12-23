@@ -134,7 +134,7 @@ const nomFitxer = `j${J}-${slug(rival)}.js`;
 const id = `s3-j${J}-${slug(rival)}`;
 const ident = `j${J}` + slug(rival).split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('');
 const golsCodi = gols.map(g => [
-  `      { time: "${mm(g.min)}:00", type: "${g.favor ? 'favor' : 'contra'}", ${g.favor ? `scorer: ${q(g.golejador)}, assist: ${q(g.assist)}, ` : ''}goalkeeper: "Joan Ribes",`,
+  `      { time: "${mm(g.min)}:00", type: "${g.favor ? 'favor' : 'contra'}", ${g.favor ? `scorer: ${q(g.golejador)}, assist: ${q(g.assist)}, ` : ''}goalkeeper: null,`,
   `        zone: null, shotPos: null, assistPos: null, conductPos: null, goalPos: null,`,
   `        onPitch: [], notes: ${q(g.nota)} },`,
 ].join('\n')).join('\n\n');

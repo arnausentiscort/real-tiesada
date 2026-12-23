@@ -2,6 +2,7 @@ import { supabase } from '../supabase.js';
 
 const STORAGE_KEY = 'rt:jugades:marques';
 const TABLE = 'jugades_marques';
+const CODE_KEY = 'rt:jugades:codi';
 const VALID_MARKS = new Set(['mola', 'cagada', 'malgravada', 'no']);
 const EXPORT_MARKS = new Set(['mola', 'cagada', 'malgravada']);
 
@@ -47,9 +48,27 @@ function saveLocal(marks) {
   } catch { /* sense espai: es queda en memòria */ }
 }
 
-function pushRemote(rows) {
+// Estat del desat al núvol: 'ok' | 'codi' (falta el codi o és incorrecte) | 'local' (sense connexió o error)
+let state = 'ok';
+const listeners = new Set();
+const setState = (s) => { state = s; listeners.forEach((fn) => fn(s)); };
+export const onSyncState = (fn) => { listeners.add(fn); fn(state); return () => listeners.delete(fn); };
+
+export const setCode = (code) => {
+  try { localStorage.setItem(CODE_KEY, code.trim()); } catch { /* sense espai */ }
+};
+
+async function pushRemote(rows) {
   if (!supabase || !rows.length) return;
-  Promise.resolve(supabase.from(TABLE).upsert(rows, { onConflict: 'id' })).catch(() => {});
+  try {
+    const p_codi = localStorage.getItem(CODE_KEY) || '';
+    let { error } = await supabase.rpc('jugades_desar', { p_codi, p_files: rows });
+    // Mentre la base no tingui la funció (supabase/jugades_codi.sql), es desa com sempre
+    if (error?.code === 'PGRST202') ({ error } = await supabase.from(TABLE).upsert(rows, { onConflict: 'id' }));
+    setState(!error ? 'ok' : /codi/i.test(error.message || '') ? 'codi' : 'local');
+  } catch {
+    setState('local');
+  }
 }
 
 export function loadMarks() {
@@ -61,16 +80,12 @@ export function loadMarks() {
   }
 }
 
-export let synced = false;
-
 export async function syncMarks() {
   const local = loadMarks();
-  synced = false;
   if (!supabase) return local;
   try {
     const { data, error } = await supabase.from(TABLE).select('id, mark, crop, start_s, end_s, title, kind, stars, updated_at');
-    if (error || !Array.isArray(data)) return local;
-    synced = true;
+    if (error || !Array.isArray(data)) { setState('local'); return local; }
     const merged = { ...local };
     const seen = new Set();
     const toPush = [];
@@ -86,9 +101,11 @@ export async function syncMarks() {
       if (!seen.has(id) && entry) toPush.push(toRow(id, entry));
     }
     saveLocal(merged);
-    pushRemote(toPush);
+    if (toPush.length) await pushRemote(toPush);
+    else setState('ok');
     return merged;
   } catch {
+    setState('local');
     return local;
   }
 }

@@ -269,7 +269,11 @@ const RivalToken = memo(({ pos, idx, onDown, onMove, onUp, adaptiveR }) => (
 ));
 
 // ── Component principal ───────────────────────────────────────────
-const BOARD_KEY = 'rt:pissarra:v1';
+// Una pissarra desada per a cada temporada; la v1 era una de sola per a totes i es perdia en canviar de Split
+const BOARD_KEY = 'rt:pissarra:v2:';
+const OLD_BOARD_KEY = 'rt:pissarra:v1';
+const PREV_KEY = 'rt:pissarra:abans:';
+const readBoard = key => { try { return JSON.parse(localStorage.getItem(key)) || null; } catch { return null; } };
 const SHARE_PREFIX = '#/tactica/pissarra/';
 // La pissarra de l'equip: un fitxer al repo que tothom llegeix en obrir la pissarra
 const TEAM_BOARD_PATH = 'public/pissarra.json';
@@ -291,7 +295,9 @@ function readSharedBoard() {
 }
 
 export default function TacticalBoard() {
-  const { db: DATABASE, format } = useSeason();
+  const { db: DATABASE, format, season } = useSeason();
+  const boardKey = BOARD_KEY + season.id;
+  const prevKey = PREV_KEY + season.id;
   // Els 'baixa' ja no formen part de l'equip — no surten enlloc de la
   // pissarra (alineació per defecte, banquillo ni convocatòria). Els
   // 'lesionat' sí que hi surten, amb el badge 🩹.
@@ -309,8 +315,10 @@ export default function TacticalBoard() {
   const saved = useRef(null);
   if (saved.current === null) {
     saved.current = readSharedBoard();
-    if (!saved.current) try { saved.current = JSON.parse(localStorage.getItem(BOARD_KEY)) || false; } catch { saved.current = false; }
-    if (saved.current && saved.current.mode !== format.id) saved.current = false;
+    if (saved.current && saved.current.mode !== format.id) saved.current = null;
+    const own = readBoard(boardKey) || (format.id === 'f7' ? readBoard(OLD_BOARD_KEY) : null);
+    if (saved.current && own) try { localStorage.setItem(prevKey, JSON.stringify(own)); } catch {}
+    if (!saved.current) saved.current = own?.mode === format.id ? own : false;
   }
   const sv = saved.current || {};
   const [mode, setMode] = useState(format.id);
@@ -349,8 +357,10 @@ export default function TacticalBoard() {
   const [ball, setBall] = useState(() => sv.ball || ballFor(format.id));
 
   useEffect(() => {
+    // Provar un altre format no trepitja l'alineació desada de la temporada
+    if (mode !== format.id) return;
     try {
-      localStorage.setItem(BOARD_KEY, JSON.stringify({
+      localStorage.setItem(boardKey, JSON.stringify({
         mode, formation, phase, unavailable, late, extras, showRivals, fieldPlayers, rivalPos, ball, phases: phaseMemo.current,
         teamAt: teamAt.current,
       }));
@@ -373,6 +383,13 @@ export default function TacticalBoard() {
   // Si hi ha una pissarra de l'equip més nova que l'última que vam veure, es posa
   const teamAt = useRef(sv.teamAt || 0);
   const [teamMsg, setTeamMsg] = useState(null);
+  // La que tenies abans d'obrir un enllaç o de rebre la de l'equip es pot recuperar
+  const [canUndo, setCanUndo] = useState(() => !!sv.fromLink && !!readBoard(prevKey));
+  const recoverMine = () => {
+    const own = readBoard(prevKey);
+    if (own) applyBoard(own);
+    setCanUndo(false);
+  };
   useEffect(() => {
     if (sv.fromLink) return;
     fetch(`${import.meta.env.BASE_URL}pissarra.json?t=${Date.now()}`)
@@ -380,6 +397,11 @@ export default function TacticalBoard() {
       .then(st => {
         if (!st || st.mode !== format.id || !(st.savedAt > teamAt.current)) return;
         teamAt.current = st.savedAt;
+        const own = readBoard(boardKey);
+        if (sv.fieldPlayers && own) {
+          try { localStorage.setItem(prevKey, JSON.stringify(own)); } catch {}
+          setCanUndo(true);
+        }
         applyBoard(st);
         setTeamMsg("Pissarra de l'equip actualitzada");
         setTimeout(() => setTeamMsg(null), 2500);
@@ -819,6 +841,12 @@ export default function TacticalBoard() {
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-[#1E1E1E] border border-[#E5C07B]/40 text-[#E5C07B] text-sm font-bold shadow-lg">
           📌 {teamMsg}
         </div>
+      )}
+      {canUndo && (
+        <button onClick={recoverMine}
+          className="w-full min-h-[44px] rounded-xl border border-[#E5C07B]/30 bg-[#E5C07B]/10 text-[#E5C07B] text-sm font-bold">
+          ↩ Recuperar la meva pissarra d'abans
+        </button>
       )}
       <div className="bg-[#1E1E1E] rounded-2xl border border-white/5 p-3 md:p-4">
 

@@ -89,12 +89,14 @@ El botó «Enviar al grup» comparteix `/j/<jugada>/`. **Cal tornar-lo a passar 
 
 ## Deploy complet (git + GitHub Pages)
 ```bash
-cd "c:/Users/arnau/OneDrive/Escritorio/real-tiesada/real-tiesada"
+cd "C:/Users/arnau/Projectes/real-tiesada/real-tiesada"
+git -c credential.helper= pull --rebase origin main
 git add <fitxers>
 git commit -m "descripció del canvi"
-git -c credential.helper= push https://arnausentiscort:TOKEN@github.com/arnausentiscort/real-tiesada.git main --force
-npm run deploy
+git -c credential.helper= push https://arnausentiscort:TOKEN@github.com/arnausentiscort/real-tiesada.git main
 ```
+**Mai `--force` a `main`**: l'Admin i «Pissarra de l'equip» hi pugen canvis directament i es perdrien. Primer, `pull`.
+Pujar a `main` ja publica la web sola (`.github/workflows/deploy.yml`): no cal `npm run deploy`.
 **Important**: usar sempre `git -c credential.helper=` per evitar que el gestor de credencials de Windows intercepti el token.
 
 ## URL producció

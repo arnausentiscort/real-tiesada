@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { calcGlobalStats, calcGoalkeeperStints, calcMatchStats, formatTime, parseTime } from '../utils.js';
+import { calcGlobalStats, cutBonus, calcGoalkeeperStints, calcMatchStats, formatTime, parseTime } from '../utils.js';
 import { useSeason } from '../SeasonContext.jsx';
 import { Play } from 'lucide-react';
 import { goTo } from '../router.js';
@@ -53,7 +53,7 @@ function calcPlayerDuos(db, playerName) {
       const next = subs[i + 1];
       const t1 = cur.time.split(':').map(Number).reduce((a,v,j)=>j===0?a+v*60:a+v, 0);
       const t2 = next.time.split(':').map(Number).reduce((a,v,j)=>j===0?a+v*60:a+v, 0);
-      const secs = t2 - t1;
+      const secs = t2 - t1 + cutBonus(match, t1, t2);
       if (secs <= 0) continue;
       const players = (cur.onPitch || []).filter(p => p !== cur.goalkeeper);
       if (!players.includes(playerName)) continue;
@@ -95,7 +95,7 @@ function calcRating(player, stats, db) {
   const goals    = stats.topScorers.find(([n])=>n===player.name)?.[1] || 0;
   const assists  = stats.topAssists.find(([n])=>n===player.name)?.[1] || 0;
   const minSecs  = stats.totalMinutes.find(([n])=>n===player.name)?.[1] || 0;
-  const conceded = stats.goalsAgainst.find(([n])=>n===player.name)?.[1] || 0;
+  const conceded = stats.goalsAgainstGK.find(([n])=>n===player.name)?.[1] || 0;
   const saves    = stats.saves.find(([n])=>n===player.name)?.[1] || 0;
   const gf       = stats.goalsFor.find(([n])=>n===player.name)?.[1] || 0;
   const ga       = stats.goalsAgainst.find(([n])=>n===player.name)?.[1] || 0;
@@ -180,7 +180,7 @@ function PlayerCard({ player, stats, onClick, db }) {
   const minSecs  = stats.totalMinutes.find(([n])=>n===player.name)?.[1] || 0;
   const gf       = stats.goalsFor.find(([n])=>n===player.name)?.[1] || 0;
   const ga       = stats.goalsAgainst.find(([n])=>n===player.name)?.[1] || 0;
-  const conceded = stats.goalsAgainst.find(([n])=>n===player.name)?.[1] || 0;
+  const conceded = stats.goalsAgainstGK.find(([n])=>n===player.name)?.[1] || 0;
   const saves    = stats.saves.find(([n])=>n===player.name)?.[1] || 0;
   const isGK     = player.position === 'Porter';
 
@@ -465,16 +465,6 @@ function PlayerTrend({ player, db, format }) {
 
 function PlayerProfile({ player, stats, onClose, db, format }) {
   const [activeTab, setActiveTab] = useState('stats');
-
-  // Edició jugador
-  const [editData, setEditData] = useState({
-    name:      player.name,
-    number:    player.number,
-    shirtName: player.shirtName || '',
-    position:  player._posOriginal || player.position  || 'Migcampista',
-    photo:     player.photo     || '',
-    photoCel:  player.photoCel  || '',
-  });
   const pos = POS_CONFIG[player.position] || POS_CONFIG['Migcampista'];
   const isGK = player.position === 'Porter';
   const rating = calcRating(player, stats, db);
@@ -483,7 +473,7 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
   const goals    = stats.topScorers.find(([n])=>n===player.name)?.[1] || 0;
   const assists  = stats.topAssists.find(([n])=>n===player.name)?.[1] || 0;
   const minSecs  = stats.totalMinutes.find(([n])=>n===player.name)?.[1] || 0;
-  const conceded = stats.goalsAgainst.find(([n])=>n===player.name)?.[1] || 0;
+  const conceded = stats.goalsAgainstGK.find(([n])=>n===player.name)?.[1] || 0;
   const saves    = stats.saves.find(([n])=>n===player.name)?.[1] || 0;
   const gf       = stats.goalsFor.find(([n])=>n===player.name)?.[1] || 0;
   const ga       = stats.goalsAgainst.find(([n])=>n===player.name)?.[1] || 0;
@@ -526,7 +516,6 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
     { id: 'stats',   label: 'Stats'    },
     { id: 'moments', label: 'Moments'  },
     { id: 'duos',    label: 'Duos'     },
-    { id: 'editar',  label: 'Editar'   },
   ];
 
   return (
@@ -943,79 +932,6 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                   })}
                 </div>
               )}
-            </div>
-          )}
-          {/* ─── TAB: EDITAR ─── */}
-          {activeTab === 'editar' && (
-            <div className="p-5 space-y-4" style={{animation:'fadeIn 0.2s ease'}}>
-
-              <p className="text-[10px] text-gray-600 uppercase tracking-wider font-semibold">
-                ✏️ Editar dades del jugador
-              </p>
-
-              {/* Camps del formulari */}
-              {[
-                { key: 'name',      label: 'Nom complet',  type: 'text', placeholder: 'Arnau Sentis' },
-                { key: 'shirtName', label: 'Nom dorsal',   type: 'text', placeholder: 'SENTIS' },
-                { key: 'number',    label: 'Dorsal',       type: 'number', placeholder: '8' },
-              ].map(({ key, label, type, placeholder }) => (
-                <div key={key}>
-                  <label className="block text-[10px] font-bold mb-1" style={{color:'rgba(255,255,255,0.4)'}}>{label}</label>
-                  <input
-                    type={type}
-                    value={key === 'number' ? (editData.number ?? '') : editData[key]}
-                    onChange={e => setEditData(d => ({ ...d, [key]: type === 'number' ? Number(e.target.value) : e.target.value }))}
-                    placeholder={placeholder}
-                    className="w-full rounded-xl px-3 py-2 text-sm outline-none"
-                    style={{background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.1)', color:'white'}}
-                  />
-                </div>
-              ))}
-
-              {/* Posició */}
-              <div>
-                <label className="block text-[10px] font-bold mb-1" style={{color:'rgba(255,255,255,0.4)'}}>Posició</label>
-                <select
-                  value={editData.position}
-                  onChange={e => setEditData(d => ({ ...d, position: e.target.value }))}
-                  className="w-full rounded-xl px-3 py-2 text-sm outline-none"
-                  style={{background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.1)', color:'white'}}>
-                  {['Porter','Defensa','Migcampista','Davanter'].map(p => (
-                    <option key={p} value={p} style={{background:'#1a1a1a'}}>{p}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Fotos */}
-              {[
-                { key: 'photo',    label: 'Foto perfil (ruta)', placeholder: 'players/arnau.png' },
-                { key: 'photoCel', label: 'Foto cel (ruta)',    placeholder: 'players/arnau_cel.png' },
-              ].map(({ key, label, placeholder }) => (
-                <div key={key}>
-                  <label className="block text-[10px] font-bold mb-1" style={{color:'rgba(255,255,255,0.4)'}}>{label}</label>
-                  <input
-                    type="text"
-                    value={editData[key]}
-                    onChange={e => setEditData(d => ({ ...d, [key]: e.target.value }))}
-                    placeholder={placeholder}
-                    className="w-full rounded-xl px-3 py-2 text-sm font-mono outline-none"
-                    style={{background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.1)', color:'rgba(255,255,255,0.7)'}}
-                  />
-                </div>
-              ))}
-
-              {/* Botó guardar — inhabilitat fins que es migri a AdminPanel (Fase 5) */}
-              <button
-                disabled
-                title="Pendent de migració"
-                className="w-full py-3 rounded-xl text-sm font-black tracking-wider cursor-not-allowed"
-                style={{background:'rgba(255,255,255,0.08)', color:'rgba(255,255,255,0.35)'}}>
-                🔒 Pendent de migració
-              </button>
-              <p className="text-[10px] text-center" style={{color:'rgba(255,255,255,0.25)'}}>
-                El desat a GitHub d'aquest formulari encara escriu amb el format antic del roster.
-                Es refarà juntament amb el panel d'administració.
-              </p>
             </div>
           )}
 

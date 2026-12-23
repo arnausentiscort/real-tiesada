@@ -7,10 +7,22 @@ export const parseTime = (timeStr) => {
   return m * 60 + (s || 0);
 };
 
+// Quina part de les pauses es descompta. El rellotge de la lliga no s'atura: un partit de futbol 7
+// dura 50 min, així que només es treu el que el vídeo passa d'aquí (repeticions, descans)
+const pauseShare = (match) => {
+  const subs = match.events?.substitutions || [];
+  const total = (match.pauses || []).reduce((a, p) => a + Math.max(0, parseTime(p.to) - parseTime(p.from)), 0);
+  if (!total || subs.length < 2) return 1;
+  const video = parseTime(subs[subs.length - 1].time) - parseTime(subs[0].time);
+  return Math.max(0, Math.min(1.25, (video + (match.cut?.secs || 0) - FORMATS.f7.totalMinutes * 60) / total));
+};
+
 // Temps que no compta com a jugat dins [start, end): les pauses (pauses: [{ from, to }])
-export const pausedSecs = (match, start = 0, end = Infinity) =>
-  (match.pauses || []).reduce((acc, p) =>
+export const pausedSecs = (match, start = 0, end = Infinity) => {
+  if (!match.pauses?.length) return 0;
+  return pauseShare(match) * match.pauses.reduce((acc, p) =>
     acc + Math.max(0, Math.min(end, parseTime(p.to)) - Math.max(start, parseTime(p.from))), 0);
+};
 
 // Ajust de temps d'un tram: si el vídeo té un tall (cut: { at: "25:48", secs: 60 }) el temps
 // perdut compta per a tots els del camp, i el temps de pausa es resta
@@ -61,6 +73,12 @@ export const formatTime = (seconds) => {
   return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 };
 
+// Minuts de camp que tocarien a cadascú si es repartissin iguals (el porter fix no hi compta)
+const idealField = (totals) => {
+  const secs = Object.values(totals).filter(s => s > 0);
+  return secs.length ? secs.reduce((a, b) => a + b, 0) / secs.length : 0;
+};
+
 export const calcMatchStats = (match, format = FORMATS.fs5) => {
   const subs = match.events.substitutions;
 
@@ -71,9 +89,7 @@ export const calcMatchStats = (match, format = FORMATS.fs5) => {
       totals[p] = mins * 60;
     });
     const finalTime = format.totalMinutes * 60;
-    const allGKs = Object.keys(match.goalkeeperMinutes || {});
-    const numPlayers = new Set([...Object.keys(totals), ...allGKs]).size || 1;
-    const idealSec = (finalTime * format.playersOnPitch) / numPlayers;
+    const idealSec = idealField(totals);
     const stints = Object.entries(totals).map(([player, secs]) => ({ player, start: 0, end: secs }));
     const playerStats = Object.entries(totals)
       .map(([player, totalSec]) => ({ player, totalSec, deviation: totalSec - idealSec }))
@@ -108,9 +124,7 @@ export const calcMatchStats = (match, format = FORMATS.fs5) => {
     stints.push({ player: p, start: active[p], end: finalTime, bonus: cutBonus(match, active[p], finalTime) });
   });
 
-  const allGKs = [...new Set(subs.map(s => s.goalkeeper).filter(Boolean))];
-  const numPlayers = new Set([...Object.keys(totals), ...allGKs]).size || 1;
-  const idealSec = ((finalTime - pausedSecs(match, 0, finalTime)) * format.playersOnPitch) / numPlayers;
+  const idealSec = idealField(totals);
 
   const playerStats = Object.entries(totals)
     .map(([player, totalSec]) => ({ player, totalSec, deviation: totalSec - idealSec }))

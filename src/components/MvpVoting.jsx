@@ -1,12 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Star, RotateCcw } from 'lucide-react';
-import { createClient } from '@supabase/supabase-js';
+import React, { useState, useEffect } from 'react';
+import { Star } from 'lucide-react';
+import { supabase } from '../supabase.js';
 import { useSeason } from '../SeasonContext.jsx';
 
-const supabase = createClient(
-  'https://pibacoitanqebynhvpnc.supabase.co',
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBpYmFjb2l0YW5xZWJ5bmh2cG5jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ2ODkzODEsImV4cCI6MjA5MDI2NTM4MX0.SzhGturICQHYCNOyivySgPo3fG-5Pfk6n6MQYEYAqLg'
-);
 
 function getMatchPlayers(roster, match) {
   const names = new Set();
@@ -42,9 +38,6 @@ export default function MvpVoting({ match }) {
   const [rows, setRows] = useState([]);
   const [alreadyVoted, setAlreadyVoted] = useState(null);
   const [message, setMessage] = useState(null);
-  const clickCountRef = useRef(0);
-  const clickTimerRef = useRef(null);
-  const [showReset, setShowReset] = useState(false);
 
   const players = roster.map(p => p.name);
 
@@ -83,33 +76,6 @@ export default function MvpVoting({ match }) {
   function flashMessage(text) {
     setMessage(text);
     setTimeout(() => setMessage(null), 2200);
-  }
-
-  function handleStarClick() {
-    clickCountRef.current += 1;
-    clearTimeout(clickTimerRef.current);
-    if (clickCountRef.current >= 3) {
-      setShowReset(prev => !prev);
-      clickCountRef.current = 0;
-    } else {
-      clickTimerRef.current = setTimeout(() => { clickCountRef.current = 0; }, 800);
-    }
-  }
-
-  async function handleReset() {
-    const { error } = await supabase
-      .from('mvp_votes')
-      .delete()
-      .eq('match_id', match.id);
-    if (error) { console.error('reset error', error); return; }
-    setVoterName(null);
-    localStorage.removeItem(voterKey);
-    setGold(null); setSilver(null); setBronze(null);
-    setAlreadyVoted(null);
-    setStep(0);
-    setShowReset(false);
-    await fetchRows();
-    flashMessage('Vots reiniciats');
   }
 
   async function handleSelectVoter(name) {
@@ -155,10 +121,9 @@ export default function MvpVoting({ match }) {
     <div className="bg-[#1A1A1A] rounded-2xl border border-[#E5C07B]/15 overflow-hidden">
       <div className="flex items-center gap-2 px-3 h-12">
 
-        {/* Estrella triple-click → reset */}
-        <button onClick={handleStarClick} className="shrink-0 cursor-default select-none">
+        <span className="shrink-0">
           <Star className="w-3.5 h-3.5 text-[#E5C07B]" fill="#E5C07B" />
-        </button>
+        </span>
 
         {/* PAS 0: Qui ets? */}
         {step === 0 && (
@@ -263,15 +228,6 @@ export default function MvpVoting({ match }) {
           </>
         )}
 
-        {/* Reset secret */}
-        {showReset && (
-          <button
-            onClick={handleReset}
-            className="shrink-0 flex items-center gap-1 px-2 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-[10px] text-red-400 hover:bg-red-500/20 transition-colors"
-          >
-            <RotateCcw className="w-2.5 h-2.5" /> Reset
-          </button>
-        )}
       </div>
 
       {/* Flash missatge */}

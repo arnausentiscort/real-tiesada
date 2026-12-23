@@ -6,6 +6,8 @@ export default {
   ],
   theme: {
     extend: {
+      opacity: { 4: '0.04', 6: '0.06', 8: '0.08' },
+      textColor: { gray: { 500: '#8b93a1', 600: '#7f8796', 700: '#717987' } },
       colors: {
         carbon: '#121212',
         surface: '#1E1E1E',

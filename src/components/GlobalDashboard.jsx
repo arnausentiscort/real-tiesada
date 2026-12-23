@@ -72,7 +72,7 @@ function CountdownHero({ onSelectMatch, db }) {
 
   if (!next) return null;
 
-  const isToday = t && !t.past && t.d === 0;
+  const isToday = t && !t.past && new Date(next.date).toDateString() === new Date().toDateString();
   const isSoon  = t && !t.past && t.d <= 2;
 
   return (

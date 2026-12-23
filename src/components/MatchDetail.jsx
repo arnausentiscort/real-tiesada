@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Clock, Star, XCircle, AlertCircle } from 'lucide-react';
-import { parseTime, formatTime, pausedSecs, calcMatchStats, calcMatchRating } from '../utils.js';
+import { parseTime, formatTime, pausedSecs, cutBonus, calcMatchStats, calcMatchRating } from '../utils.js';
 import { useSeason } from '../SeasonContext.jsx';
 import MvpVoting from './MvpVoting.jsx';
 import { DEFENSE_TYPES, defenseType } from '../defensa.js';
@@ -574,14 +574,14 @@ function TimelineChart({ match, matchStats, db }) {
       if (sub.goalkeeper !== undefined && sub.goalkeeper !== prevGK) {
         if (prevGK) {
           if (!goalkeeperStints[prevGK]) goalkeeperStints[prevGK] = [];
-          goalkeeperStints[prevGK].push({ start: prevT, end: ts });
+          goalkeeperStints[prevGK].push({ start: prevT, end: ts, bonus: cutBonus(match, prevT, ts) });
         }
         prevGK = sub.goalkeeper; prevT = ts;
       }
     });
     if (prevGK) {
       if (!goalkeeperStints[prevGK]) goalkeeperStints[prevGK] = [];
-      goalkeeperStints[prevGK].push({ start: prevT, end: finalTime });
+      goalkeeperStints[prevGK].push({ start: prevT, end: finalTime, bonus: cutBonus(match, prevT, finalTime) });
     }
   }
 
@@ -730,7 +730,7 @@ function TimelineChart({ match, matchStats, db }) {
                   <div className="text-[10px] font-mono font-bold text-white">{formatTime(cSecs)}</div>
                   {gSecs > 0 && <div className="text-[9px] font-mono text-emerald-400">+{formatTime(gSecs)}</div>}
                   <div className="text-[9px] font-mono" style={{color:dev>120?'#C0392B':dev<-120?'#4A5568':'#E5C07B'}}>
-                    {dev>=0?'+':''}{formatTime(Math.abs(dev))}
+                    {dev>=0?'+':'−'}{formatTime(Math.abs(dev))}
                   </div>
                 </div>
               </div>
@@ -741,7 +741,7 @@ function TimelineChart({ match, matchStats, db }) {
           <div className="flex gap-4 mt-3 pt-3 border-t border-white/5 text-[9px] text-gray-600">
             <span className="flex items-center gap-1"><span className="w-3 h-2 rounded inline-block" style={{background:'linear-gradient(90deg,#1a4a1a,#27AE60)'}}/>Porter</span>
             <span className="flex items-center gap-1"><span className="w-3 h-2 rounded inline-block" style={{background:'linear-gradient(90deg,#7b1c12,#C0392B)'}}/>Camp</span>
-            {match.idealMinutesPerPlayer && <span className="flex items-center gap-1"><span className="inline-block w-4 border-t border-dashed border-[#E5C07B]/50"/>Ideal ({match.idealMinutesPerPlayer} min)</span>}
+            {idealSecs > 0 && <span className="flex items-center gap-1"><span className="inline-block w-4 border-t border-dashed border-[#E5C07B]/50"/>Ideal ({formatTime(idealSecs)})</span>}
           </div>
         </div>
       </div>
@@ -752,9 +752,9 @@ function TimelineChart({ match, matchStats, db }) {
           <h3 className="text-sm font-bold text-[#E5C07B] flex items-center gap-2">
             <Clock className="w-4 h-4"/> Minuts per Jugador
           </h3>
-          {match.idealMinutesPerPlayer && (
+          {idealSecs > 0 && (
             <span className="text-xs bg-[#121212] px-2 py-1 rounded text-gray-500 border border-white/5">
-              Ideal: {match.idealMinutesPerPlayer} min
+              Ideal: {formatTime(idealSecs)}
             </span>
           )}
         </div>
@@ -804,7 +804,7 @@ function TimelineChart({ match, matchStats, db }) {
                   <div className="text-xs font-mono font-bold text-white">{formatTime(cSecs)}</div>
                   {gSecs > 0 && <div className="text-[9px] font-mono text-emerald-400">+{formatTime(gSecs)} 🧤</div>}
                   <div className="text-[9px] font-mono" style={{color:dev>120?'#C0392B':dev<-120?'#4A5568':'#E5C07B'}}>
-                    {dev>=0?'+':''}{formatTime(Math.abs(dev))}
+                    {dev>=0?'+':'−'}{formatTime(Math.abs(dev))}
                   </div>
                 </div>
               </div>
@@ -980,7 +980,7 @@ export default function MatchDetail({ match, onBack, onNavigate }) {
           </div>
           {(match.pauses || []).length > 0 && (
             <p className="px-5 py-2 text-xs text-gray-400 border-b border-white/5">
-              ⏸ Temps no jugat: <b className="text-[#E5C07B] font-mono">{formatTime(pausedSecs(match))}</b> en {match.pauses.length} aturades
+              ⏸ {match.pauses.length} aturades · <b className="text-[#E5C07B] font-mono">{formatTime(pausedSecs(match))}</b> descomptats dels minuts, perquè el partit és de 50'
             </p>
           )}
           <div className="p-4 space-y-3">

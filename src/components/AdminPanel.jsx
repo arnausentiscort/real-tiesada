@@ -551,6 +551,19 @@ function ReviewPanel({ items }) {
 }
 
 // ── Generadors de codi ────────────────────────────────────────────
+// El que el formulari no sap editar (fotos, vídeo de Vimeo, minuts a mà…) es guarda a `_extra`
+// i es torna a escriure tal com era: editar un partit no n'ha d'esborrar res
+const MATCH_KEYS = new Set(['id', 'jornada', 'opponent', 'result', 'date', 'youtubeId', 'altVideos', 'vimeoId', 'cut', 'pauses',
+  'videoOffset', 'idealMinutesPerPlayer', 'savesManual', 'shots', 'keyPasses', 'dribbles', 'defense', 'events', 'guestPlayers']);
+const EVENT_KEYS = new Set(['substitutions', 'cards', 'goals', 'retransmissio']);
+const GOAL_KEYS = new Set(['time', 'type', 'scorer', 'assist', 'goalkeeper', 'onPitch', 'shotPos', 'assistPos', 'conductPos', 'goalPos', 'zone', 'notes', 'pts']);
+const MOMENT_KEYS = new Set(['time', 'type', 'text', 'players', 'videoUrl']);
+const CARD_KEYS = new Set(['time', 'color', 'player']);
+const extraOf = (obj, known) => Object.fromEntries(Object.entries(obj || {}).filter(([k, v]) => !known.has(k) && !k.startsWith('_') && v != null));
+const extraInline = (extra) => Object.entries(extra || {}).map(([k, v]) => `, ${k}: ${JSON.stringify(v)}`).join('');
+const extraLines = (extra, pad) => Object.entries(extra || {}).map(([k, v]) => `${pad}${k}: ${JSON.stringify(v)},\n`).join('');
+const quoted = (t) => JSON.stringify(String(t || '').replace(/\s*[\r\n]+\s*/g, ' ').trim());
+
 const T = (t) => normTime(t) || t;
 
 function goalToCode(g) {
@@ -559,7 +572,7 @@ function goalToCode(g) {
   const cp  = g.conductPos ? `{ x: ${g.conductPos.x}, y: ${g.conductPos.y} }` : 'null';
   const gp  = g.goalPos    ? `{ x: ${g.goalPos.x}, y: ${g.goalPos.y} }` : 'null';
   const onP = g.onPitch?.length ? `["${g.onPitch.join('","')}"]` : '[]';
-  const notes = g.notes ? `, notes: "${g.notes.replace(/"/g,"'").replace(/\s*[\r\n]+\s*/g,' ').trim()}"` : '';
+  const notes = (g.notes ? `, notes: ${quoted(g.notes)}` : '') + extraInline(g._extra);
   const gk = g.goalkeeper ? `"${g.goalkeeper}"` : 'null';
   if (g.type === 'favor') {
     const ass = g.assist ? `"${g.assist}"` : 'null';
@@ -575,7 +588,7 @@ function subsToCode(subs) {
   return subs.map(s => {
     // Sense _isBreak l'app llegeix el final com una alineació buida
     if (s._isBreak || !(s.onPitch || []).length)
-      return `      { time: "${T(s.time)}", goalkeeper: null, onPitch: [], _isBreak: true },`;
+      return `      { time: "${T(s.time)}", goalkeeper: ${s.goalkeeper ? `"${s.goalkeeper}"` : 'null'}, onPitch: [], _isBreak: true },`;
     const op = `["${s.onPitch.join('","')}"]`;
     const gk = s.goalkeeper ? `"${s.goalkeeper}"` : 'null';
     return `      { time: "${T(s.time)}", goalkeeper: ${gk}, onPitch: ${op} },`;
@@ -584,7 +597,7 @@ function subsToCode(subs) {
 
 function cardsToCode(cards) {
   if (!cards || cards.length === 0) return '';
-  return cards.map(c => `      { time: "${T(c.time)}", color: "${c.color}", player: "${c.player}" },`).join('\n');
+  return cards.map(c => `      { time: "${T(c.time)}", color: "${c.color}", player: "${c.player}"${extraInline(c._extra)} },`).join('\n');
 }
 
 function eventMapToCode(map) {
@@ -617,12 +630,11 @@ function buildMatchCode(match, originalId) {
   const momentsCode = [...match.moments, ...saveMoments]
     .sort((x, y) => (toSec(x.time) ?? 0) - (toSec(y.time) ?? 0)).map(m => {
     const secs = Math.max(0, (toSec(m.time) ?? 0) + (match.videoOffset || 0) - 1);
-    const ytUrl = ytId ? `"https://www.youtube.com/watch?v=${ytId}&t=${secs}s"` : 'null';
-    const txt = (m.text||'').replace(/\\/g,'\\\\').replace(/"/g,"'").replace(/\s*[\r\n]+\s*/g,' ').trim();
+    const ytUrl = ytId ? `"https://www.youtube.com/watch?v=${ytId}&t=${secs}s"` : m._videoUrl ? JSON.stringify(m._videoUrl) : 'null';
     const pls = (m.players || []).map(n => `"${n}"`).join(', ');
-    return `      { time:"${T(m.time)}", type:"${m.type || 'bona'}", text:"${txt}", players:[${pls}], videoUrl:${ytUrl} },`;
+    return `      { time:"${T(m.time)}", type:"${m.type || 'bona'}", text:${quoted(m.text)}, players:[${pls}], videoUrl:${ytUrl}${extraInline(m._extra)} },`;
   }).join('\n');
-  const savesCode = Object.keys(match.savesManual||{}).length > 0
+  const savesCode = Object.keys(match.savesManual||{}).length > 0 || match._savesNoted
     ? `  savesManual: { ${Object.entries(match.savesManual).map(([n,v])=>`"${n}": ${v}`).join(', ')} },\n` : '';
   const shotsCode    = `  shots: ${eventMapToCode(match.shots || {})},\n`;
   const keyPassCode  = `  keyPasses: ${eventMapToCode(match.keyPasses || {})},\n`;
@@ -641,8 +653,9 @@ export default {
   youtubeId: ${ytStr},
 ${(match.altVideos || []).length ? `  altVideos: ${JSON.stringify(match.altVideos.map(v => ({ youtubeId: v.youtubeId, label: v.label })))},
 ` : ''}
-  vimeoId: null,
-${match.cut ? `  cut: ${JSON.stringify(match.cut)},
+  vimeoId: ${match.vimeoId ? JSON.stringify(match.vimeoId) : 'null'},
+${(match.guestPlayers || []).length ? `  guestPlayers: ${JSON.stringify(match.guestPlayers)},
+` : ''}${extraLines(match._extra, '  ')}${match.cut ? `  cut: ${JSON.stringify(match.cut)},
 ` : ''}${(match.pauses || []).length ? `  pauses: ${JSON.stringify(match.pauses)},
 ` : ''}${match.videoOffset ? `  videoOffset: ${match.videoOffset},
 ` : ''}  idealMinutesPerPlayer: ${ideal},
@@ -659,7 +672,7 @@ ${goalsCode}
     retransmissio: [
 ${momentsCode}
     ],
-  },
+${extraLines(match._eventsExtra, '    ')}  },
 };
 `;
 }
@@ -724,7 +737,7 @@ function matchToForm(m) {
     onPitch: g.onPitch || [],
     shotPos: g.shotPos || null, assistPos: g.assistPos || null,
     conductPos: g.conductPos || null, goalPos: g.goalPos || null,
-    zone: g.zone || '', notes: g.notes || '',
+    zone: g.zone || '', notes: g.notes || '', _extra: extraOf(g, GOAL_KEYS),
     pts: { shot: g.shotPos?{...g.shotPos,zone:g.zone||''}:null, assist:g.assistPos?{...g.assistPos,zone:''}:null, conduct:g.conductPos?{...g.conductPos,zone:''}:null }
   }));
   const subs = (m.events?.substitutions || []).map(s => ({
@@ -732,10 +745,11 @@ function matchToForm(m) {
     _isBreak: (s.onPitch || []).length === 0,
   }));
   const cards = (m.events?.cards || []).map(c => ({
-    time: c.time, color: c.color || 'yellow', player: c.player || ''
+    time: c.time, color: c.color || 'yellow', player: c.player || '', _extra: extraOf(c, CARD_KEYS),
   }));
   const moments = (m.events?.retransmissio || []).map(r => ({
     time: r.time, text: r.text, type: r.type || 'bona', players: r.players || [],
+    _videoUrl: r.videoUrl || null, _extra: extraOf(r, MOMENT_KEYS),
   }));
   const savesManual = m.savesManual ? {...m.savesManual} : {};
   const shots    = m.shots     ? {...m.shots}     : {};
@@ -764,8 +778,15 @@ function matchToForm(m) {
     }),
     subs, cards, moments, savesManual, shots, keyPasses, dribbles, defense,
     guestPlayers: m.guestPlayers || [],
+    vimeoId: m.vimeoId || null,
+    // `{}` vol dir «cap aturada»; si no hi és, les aturades es compten de la crònica
+    _savesNoted: !!m.savesManual,
+    _extra: extraOf(m, MATCH_KEYS),
+    _eventsExtra: extraOf(m.events, EVENT_KEYS),
   };
 }
+
+const pushedForms = new Map();
 
 // ── Pantalla de selecció ──────────────────────────────────────────
 function MatchSelector({ onSelect, onNew }) {
@@ -1341,7 +1362,9 @@ export default function AdminPanel({ onClose }) {
 
   const saveToken = () => { localStorage.setItem('gh_token', token); setTokenSaved(true); };
 
-  const handleSelectMatch = (m) => { setMatch(matchToForm(m)); setIsEdit(true); setScreen('form'); };
+  // La web triga un parell de minuts a tenir el que s'acaba de pujar: tornar a editar el mateix
+  // partit abans de recarregar ha de partir de l'última versió, no de la vella
+  const handleSelectMatch = (m) => { setMatch(pushedForms.get(m.id) || matchToForm(m)); setIsEdit(true); setScreen('form'); };
   const handleNewMatch    = () => { setMatch(emptyMatch()); setIsEdit(false); setScreen('form'); };
 
   const makeId = () => {
@@ -1407,6 +1430,7 @@ export default function AdminPanel({ onClose }) {
         localStorage.removeItem(`rt:live:${match._id || 'nou'}`);
         localStorage.removeItem(`rt:live:${match._id || 'nou'}:pos`);
       } catch { /* res */ }
+      pushedForms.set(newId, { ...match, _id: newId, _isEdit: true });
       setScreen('done');
     } catch(e) { setErrorMsg(e.message); setScreen('error'); }
   };
