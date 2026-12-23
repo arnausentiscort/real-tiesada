@@ -25,7 +25,7 @@ export function buildItems(match, sn) {
   });
   const evs = (key, kind, text) => Object.entries(match[key] || {}).forEach(([p, l]) => l.forEach(e => out.push({ kind, ref: e, player: p, t: e.time, text: text(e, p) })));
   evs('shots', 'xut', (e, p) => `Xut d'${sn(p)}, ${e.post ? 'al pal' : e.onTarget ? 'a porta' : 'fora'}`);
-  evs('keyPasses', 'pas', (_, p) => `Passi clau d'${sn(p)}`);
+  evs('keyPasses', 'pas', (_, p) => `Passa clau d'${sn(p)}`);
   evs('dribbles', 'regat', (_, p) => `Regat d'${sn(p)}`);
   evs('defense', 'defensa', (e, p) => `${defenseType(e.type)?.label || e.type} d'${sn(p)}`);
   (match.cards || []).forEach(c => out.push({ kind: 'targeta', ref: c, t: c.time, text: `${c.color === 'red' ? 'Vermella' : 'Groga'} per a ${sn(c.player)}` }));

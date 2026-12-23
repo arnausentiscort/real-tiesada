@@ -10,7 +10,7 @@ import { PitchClickable, GoalClickable } from './Camp.jsx';
 export const MOMENTS = [{ id: 'bona', label: 'Bona' }, { id: 'dolenta', label: 'Dolenta' }, { id: 'tactica', label: 'Tàctica' }, { id: 'clip', label: 'Clip' }];
 const SHOT = [{ id: 'porta', label: 'A porta' }, { id: 'fora', label: 'Fora' }, { id: 'pal', label: 'Al pal' }];
 const MAP = { xut: 'shots', pas: 'keyPasses', regat: 'dribbles', defensa: 'defense' };
-export const TITLE = { gol: 'Gol a favor', golC: 'Gol en contra', xut: 'Xut', pas: 'Passi clau', regat: 'Regat', defensa: 'Defensa', parada: 'Aturada',
+export const TITLE = { gol: 'Gol a favor', golC: 'Gol en contra', xut: 'Xut', pas: 'Passa clau', regat: 'Regat', defensa: 'Defensa', parada: 'Aturada',
   canvi: 'Canvi', inici: 'Alineació inicial', final: 'Final del partit', targeta: 'Targeta', moment: 'Moment de la crònica' };
 
 // Qui és al camp: es toca per posar i treure. `prev` marca qui entra i qui surt
