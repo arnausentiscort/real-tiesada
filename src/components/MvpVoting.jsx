@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Star } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { supabase } from '../supabase.js';
 import { useSeason } from '../SeasonContext.jsx';
 
@@ -112,132 +112,20 @@ export default function MvpVoting({ match }) {
     await fetchRows();
   }
 
-  const totalVoters = rows.length;
-
-  const availableForSilver = players.filter(n => n !== gold);
-  const availableForBronze = players.filter(n => n !== gold && n !== silver);
+  const PAS = { 0: ['Qui ets?', players, handleSelectVoter], 1: ['El millor', players, n => { setGold(n); setStep(2); }], 2: ['El segon', players.filter(n => n !== gold), n => { setSilver(n); setStep(3); }], 3: ['El tercer', players.filter(n => n !== gold && n !== silver), handleVote] }[step];
+  const triats = step === 4 && alreadyVoted ? [alreadyVoted.gold, alreadyVoted.silver, alreadyVoted.bronze] : [gold, silver].slice(0, Math.max(0, step - 1));
 
   return (
-    <div className="bg-[#1A1A1A] rounded-2xl border border-[#E5C07B]/15 overflow-hidden">
-      <div className="flex items-center gap-2 px-3 h-12">
-
-        <span className="shrink-0">
-          <Star className="w-3.5 h-3.5 text-[#E5C07B]" fill="#E5C07B" />
-        </span>
-
-        {/* PAS 0: Qui ets? */}
-        {step === 0 && (
-          <>
-            <span className="text-xs text-gray-500 shrink-0 font-medium">Qui ets?</span>
-            <div className="flex-1 flex gap-1 overflow-x-auto no-scrollbar">
-              {players.map(name => (
-                <button
-                  key={name}
-                  onClick={() => handleSelectVoter(name)}
-                  className="shrink-0 px-2 py-1 rounded-full bg-white/5 hover:bg-[#E5C07B]/15 border border-white/10 hover:border-[#E5C07B]/30 text-[11px] font-bold text-gray-400 hover:text-[#E5C07B] transition-all whitespace-nowrap"
-                >
-                  {dorsal(roster, name)}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {/* PAS 1: Or (3pts) */}
-        {step === 1 && (
-          <>
-            <button
-              onClick={() => { setVoterName(null); localStorage.removeItem(voterKey); setStep(0); }}
-              className="shrink-0 px-2 py-1 rounded-full bg-[#E5C07B]/10 border border-[#E5C07B]/25 text-[11px] font-bold text-[#E5C07B] hover:bg-[#E5C07B]/20 transition-all whitespace-nowrap"
-            >
-              {dorsal(roster, voterName)} ✕
-            </button>
-            <span className="text-xs text-gray-500 shrink-0">🥇 Or</span>
-            <div className="flex-1 flex gap-1 overflow-x-auto no-scrollbar">
-              {players.map(name => (
-                <button
-                  key={name}
-                  onClick={() => { setGold(name); setStep(2); }}
-                  className="shrink-0 px-2 py-1 rounded-full bg-white/5 hover:bg-yellow-500/15 border border-white/10 hover:border-yellow-500/30 text-[11px] font-bold text-gray-400 hover:text-yellow-400 transition-all whitespace-nowrap"
-                >
-                  {dorsal(roster, name)}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {/* PAS 2: Plata (2pts) */}
-        {step === 2 && (
-          <>
-            <button
-              onClick={() => setStep(1)}
-              className="shrink-0 px-1.5 py-0.5 rounded-full bg-yellow-500/10 border border-yellow-500/25 text-[11px] font-bold text-yellow-400 whitespace-nowrap"
-            >
-              🥇 {dorsal(roster, gold)}
-            </button>
-            <span className="text-xs text-gray-500 shrink-0">🥈 Plata</span>
-            <div className="flex-1 flex gap-1 overflow-x-auto no-scrollbar">
-              {availableForSilver.map(name => (
-                <button
-                  key={name}
-                  onClick={() => { setSilver(name); setStep(3); }}
-                  className="shrink-0 px-2 py-1 rounded-full bg-white/5 hover:bg-gray-400/15 border border-white/10 hover:border-gray-400/30 text-[11px] font-bold text-gray-400 hover:text-gray-300 transition-all whitespace-nowrap"
-                >
-                  {dorsal(roster, name)}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {/* PAS 3: Coure (1pt) — clicar envia el vot */}
-        {step === 3 && (
-          <>
-            <div className="flex gap-1 shrink-0">
-              <button onClick={() => setStep(2)} className="px-1.5 py-0.5 rounded-full bg-yellow-500/10 border border-yellow-500/25 text-[11px] font-bold text-yellow-400">🥇 {dorsal(roster, gold)}</button>
-              <button onClick={() => setStep(2)} className="px-1.5 py-0.5 rounded-full bg-gray-400/10 border border-gray-400/25 text-[11px] font-bold text-gray-400">🥈 {dorsal(roster, silver)}</button>
-            </div>
-            <span className="text-xs text-gray-500 shrink-0">🥉 i vota</span>
-            <div className="flex-1 flex gap-1 overflow-x-auto no-scrollbar">
-              {availableForBronze.map(name => (
-                <button
-                  key={name}
-                  onClick={() => handleVote(name)}
-                  className="shrink-0 px-2 py-1 rounded-full bg-white/5 hover:bg-amber-700/15 border border-white/10 hover:border-amber-700/30 text-[11px] font-bold text-gray-400 hover:text-amber-500 transition-all whitespace-nowrap"
-                >
-                  {dorsal(roster, name)}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {/* PAS 4: Votat — mostra selecció compacta */}
-        {step === 4 && alreadyVoted && (
-          <>
-            <span className="text-[11px] font-bold text-emerald-400 shrink-0">✓</span>
-            <span className="text-[11px] text-gray-600 shrink-0">{dorsal(roster, voterName)}</span>
-            <div className="flex gap-1 shrink-0">
-              <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-yellow-400">🥇 {dorsal(roster, alreadyVoted.gold)}</span>
-              <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-gray-400/10 border border-gray-400/20 text-gray-300">🥈 {dorsal(roster, alreadyVoted.silver)}</span>
-              <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-amber-700/10 border border-amber-700/20 text-amber-500">🥉 {dorsal(roster, alreadyVoted.bronze)}</span>
-            </div>
-            <div className="flex-1" />
-            <span className="text-[11px] text-gray-700 shrink-0">{totalVoters}v</span>
-          </>
-        )}
-
+    <details className="group border-y border-ratlla">
+      <summary className="min-h-[64px] flex items-center gap-3 cursor-pointer list-none"><b className="flex-1 font-display text-2xl">Votar l'MVP</b><span className="text-pols">{step === 4 ? 'Ja has votat' : rows.length ? `${rows.length} ${rows.length === 1 ? 'vot' : 'vots'}` : ''}</span><ChevronDown className="w-5 h-5 text-pols transition-transform group-open:rotate-180"/></summary>
+      <div className="pb-6">
+        {triats.length > 0 && <ol className="flex flex-wrap gap-x-7 gap-y-2 mb-4">{triats.map((n, i) => <li key={i} className="font-display text-2xl font-bold"><span className="text-pols mr-1.5">{i + 1}</span><span className={i ? '' : 'text-gold'}>{dorsal(roster, n)}</span></li>)}</ol>}
+        {PAS && <>
+          <div className="flex items-center justify-between min-h-[44px]"><p className="text-lg font-semibold">{PAS[0]}</p>
+            {step > 0 && <button type="button" onClick={() => { if (step === 1) { setVoterName(null); localStorage.removeItem(voterKey); setStep(0); } else setStep(step - 1); }} className="min-h-[44px] text-gold font-semibold">{step === 1 ? `No soc ${dorsal(roster, voterName)}` : 'Enrere'}</button>}</div>
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">{PAS[1].map(n => <button key={n} type="button" onClick={() => PAS[2](n)} className="min-h-[48px] px-2 rounded-lg bg-ink-800 hover:bg-ink-700 font-display font-bold text-lg truncate">{dorsal(roster, n)}</button>)}</div></>}
+        <p role="status" className="text-gold font-semibold">{message}</p>
       </div>
-
-      {/* Flash missatge */}
-      {message && (
-        <div className="px-3 pb-2">
-          <div className="text-center py-1 rounded-lg text-xs font-semibold bg-[#E5C07B]/8 border border-[#E5C07B]/15 text-[#E5C07B]">
-            {message}
-          </div>
-        </div>
-      )}
-    </div>
+    </details>
   );
 }
