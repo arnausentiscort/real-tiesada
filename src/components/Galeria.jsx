@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { X, ChevronLeft, ChevronRight, Play, Image } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Play } from 'lucide-react';
+import { Capcalera, Pestanyes, Tornar } from './ui.jsx';
 import { useSeason } from '../SeasonContext.jsx';
 
 const BASE = import.meta.env.BASE_URL;
@@ -61,59 +62,16 @@ function buildGallery(matches) {
   return items;
 }
 
-// ── Targeta del grid ──────────────────────────────────────────────
-function GalleryCard({ item, onClick }) {
-  const [hovered, setHovered] = useState(false);
-  const isManual = item.type === 'manual';
-  const thumb = isManual
-    ? `${BASE}${item.url}`
-    : `https://img.youtube.com/vi/${item.youtubeId}/hqdefault.jpg`;
+const mini = (it, q) => it.type === 'manual' ? `${BASE}${it.url}` : `https://img.youtube.com/vi/${it.youtubeId}/${q}.jpg`;
 
+function Foto({ item, onClick }) {
+  const [hover, setHover] = useState(false);
   return (
-    <div
-      className="group relative cursor-pointer overflow-hidden rounded-xl bg-black select-none"
-      style={{aspectRatio: '16/10'}}
-      onClick={onClick}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}>
-
-      <img
-        src={isManual && hovered && item.photoHover ? `${BASE}${item.photoHover}` : thumb}
-        alt={item.caption}
-        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-        loading="lazy"/>
-
-      {/* Gradient overlay */}
-      <div className="absolute inset-0 transition-opacity duration-300"
-        style={{
-          background: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.1) 45%, transparent 100%)',
-          opacity: hovered ? 1 : 0.6,
-        }}/>
-
-      {/* Play icon per a vídeos */}
-      {!isManual && (
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-          <div className="w-12 h-12 rounded-full flex items-center justify-center"
-            style={{background:'rgba(255,0,0,0.85)'}}>
-            <Play className="w-5 h-5 text-white ml-0.5" fill="white"/>
-          </div>
-        </div>
-      )}
-
-      {/* Badge hover photo */}
-      {isManual && item.photoHover && hovered && (
-        <div className="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full font-bold"
-          style={{background:'rgba(0,0,0,0.75)', color:'#E5C07B', border:'1px solid rgba(229,192,123,0.3)'}}>
-          🎬
-        </div>
-      )}
-
-      {/* Caption bottom */}
-      <div className="absolute bottom-0 left-0 right-0 p-2.5 translate-y-1 group-hover:translate-y-0 transition-transform duration-200">
-        <p className="text-white text-[11px] font-semibold leading-snug line-clamp-2">{item.caption}</p>
-        <p className="text-gray-400 text-[10px] mt-0.5">{item.jornada} · {item.time}</p>
-      </div>
-    </div>
+    <button type="button" onClick={onClick} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} className="group block w-full text-left">
+      <span className="relative block aspect-[4/3] overflow-hidden rounded-lg bg-black"><img src={hover && item.photoHover ? `${BASE}${item.photoHover}` : mini(item, 'hqdefault')} alt="" loading="lazy" className="w-full h-full object-cover"/>
+        {item.type !== 'manual' && <Play className="absolute right-3 bottom-3 w-6 h-6" fill="currentColor"/>}</span>
+      <span className="block mt-2 leading-snug line-clamp-2 group-hover:text-gold">{item.caption}</span><span className="block text-sm text-pols">{item.jornada}, minut {item.time}</span>
+    </button>
   );
 }
 
@@ -164,11 +122,11 @@ function Lightbox({ items, idx, onClose, onPrev, onNext, onJump, roster }) {
       {/* ── Barra superior ── */}
       <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 py-3 z-20 pointer-events-none"
         style={{background:'linear-gradient(to bottom, rgba(0,0,0,0.75) 0%, transparent 100%)'}}>
-        <span className="text-white/40 text-xs font-mono pointer-events-none">
+        <span className="text-crema tabular-nums pointer-events-none">
           {idx + 1} / {items.length}
         </span>
         <button
-          className="w-9 h-9 rounded-full flex items-center justify-center transition-all hover:bg-white/20 pointer-events-auto"
+          aria-label="Tancar" className="w-11 h-11 rounded-full flex items-center justify-center transition-all hover:bg-white/20 pointer-events-auto"
           style={{background:'rgba(255,255,255,0.1)'}}
           onClick={onClose}>
           <X className="w-4 h-4 text-white"/>
@@ -193,7 +151,7 @@ function Lightbox({ items, idx, onClose, onPrev, onNext, onJump, roster }) {
         {/* Botons prev/next sobre la imatge */}
         {idx > 0 && (
           <button
-            className="absolute left-3 w-11 h-11 rounded-full flex items-center justify-center transition-all hover:bg-white/25 hover:scale-110"
+            aria-label="Foto anterior" className="absolute left-3 w-11 h-11 rounded-full flex items-center justify-center transition-all hover:bg-white/25"
             style={{background:'rgba(255,255,255,0.12)', backdropFilter:'blur(8px)'}}
             onClick={e => { e.stopPropagation(); onPrev(); }}>
             <ChevronLeft className="w-6 h-6 text-white"/>
@@ -201,7 +159,7 @@ function Lightbox({ items, idx, onClose, onPrev, onNext, onJump, roster }) {
         )}
         {idx < items.length - 1 && (
           <button
-            className="absolute right-3 w-11 h-11 rounded-full flex items-center justify-center transition-all hover:bg-white/25 hover:scale-110"
+            aria-label="Foto següent" className="absolute right-3 w-11 h-11 rounded-full flex items-center justify-center transition-all hover:bg-white/25"
             style={{background:'rgba(255,255,255,0.12)', backdropFilter:'blur(8px)'}}
             onClick={e => { e.stopPropagation(); onNext(); }}>
             <ChevronRight className="w-6 h-6 text-white"/>
@@ -217,26 +175,16 @@ function Lightbox({ items, idx, onClose, onPrev, onNext, onJump, roster }) {
         <div className="px-4 pt-4 pb-2">
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
-              <p className="text-white text-sm font-semibold leading-snug line-clamp-2">{item.caption}</p>
-              <p className="text-gray-500 text-xs mt-1">
-                {item.jornada} · vs {item.opponent} · min {item.time}
+              <p className="text-[17px] leading-snug">{item.caption}</p>
+              <p className="text-sorra mt-1">
+                {item.jornada}, contra {item.opponent}. Minut {item.time}
               </p>
-              {item.players?.length > 0 && (
-                <div className="flex gap-1 mt-2 flex-wrap">
-                  {item.players.map(p => (
-                    <span key={p} className="text-[10px] px-2 py-0.5 rounded-full text-gray-400"
-                      style={{border:'1px solid rgba(255,255,255,0.1)', background:'rgba(255,255,255,0.05)'}}>
-                      {roster.find(r => r.name === p)?.shirtName || p.split(' ')[0]}
-                    </span>
-                  ))}
-                </div>
-              )}
+              {item.players?.length > 0 && <p className="text-pols mt-1">{item.players.map(p => roster.find(r => r.name === p)?.shirtName || p).join(', ')}</p>}
             </div>
             {item.videoUrl && (
               <a href={item.videoUrl} target="_blank" rel="noopener noreferrer"
-                className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all hover:opacity-80"
-                style={{background:'rgba(255,0,0,0.15)', color:'#ff6b6b', border:'1px solid rgba(255,0,0,0.25)'}}>
-                <Play className="w-3 h-3" fill="currentColor"/> Vídeo
+                className="shrink-0 min-h-[44px] inline-flex items-center gap-2 text-gold font-semibold">
+                <Play className="w-4 h-4" fill="currentColor"/>Vídeo
               </a>
             )}
           </div>
@@ -249,13 +197,12 @@ function Lightbox({ items, idx, onClose, onPrev, onNext, onJump, roster }) {
           style={{scrollbarWidth:'none', msOverflowStyle:'none'}}>
           {items.map((it, i) => (
             <button
-              key={i}
+              key={i} aria-label={`Foto ${i + 1}`}
               className="shrink-0 rounded-lg overflow-hidden transition-all"
               style={{
-                width: 48, height: 36,
+                width: 60, height: 45,
                 border: `2px solid ${i === idx ? 'rgba(255,255,255,0.8)' : 'transparent'}`,
                 opacity: i === idx ? 1 : 0.35,
-                transform: i === idx ? 'scale(1.1)' : 'scale(1)',
               }}
               onClick={e => { e.stopPropagation(); onJump(i); }}>
               {it.type === 'manual'
@@ -291,71 +238,14 @@ export default function Galeria() {
 
   const matchesWithContent = DATABASE.matches.filter(m => allItems.some(i => i.matchId === m.id));
 
-  if (allItems.length === 0) return (
-    <div className="flex flex-col items-center justify-center py-24 text-center">
-      <Image className="w-12 h-12 mb-4 opacity-15" style={{color:'#E5C07B'}}/>
-      <p className="text-white font-bold">Galeria buida</p>
-      <p className="text-gray-700 text-xs mt-2 max-w-xs">
-        Per afegir fotos posa el camp <code className="text-gray-500">photo</code> als moments de la retransmissió des del panel admin.
-      </p>
-    </div>
-  );
-
+  const cap = <><Tornar to="/dades">Dades</Tornar><Capcalera sub={allItems.length ? `${allItems.length} moments de la temporada.` : null}>Galeria</Capcalera></>;
+  if (!allItems.length) return <div>{cap}<p className="text-lg text-sorra max-w-prose">Aquesta temporada encara no hi ha fotos. Les del Split 2 hi són: canvia de temporada a dalt.</p></div>;
   return (
-    <div className="animate-fade-in space-y-5">
-
-      {/* Capçalera */}
-      <div>
-        <h2 className="text-3xl font-black text-white mb-0.5">Galeria</h2>
-        <p className="text-gray-500 text-sm">{allItems.length} moments capturats</p>
-      </div>
-
-      {/* Filtres per jornada */}
-      {matchesWithContent.length > 1 && (
-        <div className="flex gap-1.5 flex-wrap">
-          {[{ id: 'all', label: 'Tots' }, ...matchesWithContent.map(m => ({
-            id: m.id,
-            label: `${m.jornada.replace('Jornada ', 'J')} vs ${m.opponent}`,
-          }))].map(f => (
-            <button key={f.id} onClick={() => setFilter(f.id)}
-              className="px-3 py-1.5 rounded-full text-xs font-bold border transition-all"
-              style={{
-                background:   filter === f.id ? 'rgba(229,192,123,0.15)' : 'transparent',
-                color:        filter === f.id ? '#E5C07B'                 : 'rgba(255,255,255,0.35)',
-                borderColor:  filter === f.id ? 'rgba(229,192,123,0.4)'  : 'rgba(255,255,255,0.08)',
-              }}>
-              {f.label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Grid */}
-      {filtered.length === 0 ? (
-        <div className="text-center py-16 text-gray-700">
-          <Image className="w-8 h-8 mx-auto mb-3 opacity-20"/>
-          <p className="text-sm">Sense fotos per aquesta jornada</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
-          {filtered.map((item, idx) => (
-            <GalleryCard key={idx} item={item} onClick={() => openLightbox(idx)}/>
-          ))}
-        </div>
-      )}
-
-      {/* Lightbox */}
-      {lightboxIdx !== null && (
-        <Lightbox
-          items={filtered}
-          idx={lightboxIdx}
-          onClose={closeLightbox}
-          onPrev={prevItem}
-          onNext={nextItem}
-          onJump={jumpItem}
-          roster={DATABASE.roster}
-        />
-      )}
+    <div>
+      {cap}
+      {matchesWithContent.length > 1 && <Pestanyes label="Quin partit" value={filter} onChange={setFilter} items={[['all', 'Tots'], ...matchesWithContent.map(m => [m.id, m.opponent])]} className="mb-6"/>}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-x-3 gap-y-6 md:gap-x-6 md:gap-y-9">{filtered.map((item, i) => <Foto key={i} item={item} onClick={() => openLightbox(i)}/>)}</div>
+      {lightboxIdx !== null && <Lightbox items={filtered} idx={lightboxIdx} onClose={closeLightbox} onPrev={prevItem} onNext={nextItem} onJump={jumpItem} roster={DATABASE.roster}/>}
     </div>
   );
 }

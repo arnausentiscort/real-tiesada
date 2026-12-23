@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, memo } from 'react';
+import { Pause, Play, Repeat, SkipBack, SkipForward } from 'lucide-react';
 import { VB_W, VB_H, F, pct2svg, FieldLines } from './pitch/FieldLines.jsx';
 import { buildTimeline } from '../drills.js';
 
@@ -13,6 +14,8 @@ const ARROW_STYLE = {
   opt:   { color: '#3DDC84', dash: null,    width: 2.4 },  // moviment possible cap a un espai
   no:    { color: '#E06B5E', dash: '5 4',   width: 2.4 },  // moviment que no: et trepitges amb un company
 };
+const NOM = { run: 'es mou', pass: 'passada', press: 'pressió', carry: 'conducció', opt: "cap a l'espai", no: 'això no' };
+const BT = 'w-11 h-11 flex items-center justify-center rounded-lg hover:bg-ink-800';
 const SPACE = '#3DDC84';
 
 // "Ningú es mou *fins a la passada*": el que va entre asteriscs, subratllat
@@ -185,7 +188,7 @@ export default function DrillPlayer({ drill, autoPlay = false }) {
     const measure = () => {
       if (!pitchRef.current || window.innerWidth >= 768) { setFitH(null); return; }
       const top = pitchRef.current.getBoundingClientRect().top + window.scrollY;
-      setFitH(Math.max(260, window.innerHeight - top - 76));
+      setFitH(Math.max(260, window.innerHeight - top - 140));
     };
     measure();
     window.addEventListener('resize', measure);
@@ -195,21 +198,11 @@ export default function DrillPlayer({ drill, autoPlay = false }) {
   return (
     <div className="space-y-2.5" tabIndex={0} onKeyDown={onKey} style={{ outline: 'none' }}>
 
-      {/* Narració de la fase: gran, curta i DAMUNT del camp. Sota quedava fora de
-          la pantalla del mòbil i ningú la llegia. *així* = subratllat en daurat */}
-      <div className="rounded-xl bg-[#E5C07B]/[0.07] border-l-4 border-[#E5C07B] px-3.5 py-3 min-h-[64px] flex items-center">
-        <div className="flex items-baseline gap-3 w-full">
-          <span className="shrink-0 text-[11px] font-black text-[#E5C07B]/70 tabular-nums">
-            {frame.display + 1}/{steps.length}
-          </span>
-          <p key={frame.display} className="text-gray-300 text-lg md:text-xl font-black text-white leading-tight animate-fade-in">
-            {emphasize(step?.note)}
-          </p>
-        </div>
-      </div>
+      {/* La frase de la fase, gran i DAMUNT del camp: sota no la llegia ningú. *així* = subratllat */}
+      <p key={frame.display} aria-live={playing ? 'off' : 'polite'} className="min-h-[3.4em] md:min-h-[2.6em] flex items-center font-semibold text-xl md:text-2xl leading-snug"><span>{emphasize(step?.note)}</span></p>
 
       {/* Camp */}
-      <div className="rounded-xl overflow-hidden bg-[#0a0a0a] border border-white/5 mx-auto w-full"
+      <div className="rounded-xl overflow-hidden bg-ink-950 mx-auto w-full"
         ref={pitchRef}
         style={{ maxWidth: fitH ? `${fitH * VB_W / vbH}px` : `calc(min(62vh, 600px) * ${VB_W / vbH})` }}>
         <svg viewBox={`0 ${vy0} ${VB_W} ${vbH}`} width="100%" className="block select-none">
@@ -285,58 +278,17 @@ export default function DrillPlayer({ drill, autoPlay = false }) {
         </svg>
       </div>
 
-      {/* Controls */}
-      <div className="bg-[#1E1E1E] border border-white/5 rounded-xl p-2.5 space-y-2">
-        <div className="flex items-center gap-1.5 md:gap-2 flex-wrap">
-          <button onClick={() => { seek(0); setPlaying(true); }} title="Tornar a començar"
-            className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-white/10 transition-all">↺</button>
-          <button onClick={prevStep} title="Fase anterior"
-            className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-white/10 transition-all">⏮</button>
-          <button onClick={() => setPlaying(p => !p)}
-            className="w-11 h-11 rounded-xl bg-[#E5C07B] text-black text-lg font-black hover:bg-[#d4b06a] transition-colors">
-            {playing ? '❙❙' : '▶'}
-          </button>
-          <button onClick={nextStep} title="Fase següent"
-            className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-white/10 transition-all">⏭</button>
-
-          <div className="flex-1"/>
-
-          <button onClick={() => setLoop(l => !l)} title="Repetir"
-            className={`px-2.5 h-9 rounded-lg text-[11px] font-bold border transition-all ${
-              loop ? 'bg-[#E5C07B]/15 border-[#E5C07B]/30 text-[#E5C07B]' : 'bg-white/5 border-white/10 text-gray-500'}`}>🔁</button>
-          <div className="flex bg-[#121212] border border-white/10 rounded-lg p-0.5 gap-0.5">
-            {[0.5, 1, 1.5].map(s => (
-              <button key={s} onClick={() => setSpeed(s)}
-                className={`px-2 py-1.5 rounded-md text-[11px] font-bold transition-all ${
-                  speed === s ? 'bg-[#E5C07B]/20 text-[#E5C07B]' : 'text-gray-500 hover:text-white'}`}>
-                {s}×
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Barra de temps amb marques de fase */}
-        <div className="relative">
-          <input type="range" min={0} max={timeline.total} value={t} step={10}
-            onChange={e => { setPlaying(false); seek(Number(e.target.value)); }}
-            className="w-full accent-[#E5C07B] h-1.5 cursor-pointer"/>
-          <div className="flex gap-1 mt-1.5">
-            {steps.map((s, i) => (
-              <button key={i} onClick={() => { gotoStep(i); }}
-                className={`flex-1 h-1.5 rounded-full transition-all ${
-                  i === frame.display ? 'bg-[#E5C07B]' : i < frame.display ? 'bg-[#E5C07B]/35' : 'bg-white/10'}`}
-                title={`Fase ${i+1}`}/>
-            ))}
-          </div>
-        </div>
+      <div className="flex items-center gap-1 max-w-xl mx-auto">
+        <button type="button" onClick={prevStep} aria-label="Fase anterior" className={BT}><SkipBack className="w-5 h-5"/></button>
+        <button type="button" onClick={() => setPlaying(p => !p)} aria-label={playing ? 'Parar' : 'Reproduir'} className="w-14 h-14 rounded-full bg-gold text-ink-950 flex items-center justify-center hover:bg-[#f0d298]">{playing ? <Pause className="w-6 h-6" fill="currentColor"/> : <Play className="w-6 h-6 ml-0.5" fill="currentColor"/>}</button>
+        <button type="button" onClick={nextStep} aria-label="Fase següent" className={BT}><SkipForward className="w-5 h-5"/></button>
+        <span className="ml-2 text-sorra tabular-nums">{frame.display + 1} de {steps.length}</span>
+        <button type="button" onClick={() => setLoop(l => !l)} aria-pressed={loop} aria-label="Repetir sense parar" className={`${BT} ml-auto ${loop ? 'text-gold' : 'text-pols'}`}><Repeat className="w-5 h-5"/></button>
+        <button type="button" onClick={() => setSpeed(v => ({ 0.5: 1, 1: 1.5, 1.5: 0.5 })[v])} aria-label={`Velocitat ${speed}. Canviar`} className={`${BT} font-semibold tabular-nums`}>{String(speed).replace('.', ',')}×</button>
       </div>
-
-      {/* Llegenda */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-gray-600 px-1">
-        <span className="flex items-center gap-1"><span className="w-4 h-0.5 bg-[#E5C07B] inline-block rounded"/> desmarcatge</span>
-        <span className="flex items-center gap-1"><span className="w-4 h-0.5 inline-block rounded" style={{background:'repeating-linear-gradient(90deg,#fff 0 3px,transparent 3px 6px)'}}/> passada</span>
-        <span className="flex items-center gap-1"><span className="w-4 h-0.5 bg-[#C0392B] inline-block rounded"/> pressió</span>
-        <span className="hidden md:inline text-gray-700">· Espai = play/pausa · ← → canvia de fase</span>
+      <div className="max-w-xl mx-auto">
+        <input type="range" aria-label="Moment de la jugada" min={0} max={timeline.total} value={t} step={10} onChange={e => { setPlaying(false); seek(Number(e.target.value)); }} className="block w-full h-8 accent-gold cursor-pointer"/>
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-sorra mt-1">{[...new Set(steps.flatMap(x => (x.arrows || []).map(a => a.type)))].map(k => ARROW_STYLE[k] && <span key={k} className="flex items-center gap-1.5"><svg width="22" height="6" aria-hidden><line x1="1" x2="21" y1="3" y2="3" stroke={ARROW_STYLE[k].color} strokeWidth="2.5" strokeDasharray={ARROW_STYLE[k].dash || undefined}/></svg>{NOM[k]}</span>)}</p>
       </div>
     </div>
   );

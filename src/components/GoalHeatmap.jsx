@@ -1,4 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { Pause, Play } from 'lucide-react';
+import { Boto, Capcalera, H2, Tornar } from './ui.jsx';
 import { useSeason } from '../SeasonContext.jsx';
 import { FORMATS, getMatchFormat } from '../formats.js';
 import GoalFrame from './pitch/GoalFrame.jsx';
@@ -178,6 +180,7 @@ const SVG_ANIMATIONS = `
   @keyframes floatNum  { 0%{opacity:0;transform:translateY(4px)} 100%{opacity:0.7;transform:translateY(0)} }
   @keyframes bigRipple { 0%{opacity:0.85;transform:scale(1)} 100%{opacity:0;transform:scale(9)} }
   @keyframes ballSink  { 0%{opacity:1;transform:scale(1)} 80%{opacity:0.4;transform:scale(0.3)} 100%{opacity:0;transform:scale(0.05)} }
+  @media (prefers-reduced-motion: reduce) { svg * { animation-duration: 1ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; } }
   @keyframes netBurst  { 0%{opacity:0;fill-opacity:0.18} 25%{opacity:1;fill-opacity:0.45} 100%{opacity:0;fill-opacity:0} }
 `;
 
@@ -359,7 +362,6 @@ function PitchSVG({ goals, activeGoal, setActiveGoal, format, roster }) {
                   style={{animation:'drawPath 0.55s ease-out 0.1s forwards'}}/>
                 <circle cx={A.x} cy={A.y} r="5" fill="#61AFEF" opacity="0.7"
                   style={{animation:`goalPop 0.3s ease 0.1s both`}}/>
-                <text x={A.x} y={A.y-9} textAnchor="middle" fontSize="5.5" fill="#61AFEF" opacity="0.7">👟</text>
               </>
             )}
 
@@ -654,335 +656,63 @@ function GoalSVG({ goals, activeGoal, setActiveGoal, format, roster }) {
   );
 }
 
-// ── Mini trajecte per a la targeta ────────────────────────────────
-function MiniTrajectory({ goal }) {
-  if (!goal?._sx) return null;
-  const A = goal.assistPos, C = goal.conductPos;
-  const S = { x: goal._sx, y: goal._sy };
-  const color = PLAYER_COLORS[goal.scorer] || ACCENT;
-
-  // Escalar a un viewport 200x100
-  const xs = [S.x, A?.x, C?.x].filter(Boolean);
-  const ys = [S.y, A?.y, C?.y].filter(Boolean);
-  const minX = Math.min(...xs)-20, maxX = Math.max(...xs)+20;
-  const minY = Math.min(...ys)-20, maxY = Math.max(...ys)+20;
-  const vw = `${minX} ${minY} ${maxX-minX} ${maxY-minY}`;
-
-  const pathD = A
-    ? bezierPathD(A, bezierCP(A, C||S, 28), C||S)
-    : C ? bezierPathD(C, bezierCP(C, S, 18), S) : null;
-  const pathD2 = A && C ? bezierPathD(C, bezierCP(C, S, 16), S) : null;
-
+// ── El gol triat ──────────────────────────────────────────────────
+function Detall({ goal, matches, roster }) {
+  const videoUrl = getVideoUrl(matches, goal), color = PLAYER_COLORS[goal.scorer] || ACCENT;
   return (
-    <div>
-      <p className="text-[11px] text-gray-600 uppercase tracking-wider mb-1.5">Trajectòria</p>
-      <svg viewBox={vw} style={{width:'100%',maxHeight:80,display:'block'}}
-        className="rounded-xl bg-[#0f1a0f] border border-white/5">
-        {/* Heat blob */}
-        <circle cx={S.x} cy={S.y} r="20" fill={color} opacity="0.1"/>
-
-        {/* Paths */}
-        {pathD && (
-          <path key={`mini-1-${goal.matchId}-${goal.time}`}
-            d={pathD} fill="none"
-            stroke={pathD2 ? '#61AFEF' : `url(#mini-grad)`} strokeWidth="1.5" opacity="0.7"
-            pathLength="1" strokeDasharray="1" strokeDashoffset="1"
-            style={{animation:'drawPath 0.6s ease-out 0.1s forwards'}}/>
-        )}
-        {pathD2 && (
-          <path key={`mini-2-${goal.matchId}-${goal.time}`}
-            d={pathD2} fill="none" stroke={color} strokeWidth="1.5" opacity="0.7"
-            strokeDasharray="4,2" pathLength="1" strokeDashoffset="1"
-            style={{animation:'drawPath 0.4s ease-out 0.35s forwards'}}/>
-        )}
-
-        {/* Punts */}
-        {A && <circle cx={A.x} cy={A.y} r="3.5" fill="#61AFEF" opacity="0.8"/>}
-        {C && <rect x={C.x-3} y={C.y-3} width="6" height="6" rx="1" fill={color} opacity="0.7" transform={`rotate(45,${C.x},${C.y})`}/>}
-        <circle cx={S.x} cy={S.y} r="5" fill={color} stroke="white" strokeWidth="1" opacity="0.95"/>
-
-        <defs>
-          <linearGradient id="mini-grad" gradientUnits="userSpaceOnUse"
-            x1={A?.x||S.x} y1={A?.y||S.y} x2={S.x} y2={S.y}>
-            <stop offset="0%"   stopColor="#61AFEF" stopOpacity="0.3"/>
-            <stop offset="100%" stopColor={color}   stopOpacity="0.9"/>
-          </linearGradient>
-        </defs>
-      </svg>
-    </div>
-  );
-}
-
-// ── Targeta info gol ──────────────────────────────────────────────
-function GoalCard({ goal, idx, onClose, matches, roster }) {
-  if (!goal) return (
-    <div className="h-full flex flex-col items-center justify-center text-center p-8 min-h-48">
-      <div className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center mb-3 opacity-30">
-        <span style={{fontSize:22}}>⚽</span>
-      </div>
-      <p className="text-gray-600 text-sm leading-relaxed">Clica un gol<br/>per veure el detall</p>
-    </div>
-  );
-
-  const videoUrl = getVideoUrl(matches, goal);
-  const dorsal   = getDorsal(roster, goal.scorer);
-  const color    = PLAYER_COLORS[goal.scorer] || ACCENT;
-  const num      = idx + 1;
-
-  return (
-    <div key={`card-${goal.matchId}-${goal.time}`}
-      className="p-5 space-y-4"
-      style={{animation:'goalPop 0.3s ease both'}}>
-
-      {/* Capçalera */}
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-3">
-          {/* Badge número */}
-          <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black flex-shrink-0"
-            style={{background:`${color}20`, color, border:`1px solid ${color}40`}}>
-            {num}
-          </div>
-          {/* Dorsal */}
-          <div className="flex flex-col items-center justify-center w-11 h-11 rounded-xl border-2 flex-shrink-0"
-            style={{borderColor:`${color}50`, background:`${color}15`}}>
-            <span style={{fontSize:8, color, fontWeight:'bold', lineHeight:1}}>#</span>
-            <span style={{fontSize:15, color, fontWeight:900, lineHeight:1}}>{dorsal??'?'}</span>
-          </div>
-          <div>
-            <p className="text-[11px] text-gray-500 uppercase tracking-wider font-semibold">{goal.jornada} · {goal.opponent}</p>
-            <p className="text-white font-bold text-base leading-tight">min {goal.time}</p>
-          </div>
-        </div>
-        <button onClick={onClose}
-          className="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 text-gray-500 hover:text-white transition-all flex items-center justify-center flex-shrink-0">×</button>
-      </div>
-
-      <div className="h-px bg-white/5"/>
-
-      {/* Stats */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-2.5">
-          <div className="w-2 h-2 rounded-full flex-shrink-0" style={{background:color}}/>
-          <span className="text-[11px] text-gray-500 uppercase tracking-wider w-10">Gol</span>
-          <span className="text-white font-bold text-sm">{getShirt(roster, goal.scorer)}</span>
-        </div>
-        {goal.assist && (
-          <div className="flex items-center gap-2.5">
-            <div className="w-2 h-2 rounded-full flex-shrink-0 bg-[#61AFEF]"/>
-            <span className="text-[11px] text-gray-500 uppercase tracking-wider w-10">Assist</span>
-            <span className="text-gray-300 font-medium text-sm">{getShirt(roster, goal.assist)}</span>
-          </div>
-        )}
-        {goal.notes && (
-          <p className="text-gray-500 text-xs italic leading-relaxed pl-4 border-l border-white/5">{goal.notes}</p>
-        )}
-      </div>
-
-      {/* Mini trajectòria */}
-      {(goal.assistPos || goal.conductPos) && goal.shotPos && (
-        <MiniTrajectory goal={goal}/>
-      )}
-
-      {/* Porteria miniatura en el card */}
-      {goal.goalPos && (
-        <div>
-          <p className="text-[11px] text-gray-600 uppercase tracking-wider mb-1.5">On entra</p>
-          <svg viewBox="-8 -8 316 216" style={{width:'100%',maxWidth:200}} className="rounded-xl bg-[#070707] border border-white/5">
-            <rect x="0" y="0" width="300" height="200" fill="#070707"/>
-            <line x1="0" y1="0" x2="-10" y2="-10" stroke="#555" strokeWidth="1.5"/>
-            <line x1="300" y1="0" x2="310" y2="-10" stroke="#555" strokeWidth="1.5"/>
-            <line x1="-10" y1="-10" x2="310" y2="-10" stroke="#555" strokeWidth="1"/>
-            {[50,100,150,200,250].map(x=><line key={x} x1={x} y1="0" x2={x} y2="200" stroke="rgba(255,255,255,0.05)" strokeWidth="0.5"/>)}
-            {[50,100,150].map(y=><line key={y} x1="0" y1={y} x2="300" y2={y} stroke="rgba(255,255,255,0.05)" strokeWidth="0.5"/>)}
-            <circle cx={goal.goalPos.x} cy={goal.goalPos.y} r="20" fill={color} opacity="0.15"/>
-            <circle cx={goal.goalPos.x} cy={goal.goalPos.y} r="10" fill={color} stroke="white" strokeWidth="1.5" opacity="0.97"
-              style={{animation:'goalPop 0.4s cubic-bezier(0.34,1.56,0.64,1) both'}}/>
-            <rect x="-7" y="-7" width="9" height="209" rx="2" fill="#ddd"/>
-            <rect x="298" y="-7" width="9" height="209" rx="2" fill="#ddd"/>
-            <rect x="-7" y="-7" width="314" height="9" rx="2" fill="#ddd"/>
-            <rect x="-7" y="-7" width="4" height="209" rx="2" fill="rgba(255,255,255,0.3)"/>
-          </svg>
-        </div>
-      )}
-
-      {(goal.localVideoUrl || videoUrl) && <div className="h-px bg-white/5"/>}
-
-      {goal.localVideoUrl && (
-        <video src={`${BASE}${goal.localVideoUrl}`} controls
-          className="w-full rounded-xl border border-white/10" style={{maxHeight:160}}/>
-      )}
-      {!goal.localVideoUrl && videoUrl && (
-        <a href={videoUrl} target="_blank" rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border transition-all hover:opacity-80"
-          style={{borderColor:`${color}30`, background:`${color}10`, color}}>
-          <svg width="12" height="12" viewBox="0 0 12 12"><polygon points="2,1 11,6 2,11" fill="currentColor"/></svg>
-          <span className="text-xs font-semibold">Veure vídeo</span>
-        </a>
-      )}
+    <div aria-live="polite">
+      <p className="text-sorra">{goal.jornada}, contra {goal.opponent}. Minut {goal.time}</p>
+      <p className="font-display font-extrabold text-5xl leading-none mt-1" style={{ color }}>{getShirt(roster, goal.scorer)}</p>
+      {goal.assist && <p className="mt-1">Assistència de {getShirt(roster, goal.assist)}</p>}
+      {goal.notes && <p className="text-sorra mt-2 max-w-prose">{goal.notes}</p>}
+      {goal.localVideoUrl ? <video src={`${BASE}${goal.localVideoUrl}`} controls className="w-full rounded-lg mt-4"/>
+        : videoUrl && <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="mt-4 min-h-[44px] inline-flex items-center gap-2 text-gold font-semibold"><Play className="w-[18px] h-[18px]" fill="currentColor"/>Veure'l al vídeo</a>}
     </div>
   );
 }
 
 // ── Component principal ───────────────────────────────────────────
 export default function GoalHeatmap() {
-  const { db: DATABASE, season } = useSeason();
-  const [matchFilter,  setMatchFilter]  = useState('all');
-  const [playerFilter, setPlayerFilter] = useState('all');
-  const [activeGoal,   setActiveGoal]   = useState(null);
-  const [autoPlay,     setAutoPlay]     = useState(false);
-  const autoRef = useRef(null);
+  const { db, season } = useSeason();
+  const [partit, setPartit] = useState('all'), [jugador, setJugador] = useState('all');
+  const [actiu, setActiu] = useState(null), [auto, setAuto] = useState(false);
 
-  // Cada gol es dibuixa amb el format del seu propi partit — un amistós
-  // de format diferent dins la mateixa temporada no quedaria desplaçat.
-  // Els shotPos/goalPos històrics no canvien, només el viewBox amb què
-  // es renderitza cada gol.
-  const allGoals = useMemo(() => {
-    const goals = [];
-    DATABASE.matches.forEach(match => {
-      const matchFormat = getMatchFormat(match, season);
-      (match.events?.goals||[]).forEach(g => {
-        if (g.type==='favor') goals.push({...g, matchId:match.id, jornada:match.jornada, opponent:match.opponent, format:matchFormat});
-      });
-    });
-    return goals;
-  }, [DATABASE, season]);
+  // Cada gol porta el format del seu partit: les posicions velles no es mouen
+  const tots = useMemo(() => db.matches.flatMap(m => (m.events?.goals || []).filter(g => g.type === 'favor').map(g => ({ ...g, matchId: m.id, jornada: m.jornada, opponent: m.opponent, format: getMatchFormat(m, season) }))), [db, season]);
+  const amb = useMemo(() => tots.filter(g => g.shotPos || g.goalPos), [tots]);
+  const golejadors = [...new Set(amb.map(g => g.scorer).filter(Boolean))], partits = db.matches.filter(m => amb.some(g => g.matchId === m.id));
+  const gols = useMemo(() => jitter(amb.filter(g => (partit === 'all' || g.matchId === partit) && (jugador === 'all' || g.scorer === jugador))), [amb, partit, jugador]);
+  const format = gols[0]?.format ?? getMatchFormat(undefined, season);
 
-  const scorers = [...new Set(allGoals.map(g=>g.scorer).filter(Boolean))];
-
-  const filtered = useMemo(() => jitter(allGoals.filter(g => {
-    if (matchFilter!=='all' && g.matchId!==matchFilter) return false;
-    if (playerFilter!=='all' && g.scorer!==playerFilter) return false;
-    return true;
-  })), [allGoals, matchFilter, playerFilter]);
-
-  // El mapa dibuixa tots els gols filtrats en un únic diagrama compartit,
-  // així que necessita un sol viewBox — el del primer gol visible (en la
-  // pràctica homogeni dins d'una temporada). Sense gols, el de la
-  // temporada activa (buit net al Split 3, que encara no en té cap).
-  const diagramFormat = filtered[0]?.format ?? getMatchFormat(undefined, season);
-
-  // AutoPlay
   useEffect(() => {
-    if (!autoPlay || !filtered.length) {
-      if (autoRef.current) clearTimeout(autoRef.current);
-      return;
-    }
-    const next = () => {
-      setActiveGoal(prev => (prev === null ? 0 : (prev+1) % filtered.length));
-      autoRef.current = setTimeout(next, 2400);
-    };
-    setActiveGoal(0);
-    autoRef.current = setTimeout(next, 2400);
-    return () => { if (autoRef.current) clearTimeout(autoRef.current); };
-  }, [autoPlay, filtered]);
+    if (!auto || !gols.length) return;
+    setActiu(0);
+    const t = setInterval(() => setActiu(a => a === null ? 0 : (a + 1) % gols.length), 2400);
+    return () => clearInterval(t);
+  }, [auto, gols]);
 
-  const activeGoalData = activeGoal !== null ? filtered[activeGoal] : null;
-
+  const tria = (i) => { setAuto(false); setActiu(i); }, filtra = (f) => (e) => { f(e.target.value); setActiu(null); setAuto(false); };
+  const cap = 'min-h-[48px] w-full rounded-lg bg-ink-800 px-3 text-[16px] text-crema';
   return (
-    <div className="space-y-5 animate-fade-in">
-      {/* Capçalera */}
-      <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <h2 className="text-3xl font-black text-white mb-1">Mapa de Gols</h2>
-          <p className="text-gray-500 text-sm">{filtered.length} gols a favor</p>
+    <div>
+      <Tornar to="/dades">Dades</Tornar>
+      <Capcalera sub={amb.length ? 'Des d\'on xutem i per on entra. Toca un gol per veure\'l sencer.' : null}>Mapa de gols</Capcalera>
+      {!amb.length ? <p className="text-lg text-sorra max-w-prose">Hi ha {tots.length} gols, però cap no té la posició apuntada. Al Split 2 sí que hi són: canvia de temporada a dalt per veure'ls.</p> : <>
+        <div className="grid grid-cols-2 md:flex gap-3 items-end mb-6">
+          <label className="block md:w-56"><span className="block text-sorra mb-1">Partit</span><select className={cap} value={partit} onChange={filtra(setPartit)}><option value="all">Tots</option>{partits.map(m => <option key={m.id} value={m.id}>{m.jornada}, {m.opponent}</option>)}</select></label>
+          <label className="block md:w-56"><span className="block text-sorra mb-1">Jugador</span><select className={cap} value={jugador} onChange={filtra(setJugador)}><option value="all">Tots</option>{golejadors.map(n => <option key={n} value={n}>{getShirt(db.roster, n)}</option>)}</select></label>
+          <Boto tone="quiet" className="col-span-2" disabled={!gols.length} onClick={() => { if (auto) setActiu(null); setAuto(!auto); }}>{auto ? <Pause className="w-[18px] h-[18px]"/> : <Play className="w-[18px] h-[18px]"/>}{auto ? 'Parar' : `Veure'ls tots seguits (${gols.length})`}</Boto>
         </div>
-        <button onClick={() => { setAutoPlay(p=>!p); if (autoPlay) setActiveGoal(null); }}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-bold transition-all ${
-            autoPlay ? 'bg-[#E5C07B]/15 border-[#E5C07B]/40 text-[#E5C07B]' : 'border-white/10 text-gray-500 hover:text-white hover:border-white/25'}`}>
-          <span style={{fontSize:13}}>{autoPlay ? '⏸' : '▶'}</span>
-          {autoPlay ? 'Pausar' : 'Reproduir tots'}
-        </button>
-      </div>
-
-      {/* Filtre per jornada */}
-      <div className="flex gap-1 bg-[#1a1a1a] p-1 rounded-xl border border-white/5 w-fit flex-wrap">
-        <button onClick={() => { setMatchFilter('all'); setActiveGoal(null); setAutoPlay(false); }}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${matchFilter==='all'?'bg-[#E5C07B]/15 text-[#E5C07B]':'text-gray-500 hover:text-white'}`}>
-          Tots
-        </button>
-        {DATABASE.matches.map(m => (
-          <button key={m.id} onClick={() => { setMatchFilter(m.id); setActiveGoal(null); setAutoPlay(false); }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${matchFilter===m.id?'bg-[#E5C07B]/15 text-[#E5C07B]':'text-gray-500 hover:text-white'}`}>
-            {m.jornada}
-          </button>
-        ))}
-      </div>
-
-      {/* Filtre per jugador */}
-      <div className="flex flex-wrap gap-1.5">
-        <button onClick={() => { setPlayerFilter('all'); setActiveGoal(null); }}
-          className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${playerFilter==='all'?'bg-white/10 border-white/30 text-white':'border-white/10 text-gray-500 hover:text-white'}`}>
-          Tots
-        </button>
-        {scorers.map(name => {
-          const c = PLAYER_COLORS[name] || ACCENT;
-          return (
-            <button key={name} onClick={() => { setPlayerFilter(name===playerFilter?'all':name); setActiveGoal(null); }}
-              className="px-3 py-1.5 rounded-full text-xs font-bold border transition-all"
-              style={{
-                background: playerFilter===name ? `${c}20` : 'transparent',
-                borderColor: playerFilter===name ? `${c}50` : 'rgba(255,255,255,0.1)',
-                color: playerFilter===name ? c : 'rgba(255,255,255,0.4)',
-              }}>
-              {name.split(' ')[0]}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Layout: mapes + card */}
-      <div className="flex flex-col lg:grid lg:grid-cols-[1fr_220px] gap-3 items-start">
-        <div className="space-y-3 min-w-0">
-          <div className="bg-[#0f1a0f] rounded-2xl border border-white/5 p-3 overflow-hidden">
-            <p className="text-[11px] text-gray-600 mb-2 uppercase tracking-wider font-bold flex items-center gap-2">
-              Camp · zona de tir
-              {activeGoalData && (
-                <span style={{color: PLAYER_COLORS[activeGoalData.scorer]||ACCENT}}
-                  className="font-black">
-                  → #{activeGoal+1} {activeGoalData.time}'
-                </span>
-              )}
-            </p>
-            <PitchSVG goals={filtered} activeGoal={activeGoal} format={diagramFormat} roster={DATABASE.roster}
-              setActiveGoal={(i) => { setAutoPlay(false); setActiveGoal(i); }}/>
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] gap-10">
+          <div className="space-y-6 min-w-0">
+            <div className="-mx-4 md:mx-0 bg-[#0f1a0f] md:rounded-xl p-2 md:p-4"><PitchSVG goals={gols} activeGoal={actiu} format={format} roster={db.roster} setActiveGoal={tria}/></div>
+            {actiu !== null && gols[actiu] && <div className="lg:hidden"><Detall goal={gols[actiu]} matches={db.matches} roster={db.roster}/></div>}
+            <div className="max-w-xl"><H2>Per on entra</H2><div className="mt-3 rounded-xl bg-black p-2"><GoalSVG goals={gols} activeGoal={actiu} format={format} roster={db.roster} setActiveGoal={tria}/></div></div>
           </div>
-          <div className="bg-[#080808] rounded-2xl border border-white/5 p-3 overflow-hidden">
-            <p className="text-[11px] text-gray-600 mb-2 uppercase tracking-wider font-bold">Porteria rival · on entra</p>
-            <GoalSVG goals={filtered} activeGoal={activeGoal} format={diagramFormat} roster={DATABASE.roster}
-              setActiveGoal={(i) => { setAutoPlay(false); setActiveGoal(i); }}/>
-          </div>
+          <div className="hidden lg:block sticky top-24 self-start">{actiu !== null && gols[actiu] ? <Detall goal={gols[actiu]} matches={db.matches} roster={db.roster}/> : <p className="text-sorra text-lg">Tria un gol del camp o de la porteria.</p>}</div>
         </div>
-
-        {/* Card info */}
-        <div className={`bg-[#1a1a1a] rounded-2xl border border-white/5 overflow-hidden lg:sticky lg:top-4 ${activeGoalData?'block':'hidden lg:block'}`}
-          style={{minHeight: 240}}>
-          <GoalCard goal={activeGoalData} idx={activeGoal} matches={DATABASE.matches} roster={DATABASE.roster}
-            onClose={() => { setActiveGoal(null); setAutoPlay(false); }}/>
-        </div>
-      </div>
-
-      {!activeGoalData && (
-        <p className="text-center text-xs text-gray-700 lg:hidden">Toca un punt al camp per veure el detall</p>
-      )}
-
-      {/* Llegenda */}
-      <div className="flex flex-wrap gap-5 text-xs text-gray-600 pt-1">
-        <span className="flex items-center gap-1.5">
-          <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="#61AFEF" opacity="0.8"/></svg>Assist
-        </span>
-        <span className="flex items-center gap-1.5">
-          <svg width="10" height="10"><rect x="0" y="0" width="10" height="10" rx="1" fill="#E5C07B" opacity="0.8" transform="rotate(45,5,5)"/></svg>Conducció
-        </span>
-        <span className="flex items-center gap-1.5">
-          <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="white" opacity="0.75"/></svg>Tir (color = jugador)
-        </span>
-        <span className="flex items-center gap-1.5">
-          <svg width="14" height="10"><circle cx="7" cy="5" r="4" fill="#ccc" stroke="rgba(0,0,0,0.3)" strokeWidth="0.5"/></svg>Pilota animada
-        </span>
-        <span className="flex items-center gap-1.5">
-          <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="#E5C07B" opacity="0.15"/></svg>Zona calenta
-        </span>
-      </div>
+        <p className="text-pols mt-6">El número és el dorsal i cada color és un jugador. La línia blava és la passada; la de punts, la conducció.{tots.length > amb.length && ` Falten ${tots.length - amb.length} gols que no tenen la posició apuntada.`}</p>
+      </>}
     </div>
   );
 }

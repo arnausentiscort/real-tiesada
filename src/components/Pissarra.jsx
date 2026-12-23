@@ -2,27 +2,18 @@ import React from 'react';
 import TacticalBoard from './TacticalBoard.jsx';
 import Entrenaments  from './Entrenaments.jsx';
 import { goTo }      from '../router.js';
+import { Pestanyes } from './ui.jsx';
 
-const TABS = [
-  { id: 'pissarra', icon: '🎯', label: 'Pissarra', hash: '/tactica/pissarra' },
-  { id: 'jugades',  icon: '🎬', label: 'Jugades',  hash: '/tactica'          },
-];
+const HASH = { jugades: '/tactica', pissarra: '/tactica/pissarra' };
 
 export default function Pissarra({ tab = 'jugades', drillId = null }) {
   return (
-    <div className="space-y-3">
-      <div className="flex bg-[#121212] border border-white/10 rounded-xl p-1 gap-1 w-full sm:w-auto sm:inline-flex">
-        {TABS.map(t => (
-          <button key={t.id} onClick={() => goTo(t.hash)}
-            className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-              tab === t.id ? 'bg-[#E5C07B]/20 text-[#E5C07B]' : 'text-gray-500 hover:text-white'}`}>
-            {t.icon} {t.label}
-          </button>
-        ))}
-      </div>
-
-      {tab === 'jugades'  && <Entrenaments drillId={drillId} />}
-      {tab === 'pissarra' && <TacticalBoard />}
+    <div>
+      {!drillId && <>
+        <h1 className="font-display font-extrabold text-5xl md:text-6xl leading-[0.9]">Tàctica</h1>
+        <Pestanyes label="Tàctica" value={tab} onChange={t => goTo(HASH[t])} items={[['jugades', 'Jugades'], ['pissarra', 'Pissarra']]} className="mt-3 mb-5"/>
+      </>}
+      {tab === 'jugades' ? <Entrenaments drillId={drillId}/> : <TacticalBoard/>}
     </div>
   );
 }

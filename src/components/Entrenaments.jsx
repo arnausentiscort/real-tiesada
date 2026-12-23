@@ -1,6 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import DrillPlayer from './DrillPlayer.jsx';
-import { DRILLS, DRILL_CATEGORIES } from '../drills.js';
+import { Send, Trash2 } from 'lucide-react';
+import { F, FieldLines, VB_H, VB_W, pct2svg } from './pitch/FieldLines.jsx';
+import { H2, Pestanyes, Tornar } from './ui.jsx';
+import { DRILLS } from '../drills.js';
 import { loadCustomDrills, deleteCustomDrill } from '../drillStore.js';
 import { goTo } from '../router.js';
 
@@ -9,44 +12,38 @@ const BASE = import.meta.env.BASE_URL;
 const MODE_LABEL = { fs5: 'Sala 5v5', f7: 'Futbol 7', f11: 'Futbol 11' };
 
 const SECTIONS = [
-  { id: 'defensa', label: 'Defensa',           icon: '🛡️', cats: ['defensa', 'pressio'] },
-  { id: 'atac',    label: 'Atac',              icon: '⚡', cats: ['atac'] },
-  { id: 'abp',     label: 'Jugades assajades', icon: '🎯', cats: ['abp'] },
+  { id: 'defensa', label: 'Defensa',           cats: ['defensa', 'pressio'] },
+  { id: 'atac',    label: 'Atac',              cats: ['atac'] },
+  { id: 'abp',     label: 'Jugades assajades', cats: ['abp'] },
 ];
 const sectionOf = (d) => SECTIONS.find(sec => sec.cats.includes(d.category))?.id || 'defensa';
+const RATLLA = { run: '#E5C07B', pass: '#F4EDE3', press: '#EE6C56', carry: '#7BC0A0', opt: '#3DDC84', no: '#EE6C56' };
+
+// El dibuix de la fase que més explica (la que té més fletxes), sense animar
+function Dibuix({ drill }) {
+  const st = drill.steps.reduce((m, x) => (x.arrows?.length || 0) > (m.arrows?.length || 0) ? x : m, drill.steps[0]);
+  const v = drill.view?.y, y0 = v ? Math.max(0, F.y + (v[0] / 100) * F.h - 6) : 0, y1 = v ? Math.min(VB_H, F.y + (v[1] / 100) * F.h + 26) : VB_H, k = drill.tokenScale || 1;
+  const P = (p, c, i) => { const { x, y } = pct2svg(p); return <circle key={i} cx={x} cy={y} r={15 * k} fill={c}/>; };
+  return (
+    <svg viewBox={`0 ${y0} ${VB_W} ${y1 - y0}`} preserveAspectRatio="xMidYMid slice" aria-hidden className="block w-full h-full">
+      <rect y={y0} width={VB_W} height={VB_H} fill="#163016"/><FieldLines mode={drill.mode}/>
+      {(st.arrows || []).map((a, i) => { const p = pct2svg(a.from), q = pct2svg(a.to); return <line key={i} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={RATLLA[a.type] || RATLLA.run} strokeWidth="5" strokeLinecap="round" strokeDasharray={a.type === 'pass' ? '12 11' : undefined}/>; })}
+      {(st.rivals || []).map((p, i) => P(p, '#C0392B', `r${i}`))}{(st.own || []).map((p, i) => P(p, '#E5C07B', `o${i}`))}{st.ball && P(st.ball, '#fff', 'b')}
+    </svg>
+  );
+}
 
 function DrillCard({ drill, onOpen, onDelete }) {
-  const cat = DRILL_CATEGORIES[drill.category] || DRILL_CATEGORIES.pressio;
   return (
-    <button onClick={() => onOpen(drill)}
-      className={`text-left bg-[#1E1E1E] border rounded-2xl p-3.5 hover:border-[#E5C07B]/40 hover:bg-[#232323] transition-all group w-full ${
-        drill.featured ? 'border-[#E5C07B]/35 shadow-[0_0_0_1px_rgba(229,192,123,0.08)]' : 'border-white/5'}`}>
-      <div className="flex items-center gap-2 mb-2">
-        <span className="text-xs px-2 py-0.5 rounded-lg font-bold"
-          style={{ background: `${cat.color}22`, color: cat.color }}>
-          {cat.icon} {cat.label}
-        </span>
-        <span className="text-[11px] text-gray-600 font-bold">{MODE_LABEL[drill.mode]}</span>
-        {drill.custom && <span className="text-[11px] text-[#E5C07B]/70 font-bold">· pròpia</span>}
-        {drill.featured && <span className="text-[11px] text-[#E5C07B] font-black">★ clau</span>}
-        <span className="flex-1"/>
-        {drill.custom && onDelete && (
-          <span role="button" tabIndex={0}
-            onClick={e => { e.stopPropagation(); onDelete(drill); }}
-            className="text-gray-700 hover:text-[#C0392B] text-sm px-1">🗑</span>
-        )}
-      </div>
-      <h3 className="text-sm md:text-base font-black text-white group-hover:text-[#E5C07B] transition-colors leading-tight">
-        {drill.title}
-      </h3>
-      {drill.summary && <p className="text-[11px] text-gray-500 mt-1 leading-snug">{drill.summary}</p>}
-      <div className="flex items-center gap-2 mt-2.5 text-[11px] text-gray-600">
-        <span>🎬 {drill.steps.length} fases</span>
-        {drill.video?.youtubeId && <span>· 📹 vídeo real</span>}
-        <span className="flex-1"/>
-        <span className="text-[#E5C07B]/70 font-bold">Veure ▸</span>
-      </div>
-    </button>
+    <li className="relative border-t border-ratlla">
+      <button type="button" onClick={() => onOpen(drill)} className="group w-full py-4 grid grid-cols-[6.5rem_minmax(0,1fr)] md:grid-cols-[9rem_minmax(0,1fr)] gap-4 text-left items-center">
+        <span className="block aspect-square rounded-lg overflow-hidden"><Dibuix drill={drill}/></span>
+        <span className={`min-w-0 ${drill.custom ? 'pr-11' : ''}`}><b className="block font-display text-2xl md:text-3xl leading-[1.05] group-hover:text-gold transition-colors text-balance">{drill.title}</b>
+          {drill.summary && <span className="block text-sorra leading-snug mt-1.5 line-clamp-3">{drill.summary}</span>}
+          <span className="block text-sm text-pols mt-1.5">{[drill.featured && 'Clau', drill.custom && 'Gravada aquí', MODE_LABEL[drill.mode], `${drill.steps.length} fases`, drill.video?.youtubeId && 'amb vídeo'].filter(Boolean).join(', ')}</span></span>
+      </button>
+      {drill.custom && <button type="button" onClick={() => onDelete(drill)} aria-label={`Esborrar ${drill.title}`} className="absolute right-0 top-3 w-11 h-11 flex items-center justify-center text-pols hover:text-garnet-clar"><Trash2 className="w-5 h-5"/></button>}
+    </li>
   );
 }
 
@@ -69,7 +66,7 @@ export default function Entrenaments({ drillId = null }) {
   // La jugada oberta viu a la URL (#/tactica/<id>), així es pot enviar pel grup
   const open = drillId ? all.find(d => d.id === drillId) : null;
   const openDrill  = (drill) => goTo('/tactica/' + encodeURIComponent(drill.id));
-  const closeDrill = ()      => goTo('/tactica');
+  const closeDrill = () => goTo('/tactica');
 
   // Les jugades publicades tenen una pàgina amb vista prèvia (npm run og): al
   // WhatsApp surt la imatge del camp. Al mòbil s'obre el menú de compartir
@@ -95,101 +92,26 @@ export default function Entrenaments({ drillId = null }) {
   };
 
   // Enllaç a una jugada que ja no existeix: tornem al catàleg
-  if (drillId && !open) {
-    return (
-      <div className="space-y-3">
-        <p className="text-xs text-gray-500">Aquesta jugada ja no existeix.</p>
-        <button onClick={closeDrill}
-          className="text-xs text-[#E5C07B] font-bold hover:underline">← Totes les jugades</button>
+  if (drillId && !open) return <div><Tornar to="/tactica">Totes les jugades</Tornar><p className="text-lg text-sorra mt-4">Aquesta jugada ja no existeix.</p></div>;
+
+  if (open) return (
+    <div>
+      <div className="flex items-center justify-between gap-3">
+        <Tornar to="/tactica">Jugades</Tornar>
+        <button type="button" onClick={copyLink} className="min-h-[44px] inline-flex items-center gap-2 text-gold font-semibold"><Send className="w-[18px] h-[18px]"/><span role="status">{copied ? 'Enllaç copiat' : 'Enviar al grup'}</span></button>
       </div>
-    );
-  }
+      <h1 className="font-display font-extrabold text-4xl md:text-6xl leading-[0.95] mt-1 mb-3 md:mb-6 text-balance">{open.title}</h1>
+      <DrillPlayer key={open.id} drill={open} autoPlay={!window.matchMedia('(prefers-reduced-motion: reduce)').matches}/>
+      {open.video?.youtubeId && <section className="mt-12 max-w-3xl"><H2>Al partit</H2>
+        <div className="aspect-video bg-black rounded-lg overflow-hidden"><iframe className="w-full h-full" src={`https://www.youtube.com/embed/${open.video.youtubeId}${open.video.start ? `?start=${open.video.start}` : ''}`} title={open.title} loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/></div></section>}
+    </div>
+  );
 
-  // ── Detall d'una jugada ────────────────────────────────────────
-  if (open) {
-    const c = DRILL_CATEGORIES[open.category] || DRILL_CATEGORIES.pressio;
-    return (
-      <div className="space-y-3">
-        <div className="flex items-center gap-2">
-          <button onClick={closeDrill}
-            className="text-xs text-gray-500 hover:text-[#E5C07B] transition-colors font-bold">
-            ← Totes les jugades
-          </button>
-          <span className="flex-1"/>
-          <button onClick={copyLink}
-            className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border bg-white/5 border-white/10 text-gray-400 hover:text-white hover:bg-white/10 transition-all">
-            {copied ? '✓ Enllaç copiat' : '🔗 Enviar al grup'}
-          </button>
-        </div>
-
-        <div className="bg-[#1E1E1E] rounded-2xl border border-white/5 p-3 md:p-4">
-          <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <span className="text-[11px] px-2 py-0.5 rounded-lg font-bold"
-              style={{ background: `${c.color}22`, color: c.color }}>{c.icon} {c.label}</span>
-            <span className="text-[11px] text-gray-600 font-bold">{MODE_LABEL[open.mode]}</span>
-          </div>
-          <h2 className="text-lg md:text-xl font-black text-[#E5C07B] mb-3">{open.title}</h2>
-
-          <div className={open.video?.youtubeId ? 'grid md:grid-cols-[1fr_260px] gap-3 md:gap-4 items-start' : ''}>
-            <DrillPlayer drill={open} autoPlay />
-
-            <div className="space-y-3">
-              {open.video?.youtubeId && (
-                <div className="bg-[#121212] border border-white/5 rounded-xl p-3">
-                  <p className="text-[11px] text-gray-600 font-bold uppercase tracking-wider mb-2">Al partit</p>
-                  <div className="rounded-lg overflow-hidden aspect-video bg-black">
-                    <iframe className="w-full h-full" src={`https://www.youtube.com/embed/${open.video.youtubeId}${open.video.start ? `?start=${open.video.start}` : ''}`}
-                      title={open.title} allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
-                      allowFullScreen frameBorder="0"/>
-                  </div>
-                </div>
-              )}
-
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // ── Catàleg ────────────────────────────────────────────────────
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2 flex-wrap">
-        <h2 className="text-base md:text-lg font-black text-[#E5C07B] mr-1">🎬 Jugades</h2>
-        <button onClick={() => setCat('all')}
-          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${
-            cat === 'all' ? 'bg-[#E5C07B]/15 border-[#E5C07B]/30 text-[#E5C07B]' : 'bg-white/5 border-white/10 text-gray-500 hover:text-white'}`}>
-          Totes
-        </button>
-        {SECTIONS.map(sec => (
-          <button key={sec.id} onClick={() => setCat(sec.id)}
-            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${
-              cat === sec.id ? 'bg-[#E5C07B]/15 border-[#E5C07B]/30 text-[#E5C07B]' : 'bg-white/5 border-white/10 text-gray-500 hover:text-white'}`}>
-            {sec.icon} {sec.label}
-          </button>
-        ))}
-      </div>
-
-      <p className="text-[11px] text-gray-600 leading-snug">
-        Daurat = moviment · blanc = passada · vermell = pressió · verd = conducció · verd ple = cap a l'espai · vermell discontinu = no
-      </p>
-
-      {bySection.map(sec => (
-        <section key={sec.id} className="space-y-2 pt-1">
-          <h3 className="flex items-center gap-2 text-sm font-black text-white uppercase tracking-wider">
-            <span>{sec.icon}</span>{sec.label}
-            <span className="flex-1 h-px bg-white/10 ml-1"/>
-          </h3>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            {sec.items.map(d => <DrillCard key={d.id} drill={d} onOpen={openDrill} onDelete={handleDelete}/>)}
-          </div>
-        </section>
-      ))}
-
-      {bySection.length === 0 && (
-        <p className="text-xs text-gray-700 italic py-8 text-center">Cap jugada en aquesta categoria.</p>
-      )}
+    <div>
+      <Pestanyes label="Quines jugades" value={cat} onChange={setCat} items={[['all', 'Totes'], ...SECTIONS.map(x => [x.id, x.label])]} className="mb-8"/>
+      <div className="space-y-12">{bySection.map(sec => <section key={sec.id}><H2>{sec.label}</H2><ul className="md:grid md:grid-cols-2 md:gap-x-12">{sec.items.map(d => <DrillCard key={d.id} drill={d} onOpen={openDrill} onDelete={handleDelete}/>)}</ul></section>)}</div>
+      {!bySection.length && <p className="text-lg text-sorra">Encara no n'hi ha cap d'aquestes.</p>}
     </div>
   );
 }

@@ -30,6 +30,7 @@ export default function Dades({ onSelectMatch }) {
       <Capcalera sub={`${season.label}, ${db.matches.length} partits`} dreta={<ExportExcelButton/>}>Dades</Capcalera>
       <Pestanyes label="Quines dades" items={T} value={tab} onChange={t => { recordat = t; setTab(t); }} className="mb-8 -mx-4 px-4 md:mx-0 md:px-0"/>
       <V key={tab + season.id} db={db} st={st} format={format} onSelectMatch={onSelectMatch}/>
+      <nav aria-label="Més dades" className="mt-16 border-t border-ratlla flex flex-wrap gap-x-8">{[['/mapa', 'Mapa de gols'], ['/galeria', 'Galeria'], ['/mvp', 'MVP']].map(([to, l]) => <button key={to} type="button" onClick={() => goTo(to)} className="min-h-[56px] font-display font-bold text-2xl hover:text-gold">{l}</button>)}</nav>
     </div>
   );
 }
