@@ -5,7 +5,7 @@ export default {
       opponent: "Vikings",
       result: "4 - 5",
       date: "23 Feb 2026",
-      vimeoId: "1167919011",
+      vimeoId: null,
       youtubeId: null,
       idealMinutesPerPlayer: 14.5,
       goalkeeperMinutes: { "Marc Farreras": 15, "Joan Medina": 15, "Pau Ibañez": 10 },

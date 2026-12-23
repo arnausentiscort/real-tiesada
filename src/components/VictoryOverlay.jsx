@@ -79,7 +79,7 @@ export default function VictoryOverlay({ match, first }) {
           </span>
           <span className="text-sm font-bold text-gray-300">{match.opponent}</span>
         </div>
-        <p className="relative mt-8 text-[10px] text-gray-500 animate-letter-in" style={{ animationDelay: '2200ms' }}>Toca per continuar</p>
+        <p className="relative mt-8 text-[11px] text-gray-500 animate-letter-in" style={{ animationDelay: '2200ms' }}>Toca per continuar</p>
       </div>
     </div>
   );

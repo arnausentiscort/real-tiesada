@@ -138,7 +138,7 @@ function MatchMvpCard({ match, rows, roster }) {
       <div className="flex items-center gap-3 px-4 py-3"
         style={{borderBottom:'1px solid rgba(255,255,255,0.05)'}}>
         <div className="flex-1 min-w-0">
-          <div className="text-[10px] font-bold uppercase tracking-wider" style={{color:'rgba(255,255,255,0.3)'}}>
+          <div className="text-[11px] font-bold uppercase tracking-wider" style={{color:'rgba(255,255,255,0.3)'}}>
             {match.jornada} · {match.dateLabel || match.date}
           </div>
           <div className="text-sm font-black text-white mt-0.5 truncate">vs {match.opponent}</div>
@@ -147,7 +147,7 @@ function MatchMvpCard({ match, rows, roster }) {
           style={{background: resultStyle.bg, border:`1px solid ${resultStyle.border}`, color: resultStyle.color}}>
           {match.result.replace(/ /g,'')}
         </div>
-        <span className="text-[10px] font-bold" style={{color:'rgba(255,255,255,0.2)'}}>{rows.length}v</span>
+        <span className="text-[11px] font-bold" style={{color:'rgba(255,255,255,0.2)'}}>{rows.length}v</span>
       </div>
 
       {/* Contingut */}
@@ -167,8 +167,8 @@ function MatchMvpCard({ match, rows, roster }) {
                   style={{background:'rgba(255,255,255,0.04)', border:`1px solid rgba(255,255,255,0.06)`}}>
                   <PlayerAvatar name={name} size={36} ring={color} roster={roster}/>
                   <div className="min-w-0 flex-1">
-                    <div className="text-[10px] font-black text-white truncate">{dorsal(roster, name)}</div>
-                    <div className="text-[9px] font-bold mt-0.5" style={{color}}>
+                    <div className="text-[11px] font-black text-white truncate">{dorsal(roster, name)}</div>
+                    <div className="text-[10px] font-bold mt-0.5" style={{color}}>
                       {medal} {pts}p
                     </div>
                   </div>
@@ -182,7 +182,7 @@ function MatchMvpCard({ match, rows, roster }) {
             <div className="flex flex-wrap gap-1 pt-2"
               style={{borderTop:'1px solid rgba(255,255,255,0.05)'}}>
               {rows.map((row, i) => (
-                <span key={i} className="text-[9px] font-mono px-2 py-0.5 rounded-full"
+                <span key={i} className="text-[10px] font-mono px-2 py-0.5 rounded-full"
                   style={{background:'rgba(255,255,255,0.04)', color:'rgba(255,255,255,0.3)',
                     border:'1px solid rgba(255,255,255,0.06)'}}>
                   {dorsal(roster, row.voter_name)}: {dorsal(roster, row.gold)} · {dorsal(roster, row.silver)} · {dorsal(roster, row.bronze)}
@@ -258,7 +258,7 @@ export default function MvpPage() {
 
           {/* Header de la secció */}
           <div className="px-4 pt-4 pb-3" style={{borderBottom:'1px solid rgba(255,255,255,0.05)'}}>
-            <div className="text-[10px] font-black uppercase tracking-widest" style={{color:'#E5C07B'}}>
+            <div className="text-[11px] font-black uppercase tracking-widest" style={{color:'#E5C07B'}}>
               ⭐ Rànquing de temporada
             </div>
           </div>
@@ -286,7 +286,7 @@ export default function MvpPage() {
 
       {/* Per jornada */}
       <section className="space-y-3">
-        <p className="text-[10px] font-black uppercase tracking-widest" style={{color:'rgba(255,255,255,0.25)'}}>
+        <p className="text-[11px] font-black uppercase tracking-widest" style={{color:'rgba(255,255,255,0.25)'}}>
           Per jornada
         </p>
         {matchesDesc.map(match => (

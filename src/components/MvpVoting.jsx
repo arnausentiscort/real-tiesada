@@ -172,7 +172,7 @@ export default function MvpVoting({ match }) {
           <>
             <button
               onClick={() => setStep(1)}
-              className="shrink-0 px-1.5 py-0.5 rounded-full bg-yellow-500/10 border border-yellow-500/25 text-[10px] font-bold text-yellow-400 whitespace-nowrap"
+              className="shrink-0 px-1.5 py-0.5 rounded-full bg-yellow-500/10 border border-yellow-500/25 text-[11px] font-bold text-yellow-400 whitespace-nowrap"
             >
               🥇 {dorsal(roster, gold)}
             </button>
@@ -195,8 +195,8 @@ export default function MvpVoting({ match }) {
         {step === 3 && (
           <>
             <div className="flex gap-1 shrink-0">
-              <button onClick={() => setStep(2)} className="px-1.5 py-0.5 rounded-full bg-yellow-500/10 border border-yellow-500/25 text-[10px] font-bold text-yellow-400">🥇 {dorsal(roster, gold)}</button>
-              <button onClick={() => setStep(2)} className="px-1.5 py-0.5 rounded-full bg-gray-400/10 border border-gray-400/25 text-[10px] font-bold text-gray-400">🥈 {dorsal(roster, silver)}</button>
+              <button onClick={() => setStep(2)} className="px-1.5 py-0.5 rounded-full bg-yellow-500/10 border border-yellow-500/25 text-[11px] font-bold text-yellow-400">🥇 {dorsal(roster, gold)}</button>
+              <button onClick={() => setStep(2)} className="px-1.5 py-0.5 rounded-full bg-gray-400/10 border border-gray-400/25 text-[11px] font-bold text-gray-400">🥈 {dorsal(roster, silver)}</button>
             </div>
             <span className="text-xs text-gray-500 shrink-0">🥉 i vota</span>
             <div className="flex-1 flex gap-1 overflow-x-auto no-scrollbar">
@@ -219,12 +219,12 @@ export default function MvpVoting({ match }) {
             <span className="text-[11px] font-bold text-emerald-400 shrink-0">✓</span>
             <span className="text-[11px] text-gray-600 shrink-0">{dorsal(roster, voterName)}</span>
             <div className="flex gap-1 shrink-0">
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-yellow-400">🥇 {dorsal(roster, alreadyVoted.gold)}</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-400/10 border border-gray-400/20 text-gray-300">🥈 {dorsal(roster, alreadyVoted.silver)}</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-700/10 border border-amber-700/20 text-amber-500">🥉 {dorsal(roster, alreadyVoted.bronze)}</span>
+              <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-yellow-400">🥇 {dorsal(roster, alreadyVoted.gold)}</span>
+              <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-gray-400/10 border border-gray-400/20 text-gray-300">🥈 {dorsal(roster, alreadyVoted.silver)}</span>
+              <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-amber-700/10 border border-amber-700/20 text-amber-500">🥉 {dorsal(roster, alreadyVoted.bronze)}</span>
             </div>
             <div className="flex-1" />
-            <span className="text-[10px] text-gray-700 shrink-0">{totalVoters}v</span>
+            <span className="text-[11px] text-gray-700 shrink-0">{totalVoters}v</span>
           </>
         )}
 

@@ -8,28 +8,28 @@
 
 export const PLAYERS = {
   // ── Plantilla actual (Split 2, continuen al Split 3) ──────────
-  'arnau-sentis':  { shirtName: 'SENTIS',      photo: 'players/arnau.png',   photoCel: 'players/arnau_cel.png' },
-  'roger-miro':    { shirtName: 'MIRÓ',        photo: 'players/roger.png',   photoCel: 'players/roger_cel.png' },
-  'joan-medina':   { shirtName: 'MEDINA',      photo: 'players/medina.jpg',  photoCel: null },
-  'pau-ibanez':    { shirtName: 'IBÁÑEZ',      photo: 'players/pau.png',     photoCel: 'players/pau_cel.png' },
-  'roi-seoane':    { shirtName: 'ROI',         photo: 'players/roi.jpg',     photoCel: null },
-  'oriol-tomas':   { shirtName: 'ORIOL TOMAS', photo: 'players/oriol.png',   photoCel: 'players/oriol_cel.png' },
-  'paco-montero':  { shirtName: 'GABARRI',     photo: 'players/paco.png',    photoCel: 'players/paco_cel.png' },
-  'andreu-cases':  { shirtName: 'TELICO',      photo: 'players/andreu.png',  photoCel: 'players/andreu_cel.png' },
-  'chengzhi-li':   { shirtName: 'CHENGZHI LI', photo: 'players/chenghy.png', photoCel: 'players/chengzhi_cel.png' },
-  'ivan-mico':     { shirtName: 'QUATRE',      photo: 'players/ivan.jpg',    photoCel: null },
-  'marc-farreras': { shirtName: 'FARRERAS',    photo: 'players/marc.png',    photoCel: 'players/marc_cel.png' },
+  'arnau-sentis':  { shirtName: 'SENTIS',      photo: 'players/arnau.webp',   photoCel: 'players/arnau_cel.webp' },
+  'roger-miro':    { shirtName: 'MIRÓ',        photo: 'players/roger.webp',   photoCel: 'players/roger_cel.webp' },
+  'joan-medina':   { shirtName: 'MEDINA',      photo: 'players/medina.webp',  photoCel: null },
+  'pau-ibanez':    { shirtName: 'IBÁÑEZ',      photo: 'players/pau.webp',     photoCel: 'players/pau_cel.webp' },
+  'roi-seoane':    { shirtName: 'ROI',         photo: 'players/roi.webp',     photoCel: null },
+  'oriol-tomas':   { shirtName: 'ORIOL TOMAS', photo: 'players/oriol.webp',   photoCel: 'players/oriol_cel.webp' },
+  'paco-montero':  { shirtName: 'GABARRI',     photo: 'players/paco.webp',    photoCel: 'players/paco_cel.webp' },
+  'andreu-cases':  { shirtName: 'TELICO',      photo: 'players/andreu.webp',  photoCel: 'players/andreu_cel.webp' },
+  'chengzhi-li':   { shirtName: 'CHENGZHI LI', photo: 'players/chenghy.webp', photoCel: 'players/chengzhi_cel.webp' },
+  'ivan-mico':     { shirtName: 'QUATRE',      photo: 'players/ivan.webp',    photoCel: null },
+  'marc-farreras': { shirtName: 'FARRERAS',    photo: 'players/marc.webp',    photoCel: 'players/marc_cel.webp' },
 
   // ── Només Split 1 (24/25) ──────────────────────────────────────
   'aron':          { shirtName: 'ARON',        photo: null, photoCel: null },
 
   // ── Tornen del Split 1 al Split 3 ───────────────────────────────
-  'coro':          { shirtName: 'CORO',        photo: 'players/coro.jpg',     photoCel: null },
-  'lluc':          { shirtName: 'LLUC',        photo: 'players/lluc.jpg',     photoCel: null },
+  'coro':          { shirtName: 'CORO',        photo: 'players/coro.webp',     photoCel: null },
+  'lluc':          { shirtName: 'LLUC',        photo: 'players/lluc.webp',     photoCel: null },
 
   // ── Fitxatges Split 3 (26/27) ───────────────────────────────────
-  'joan-ribes':    { shirtName: 'RIBES',       photo: 'players/ribes.jpg',    photoCel: null },
-  'serginho':      { shirtName: 'SERGINHO',    photo: 'players/serginho.jpg', photoCel: null },
+  'joan-ribes':    { shirtName: 'RIBES',       photo: 'players/ribes.webp',    photoCel: null },
+  'serginho':      { shirtName: 'SERGINHO',    photo: 'players/serginho.webp', photoCel: null },
 };
 
 // Fusiona un roster de temporada amb el registre global.

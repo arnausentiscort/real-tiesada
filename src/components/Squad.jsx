@@ -1,8 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { calcGlobalStats, cutBonus, calcGoalkeeperStints, calcMatchStats, formatTime, parseTime } from '../utils.js';
 import { useSeason } from '../SeasonContext.jsx';
-import { Play } from 'lucide-react';
-import { goTo } from '../router.js';
+import { Play, ArrowLeftRight, Share2 } from 'lucide-react';
+import { goTo, goBack } from '../router.js';
+import { calcRating, ratingStats } from './playerRating.js';
+import PlayerForm from './PlayerForm.jsx';
 import { buildRatings } from '../rating.js';
 import { defenseType } from '../defensa.js';
 
@@ -87,38 +89,6 @@ function rolDe(player, db) {
   return { ...player, _posOriginal: player.position, position: rol || (player.position === 'Migcampista' ? 'Polivalent' : player.position) };
 }
 
-// ── Calcula rating 0-99 ───────────────────────────────────────────
-// Jugadors de camp: src/rating.js (per 50 min, comparat amb la plantilla). Porter: fórmula pròpia, a part.
-function calcRating(player, stats, db) {
-  const isGK = player.position === 'Porter';
-  if (!isGK) return buildRatings(db)[player.name]?.rating ?? null;
-  const goals    = stats.topScorers.find(([n])=>n===player.name)?.[1] || 0;
-  const assists  = stats.topAssists.find(([n])=>n===player.name)?.[1] || 0;
-  const minSecs  = stats.totalMinutes.find(([n])=>n===player.name)?.[1] || 0;
-  const conceded = stats.goalsAgainstGK.find(([n])=>n===player.name)?.[1] || 0;
-  const saves    = stats.saves.find(([n])=>n===player.name)?.[1] || 0;
-  const gf       = stats.goalsFor.find(([n])=>n===player.name)?.[1] || 0;
-  const ga       = stats.goalsAgainst.find(([n])=>n===player.name)?.[1] || 0;
-  const mins     = minSecs / 60;
-
-  let base = 60;
-  if (isGK) {
-    // Les aturades pesen més que els gols encaixats: un porter que fa paradones no pot sortir malparat
-    base += 2;
-    base += Math.min(saves * 3, 24);
-    base -= Math.min(conceded * 0.6, 10);
-    base += Math.min(mins / 10, 8);
-    if (saves + conceded > 0) base += (saves / (saves + conceded)) * 10;
-  } else {
-    base += Math.min(goals * 6, 18);
-    base += Math.min(assists * 4, 12);
-    base += Math.min(gf * 0.8, 8);
-    base -= Math.min(ga * 0.5, 8);
-    base += Math.min(mins / 10, 6);
-  }
-  return Math.min(99, Math.max(50, Math.round(base)));
-}
-
 // ── Color del rating ──────────────────────────────────────────────
 function ratingColor(r) {
   if (r == null) return '#6B7280';
@@ -142,11 +112,11 @@ function StatBar({ label, value, max, color }) {
   const pct = max > 0 ? Math.min((value / max) * 100, 100) : 0;
   return (
     <div className="flex items-center gap-2">
-      <span className="text-[9px] font-bold w-6 text-right shrink-0" style={{color: 'rgba(255,255,255,0.4)'}}>{label}</span>
+      <span className="text-[10px] font-bold w-6 text-right shrink-0" style={{color: 'rgba(255,255,255,0.4)'}}>{label}</span>
       <div className="flex-1 h-1.5 rounded-full" style={{background:'rgba(255,255,255,0.08)'}}>
         <div className="h-full rounded-full transition-all duration-700" style={{width:`${pct}%`, background: color}}/>
       </div>
-      <span className="text-[9px] font-black w-4 shrink-0" style={{color:'rgba(255,255,255,0.7)'}}>{value}</span>
+      <span className="text-[10px] font-black w-4 shrink-0" style={{color:'rgba(255,255,255,0.7)'}}>{value}</span>
     </div>
   );
 }
@@ -250,7 +220,7 @@ function PlayerCard({ player, stats, onClick, db }) {
             <div className="text-2xl font-black leading-none" style={{color: rColor, textShadow:`0 0 20px ${rColor}60`}}>
               {rating ?? "—"}
             </div>
-            <div className="text-[8px] font-bold mt-0.5" style={{color: pos.accent}}>{pos.badge}</div>
+            <div className="text-[10px] font-bold mt-0.5" style={{color: pos.accent}}>{pos.badge}</div>
           </div>
 
           <div className="absolute top-3 right-3 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black"
@@ -260,7 +230,7 @@ function PlayerCard({ player, stats, onClick, db }) {
 
           <div className="absolute bottom-0 left-0 right-0 p-3">
             {topScorer && (
-              <div className="inline-block mb-1.5 px-2 py-0.5 rounded-full text-[8px] font-black tracking-wider whitespace-nowrap"
+              <div className="inline-block mb-1.5 px-2 py-0.5 rounded-full text-[10px] font-black tracking-wider whitespace-nowrap"
                 style={{ background: 'linear-gradient(90deg, #C0392B, #E5C07B)', color: '#000', boxShadow: '0 2px 10px rgba(192,57,43,0.5)' }}>
                 ⚽ MÀXIM GOLEJADOR
               </div>
@@ -268,7 +238,7 @@ function PlayerCard({ player, stats, onClick, db }) {
             <div className="text-base font-black tracking-wider leading-none mb-0.5 truncate" style={{color: pos.accent}}>
               {player.shirtName || player.name.toUpperCase()}
             </div>
-            <div className="text-[10px] font-medium mb-3 truncate" style={{color:'rgba(255,255,255,0.35)'}}>
+            <div className="text-[11px] font-medium mb-3 truncate" style={{color:'rgba(255,255,255,0.35)'}}>
               {player.name}
             </div>
 
@@ -286,14 +256,14 @@ function PlayerCard({ player, stats, onClick, db }) {
                   borderRight: i<2 ? '1px solid rgba(255,255,255,0.07)' : 'none'
                 }}>
                   <span className="text-sm font-black leading-none" style={{color:'rgba(255,255,255,0.9)'}}>{v}</span>
-                  <span className="text-[8px] mt-0.5 font-bold" style={{color:'rgba(255,255,255,0.3)'}}>{l}</span>
+                  <span className="text-[10px] mt-0.5 font-bold" style={{color:'rgba(255,255,255,0.3)'}}>{l}</span>
                 </div>
               ))}
             </div>
           </div>
 
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
-            <div className="text-[10px] font-bold px-2.5 py-1 rounded-full"
+            <div className="text-[11px] font-bold px-2.5 py-1 rounded-full"
               style={{background:'rgba(0,0,0,0.7)', color:'rgba(255,255,255,0.5)', border:'1px solid rgba(255,255,255,0.1)'}}>
               ↻ girar
             </div>
@@ -313,7 +283,7 @@ function PlayerCard({ player, stats, onClick, db }) {
             <div className="flex items-start justify-between mb-3 mt-1">
               <div>
                 <div className="text-sm font-black truncate" style={{color: pos.accent}}>{player.shirtName}</div>
-                <div className="text-[9px]" style={{color:'rgba(255,255,255,0.3)'}}>{player.position}</div>
+                <div className="text-[10px]" style={{color:'rgba(255,255,255,0.3)'}}>{player.position}</div>
               </div>
               <div className="text-3xl font-black" style={{color:'rgba(255,255,255,0.06)'}}>{player.number ?? '—'}</div>
             </div>
@@ -321,7 +291,7 @@ function PlayerCard({ player, stats, onClick, db }) {
             <div className="flex items-center gap-3 mb-4 p-3 rounded-xl" style={{background:'rgba(255,255,255,0.04)'}}>
               <div className="text-4xl font-black" style={{color: rColor, textShadow:`0 0 30px ${rColor}50`}}>{rating ?? "—"}</div>
               <div>
-                <div className="text-[9px] font-bold" style={{color:'rgba(255,255,255,0.4)'}}>RATING</div>
+                <div className="text-[10px] font-bold" style={{color:'rgba(255,255,255,0.4)'}}>RATING</div>
                 <div className="flex gap-0.5 mt-1">
                   {[...Array(5)].map((_,i) => (
                     <div key={i} className="w-4 h-1 rounded-full" style={{
@@ -397,9 +367,9 @@ function PlayerTrend({ player, db, format }) {
   return (
     <div>
       <div className="flex items-baseline justify-between mb-3">
-        <p className="text-[10px] text-gray-600 uppercase tracking-wider font-semibold">📈 Jornada a jornada</p>
+        <p className="text-[11px] text-gray-600 uppercase tracking-wider font-semibold">📈 Jornada a jornada</p>
         {hasGk && (
-          <span className="flex gap-3 text-[9px] text-gray-500">
+          <span className="flex gap-3 text-[10px] text-gray-500">
             <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm inline-block" style={{ background: GOLD }}/>Camp</span>
             <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm inline-block" style={{ background: GK_GREEN }}/>Porter</span>
           </span>
@@ -409,7 +379,7 @@ function PlayerTrend({ player, db, format }) {
       <div className="rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
         {/* Barres de minuts */}
         <div className="items-end" style={{ ...grid, height: H }}>
-          <span className="text-[9px] text-gray-600 self-center">Minuts</span>
+          <span className="text-[10px] text-gray-600 self-center">Minuts</span>
           {rows.map((row, i) => {
             const played = row.camp + row.gk > 0;
             const hC = (row.camp / scale) * H, hG = (row.gk / scale) * H;
@@ -431,13 +401,13 @@ function PlayerTrend({ player, db, format }) {
         <div className="mt-1.5 space-y-0.5">
           {[['J', null], ['Gols', 'gols'], ['Assist.', 'ass'], ['Xuts', 'xuts']].map(([label, key]) => (
             <div key={label} className="text-center" style={grid}>
-              <span className="text-[9px] text-gray-600 text-left">{key ? label : ''}</span>
+              <span className="text-[10px] text-gray-600 text-left">{key ? label : ''}</span>
               {rows.map((row, i) => {
                 const played = row.camp + row.gk > 0;
                 const v = key ? cell(row[key], played) : row.match.jornada.replace('Jornada ', 'J');
                 return (
                   <span key={row.match.id} onMouseEnter={() => setActive(i)}
-                    className={`text-[11px] font-mono leading-5 ${!key ? 'text-gray-500 text-[10px]'
+                    className={`text-[11px] font-mono leading-5 ${!key ? 'text-gray-500 text-[11px]'
                       : typeof v === 'number' ? 'text-white font-black' : 'text-gray-700'} ${i === active ? 'bg-white/5 rounded' : ''}`}>
                     {v}
                   </span>
@@ -465,6 +435,21 @@ function PlayerTrend({ player, db, format }) {
 
 function PlayerProfile({ player, stats, onClose, db, format }) {
   const [activeTab, setActiveTab] = useState('stats');
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    const abans = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = abans; };
+  }, []);
+  const share = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: `${player.name} · Real Tiesada`, url });
+      else { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); }
+    } catch { /* cancel·lat */ }
+  };
   const pos = POS_CONFIG[player.position] || POS_CONFIG['Migcampista'];
   const isGK = player.position === 'Porter';
   const rating = calcRating(player, stats, db);
@@ -548,19 +533,12 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
           <div className="absolute top-4 left-4 flex flex-col items-center px-3 py-2 rounded-2xl"
             style={{background:'rgba(0,0,0,0.75)', border:`1px solid ${rColor}50`, backdropFilter:'blur(12px)'}}>
             <span className="text-3xl font-black leading-none" style={{color:rColor}}>{rating ?? "—"}</span>
-            <span className="text-[8px] font-bold mt-0.5" style={{color:pos.accent}}>{pos.badge}</span>
-            {!isGK && rating != null && (
-              <span className="text-[7px] text-gray-500 mt-1 text-center leading-tight">
-                {(buildRatings(db)[player.name]?.defensaMin || 0) > 0
-                  ? `defensa: ${buildRatings(db)[player.name].defensaMin} min apuntats`
-                  : 'defensa: mitjana de l\'equip'}
-              </span>
-            )}
+            <span className="text-[10px] font-bold mt-0.5" style={{color:pos.accent}}>{pos.badge}</span>
           </div>
 
           {/* Info jugador (visible a mòbil sota la foto, a desktop a baix del panel) */}
           <div className="absolute bottom-4 left-4 right-4 sm:right-2">
-            <div className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{color:pos.accent}}>{player.position}</div>
+            <div className="text-[11px] font-bold uppercase tracking-widest mb-1" style={{color:pos.accent}}>{player.position}</div>
             <div className="text-2xl sm:text-3xl font-black leading-none" style={{color:'white'}}>{player.shirtName}</div>
             <div className="text-sm mt-0.5" style={{color:'rgba(255,255,255,0.45)'}}>{player.name}</div>
             <div className="text-4xl font-black mt-1" style={{color:'rgba(255,255,255,0.07)'}}>#{player.number}</div>
@@ -590,8 +568,8 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
               {tab.label}
             </button>
           ))}
-          <button onClick={onClose}
-            className="w-12 flex items-center justify-center shrink-0 transition-colors"
+          <button onClick={onClose} aria-label="Tancar la fitxa"
+            className="w-12 min-h-[44px] flex items-center justify-center shrink-0 transition-colors"
             style={{color:'rgba(255,255,255,0.25)', borderLeft:'1px solid rgba(255,255,255,0.06)'}}
             onMouseEnter={e=>e.currentTarget.style.color='rgba(255,255,255,0.7)'}
             onMouseLeave={e=>e.currentTarget.style.color='rgba(255,255,255,0.25)'}>
@@ -622,10 +600,32 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                 ]).map(({v,l,c}) => (
                   <div key={l} className="rounded-xl p-3 text-center" style={{background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)'}}>
                     <div className="text-xl font-black" style={{color:c}}>{v}</div>
-                    <div className="text-[9px] mt-0.5 leading-tight" style={{color:'rgba(255,255,255,0.35)'}}>{l}</div>
+                    <div className="text-[10px] mt-0.5 leading-tight" style={{color:'rgba(255,255,255,0.35)'}}>{l}</div>
                   </div>
                 ))}
               </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                {minSecs > 0 && (
+                  <button type="button" onClick={() => goTo('/cara-a-cara/' + encodeURIComponent(player.name))}
+                    className="min-h-[44px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 text-[#E5C07B] bg-[#E5C07B]/10 border border-[#E5C07B]/25">
+                    <ArrowLeftRight size={16}/> Comparar
+                  </button>
+                )}
+                <button type="button" onClick={share}
+                  className="min-h-[44px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 text-gray-300 bg-white/5 border border-white/10">
+                  <Share2 size={16}/> {copied ? 'Enllaç copiat' : 'Compartir'}
+                </button>
+              </div>
+
+              {/* Forma */}
+              {minutesByMatch.length > 0 && (
+                <div>
+                  <p className="text-sm font-bold text-[#E5C07B] mb-1">Forma per jornada</p>
+                  <p className="text-xs text-gray-500 mb-3">{isGK ? "Quina part dels xuts a porteria atura." : "El que fa en atac: gols, assistències, xuts i passes clau (1 gol = 1)."}</p>
+                  <div className="rounded-xl p-3 bg-white/4 border border-white/6"><PlayerForm player={player} db={db} format={format}/></div>
+                </div>
+              )}
 
               {/* Per què aquesta nota */}
               {!isGK && buildRatings(db)[player.name]?.rating != null && (() => {
@@ -642,11 +642,11 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                 const dalt = ex.notes.atac >= ex.notes.defensa ? 'atac' : 'defensa';
                 const suma = (k) => (
                   <div className="flex items-center gap-1.5 flex-wrap text-xs font-black">
-                    <span className="px-2 py-1 rounded-lg" style={{background:'rgba(255,255,255,0.07)', color:'#D1D5DB'}}>70 <span className="font-normal text-[9px] text-gray-500">jugador mitjà</span></span>
+                    <span className="px-2 py-1 rounded-lg" style={{background:'rgba(255,255,255,0.07)', color:'#D1D5DB'}}>70 <span className="font-normal text-[10px] text-gray-500">jugador mitjà</span></span>
                     {[k, 'equip'].map(b => (
                       <React.Fragment key={b}>
                         <span className="text-gray-600">{ex.punts[b] >= 0 ? '+' : '−'}</span>
-                        <span className="px-2 py-1 rounded-lg" style={{background:`${BLOCS[b].color}22`, color:BLOCS[b].color}}>{Math.abs(ex.punts[b]).toFixed(1)} <span className="font-normal text-[9px]">{BLOCS[b].nom.toLowerCase()}</span></span>
+                        <span className="px-2 py-1 rounded-lg" style={{background:`${BLOCS[b].color}22`, color:BLOCS[b].color}}>{Math.abs(ex.punts[b]).toFixed(1)} <span className="font-normal text-[10px]">{BLOCS[b].nom.toLowerCase()}</span></span>
                       </React.Fragment>
                     ))}
                     <span className="text-gray-600">=</span>
@@ -654,16 +654,16 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                   </div>);
                 return (
                   <div className="rounded-xl p-4" style={{background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)'}}>
-                    <p className="text-[10px] text-gray-600 uppercase tracking-wider font-semibold mb-3">🧮 Per què aquesta nota</p>
+                    <p className="text-[11px] text-gray-600 uppercase tracking-wider font-semibold mb-3">🧮 Per què aquesta nota</p>
                     <p className="text-[11px] text-gray-300 mb-3 leading-relaxed">Cada jugador té <b>dues notes</b>, una d'<b style={{color:'#F59E0B'}}>atac</b> i una de <b style={{color:'#61AFEF'}}>defensa</b>. A la targeta surt la <b className="text-[#E5C07B]">més alta</b> ({rating}, de {dalt === 'atac' ? 'atac' : 'defensa'}), i d'aquí surt el rol: <b style={{color: POS_CONFIG[player.position]?.accent}}>{player.position}</b>{player.position === 'Polivalent' ? ' (les dues notes són bones i semblants: rendeix igual en atac i en defensa)' : ''}.</p>
 
                     {['atac', 'defensa'].map(k => (
                       <div key={k} className="mb-2 rounded-lg p-2.5" style={{background: k === dalt ? 'rgba(229,192,123,0.07)' : 'rgba(0,0,0,0.2)', border: k === dalt ? '1px solid rgba(229,192,123,0.3)' : '1px solid transparent'}}>
-                        <div className="text-[10px] font-bold mb-1.5" style={{color:BLOCS[k].color}}>{BLOCS[k].icona} Nota d'{k === 'atac' ? 'atac' : 'defensa'}{k === dalt ? ' · la que es veu' : ''}</div>
+                        <div className="text-[11px] font-bold mb-1.5" style={{color:BLOCS[k].color}}>{BLOCS[k].icona} Nota d'{k === 'atac' ? 'atac' : 'defensa'}{k === dalt ? ' · la que es veu' : ''}</div>
                         {suma(k)}
                       </div>
                     ))}
-                    <p className="text-[10px] text-gray-500 mb-4">Tothom parteix de 70 (la mitjana de la plantilla). Cada tros suma si estàs per sobre de la resta i resta si estàs per sota. La nota d'atac és el {Math.round(ex.pesos.atac * 100)} % atac + el {Math.round(ex.pesos.equip * 100)} % equip; la de defensa, el {Math.round(ex.pesos.defensa * 100)} % defensa + el {Math.round(ex.pesos.equip * 100)} % equip{ex.confDef < 1 ? ' (la defensa encara pesa poc: hi ha pocs partits apuntats)' : ''}.</p>
+                    <p className="text-[11px] text-gray-500 mb-4">Tothom parteix de 70 (la mitjana de la plantilla). Cada tros suma si estàs per sobre de la resta i resta si estàs per sota. La nota d'atac és el {Math.round(ex.pesos.atac * 100)} % atac + el {Math.round(ex.pesos.equip * 100)} % equip; la de defensa, el {Math.round(ex.pesos.defensa * 100)} % defensa + el {Math.round(ex.pesos.equip * 100)} % equip{ex.confDef < 1 ? ' (la defensa encara pesa poc: hi ha pocs partits apuntats)' : ''}.</p>
 
                     {['atac', 'defensa', 'equip'].map(k => {
                       const B = BLOCS[k], p = ex.punts[k];
@@ -673,23 +673,23 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                             <span className="text-xs font-black" style={{color:B.color}}>{B.icona} {B.nom}</span>
                             <span className="text-xs font-black" style={{color: p > 0.05 ? '#10B981' : p < -0.05 ? '#EF4444' : '#9CA3AF'}}>{p > 0 ? '+' : p < 0 ? '−' : ''}{Math.abs(p).toFixed(1)} punts</span>
                           </div>
-                          <p className="text-[10px] text-gray-500">{B.frase}</p>
-                          {k === 'defensa' && !ex.defensaApuntada && <p className="text-[10px] text-gray-400 mt-1">No hi ha defensa apuntada d'ell: compta com la mitjana de l'equip (0 punts).</p>}
+                          <p className="text-[11px] text-gray-500">{B.frase}</p>
+                          {k === 'defensa' && !ex.defensaApuntada && <p className="text-[11px] text-gray-400 mt-1">No hi ha defensa apuntada d'ell: compta com la mitjana de l'equip (0 punts).</p>}
                           {(k === 'atac' || (k === 'defensa' && ex.defensaApuntada)) && (
                             <div className="mt-2 mb-1 rounded-md p-2" style={{background:'rgba(255,255,255,0.03)'}}>
-                              <p className="text-[9px] text-gray-500 mb-1">Què ha fet. Cada acció val uns <b>gols equivalents</b> (1 gol = 1) i es sumen tots en un sol saco, per 50 min. A la dreta, els <b>punts de nota</b> que aporta cada acció respecte a la mitjana de l'equip. No cal fer de tot: només suma el que fas.</p>
+                              <p className="text-[10px] text-gray-500 mb-1">Què ha fet. Cada acció val uns <b>gols equivalents</b> (1 gol = 1) i es sumen tots en un sol saco, per 50 min. A la dreta, els <b>punts de nota</b> que aporta cada acció respecte a la mitjana de l'equip. No cal fer de tot: només suma el que fas.</p>
                               {ex.detall[k].map(d => { const nom = d.nom || defenseType(d.key)?.label; const col = d.nom ? B.color : defenseType(d.key)?.color; const [m, c] = mots(d.v, d.m); return (
-                                <div key={d.key} className="flex justify-between items-center gap-2 text-[10px] mt-1">
+                                <div key={d.key} className="flex justify-between items-center gap-2 text-[11px] mt-1">
                                   <span style={{color: col}}><b>{d.n}</b> × {nom} <span className="text-gray-600">· val {d.pes}</span></span>
                                   <span className="text-right"><b className="text-gray-200">{d.v}</b> <span className="text-gray-600">vs {d.m}</span> <b style={{color:c}}>· {m}</b> <b className="inline-block w-12" style={{color: d.pts >= 0 ? '#10B981' : '#EF4444'}}>{d.pts >= 0 ? '+' : '−'}{Math.abs(d.pts).toFixed(1)}</b></span>
                                 </div>); })}
                               {(() => { const sum = ex.detall[k].reduce((a, d) => a + d.pts, 0), aj = ex.punts[k] - sum; return Math.abs(aj) >= 0.05 ? (
-                                <div className="flex justify-between items-center gap-2 text-[10px] mt-1">
+                                <div className="flex justify-between items-center gap-2 text-[11px] mt-1">
                                   <span className="text-gray-500">Ajust per pocs minuts jugats</span>
                                   <b className="inline-block w-12 text-right" style={{color: aj >= 0 ? '#10B981' : '#EF4444'}}>{aj >= 0 ? '+' : '−'}{Math.abs(aj).toFixed(1)}</b>
                                 </div>) : null; })()}
                               {(() => { const t = ex.sac[k]; const [m, c] = mots(t.v, t.m); return (
-                                <div className="flex justify-between items-center gap-2 text-[10px] mt-2 pt-2" style={{borderTop:'1px solid rgba(255,255,255,0.08)'}}>
+                                <div className="flex justify-between items-center gap-2 text-[11px] mt-2 pt-2" style={{borderTop:'1px solid rgba(255,255,255,0.08)'}}>
                                   <span className="text-gray-300 font-bold">Total: gols equivalents i punts de nota</span>
                                   <span className="text-right"><b className="text-gray-100">{t.v}</b> <span className="text-gray-600">vs {t.m} de mitjana</span> <b style={{color:c}}>· {m}</b> <b className="inline-block w-12" style={{color: ex.punts[k] >= 0 ? '#10B981' : '#EF4444'}}>{ex.punts[k] >= 0 ? '+' : '−'}{Math.abs(ex.punts[k]).toFixed(1)}</b></span>
                                 </div>); })()}
@@ -698,7 +698,7 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                           {k === 'equip' && ex.mesures.filter(x => x.bloc === k).map(x => {
                             const [m, c] = mots(x.v, x.m);
                             return (
-                              <div key={x.nom} className="flex justify-between items-center gap-2 text-[10px] mt-1.5">
+                              <div key={x.nom} className="flex justify-between items-center gap-2 text-[11px] mt-1.5">
                                 <span className="text-gray-300">{x.nom}</span>
                                 <span className="text-right"><b className="text-gray-200">{x.v}</b> <span className="text-gray-600">vs {x.m} de mitjana</span> <b style={{color:c}}>· {m}</b></span>
                               </div>
@@ -707,39 +707,39 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                         </div>
                       );
                     })}
-                    <p className="text-[9px] text-gray-600 mt-3 leading-relaxed">Totes les xifres són "per 50 minuts jugats", així no guanya qui juga més.</p>
+                    <p className="text-[10px] text-gray-600 mt-3 leading-relaxed">Totes les xifres són "per 50 minuts jugats", així no guanya qui juga més.</p>
                   </div>
                 );
               })()}
 
               {/* Stats avançades */}
               <div>
-                <p className="text-[10px] text-gray-600 uppercase tracking-wider font-semibold mb-3">📊 Stats avançades</p>
+                <p className="text-[11px] text-gray-600 uppercase tracking-wider font-semibold mb-3">📊 Stats avançades</p>
                 <div className="grid grid-cols-2 gap-2">
                   {!isGK && (
                     <div className="rounded-xl p-3" style={{background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)'}}>
                       <div className="text-lg font-black" style={{color:'#F59E0B'}}>{goalsPerNinety}</div>
-                      <div className="text-[9px] mt-0.5" style={{color:'rgba(255,255,255,0.35)'}}>Gols per 50 min</div>
+                      <div className="text-[10px] mt-0.5" style={{color:'rgba(255,255,255,0.35)'}}>Gols per 50 min</div>
                     </div>
                   )}
                   <div className="rounded-xl p-3" style={{background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)'}}>
                     <div className="text-lg font-black" style={{color:'#10B981'}}>{gf}</div>
-                    <div className="text-[9px] mt-0.5" style={{color:'rgba(255,255,255,0.35)'}}>Gols a favor al camp</div>
+                    <div className="text-[10px] mt-0.5" style={{color:'rgba(255,255,255,0.35)'}}>Gols a favor al camp</div>
                   </div>
                   <div className="rounded-xl p-3" style={{background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)'}}>
                     <div className="text-lg font-black" style={{color:'#EF4444'}}>{ga}</div>
-                    <div className="text-[9px] mt-0.5" style={{color:'rgba(255,255,255,0.35)'}}>Gols encaixats al camp</div>
+                    <div className="text-[10px] mt-0.5" style={{color:'rgba(255,255,255,0.35)'}}>Gols encaixats al camp</div>
                   </div>
                   {!isGK && (
                     <div className="rounded-xl p-3" style={{background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)'}}>
                       <div className="text-lg font-black" style={{color:'#61AFEF'}}>{defEff}</div>
-                      <div className="text-[9px] mt-0.5" style={{color:'rgba(255,255,255,0.35)'}}>GC per 20 min al camp</div>
+                      <div className="text-[10px] mt-0.5" style={{color:'rgba(255,255,255,0.35)'}}>GC per 20 min al camp</div>
                     </div>
                   )}
                   {isGK && gkSecs > 0 && (
                     <div className="rounded-xl p-3" style={{background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)'}}>
                       <div className="text-lg font-black" style={{color:'#10B981'}}>{savesPerNinety}</div>
-                      <div className="text-[9px] mt-0.5" style={{color:'rgba(255,255,255,0.35)'}}>Aturades per 50 min</div>
+                      <div className="text-[10px] mt-0.5" style={{color:'rgba(255,255,255,0.35)'}}>Aturades per 50 min</div>
                     </div>
                   )}
                 </div>
@@ -751,7 +751,7 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
               {/* Gols */}
               {scoredGoals.length > 0 && (
                 <div>
-                  <p className="text-[10px] text-gray-600 uppercase tracking-wider font-semibold mb-2">⚽ Gols marcats</p>
+                  <p className="text-[11px] text-gray-600 uppercase tracking-wider font-semibold mb-2">⚽ Gols marcats</p>
                   <div className="space-y-1.5">
                     {scoredGoals.map((g,i) => {
                       const vidUrl = getVideoUrl(db, g.matchId, g.time);
@@ -767,7 +767,7 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                           </div>
                           {vidUrl && (
                             <a href={vidUrl} target="_blank" rel="noopener noreferrer"
-                              className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold shrink-0 transition-all hover:opacity-70"
+                              className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold shrink-0 transition-all hover:opacity-70"
                               style={{background:'rgba(245,158,11,0.15)', color:'#F59E0B', border:'1px solid rgba(245,158,11,0.25)'}}>
                               ▶ Veure
                             </a>
@@ -782,7 +782,7 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
               {/* Assists */}
               {assistedGoals.length > 0 && (
                 <div>
-                  <p className="text-[10px] text-gray-600 uppercase tracking-wider font-semibold mb-2">👟 Assistències</p>
+                  <p className="text-[11px] text-gray-600 uppercase tracking-wider font-semibold mb-2">👟 Assistències</p>
                   <div className="space-y-1.5">
                     {assistedGoals.map((g,i) => {
                       const vidUrl = getVideoUrl(db, g.matchId, g.time);
@@ -797,7 +797,7 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                           </div>
                           {vidUrl && (
                             <a href={vidUrl} target="_blank" rel="noopener noreferrer"
-                              className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold shrink-0"
+                              className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold shrink-0"
                               style={{background:'rgba(97,175,239,0.1)', color:'#61AFEF', border:'1px solid rgba(97,175,239,0.2)'}}>
                               ▶ Veure
                             </a>
@@ -826,7 +826,7 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <p className="text-[10px] text-gray-600 uppercase tracking-wider font-semibold mb-3">
+                  <p className="text-[11px] text-gray-600 uppercase tracking-wider font-semibold mb-3">
                     {moments.length} moment{moments.length!==1?'s':''} destacat{moments.length!==1?'s':''}
                   </p>
                   {moments.map((ev, i) => {
@@ -839,11 +839,11 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                           <span className="text-base shrink-0 mt-0.5">{emoji}</span>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap mb-1">
-                              <span className="text-[10px] font-black px-1.5 py-0.5 rounded"
+                              <span className="text-[11px] font-black px-1.5 py-0.5 rounded"
                                 style={{background:'rgba(255,255,255,0.07)', color:'rgba(255,255,255,0.5)'}}>
                                 {ev.jornada?.replace('Jornada ','J')} · {ev.time}
                               </span>
-                              <span className="text-[10px]" style={{color:'rgba(255,255,255,0.3)'}}>
+                              <span className="text-[11px]" style={{color:'rgba(255,255,255,0.3)'}}>
                                 vs {ev.opponent}
                               </span>
                             </div>
@@ -884,7 +884,7 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-[10px] text-gray-600 uppercase tracking-wider font-semibold mb-3">
+                  <p className="text-[11px] text-gray-600 uppercase tracking-wider font-semibold mb-3">
                     🤝 Duo preferit · Top 3 minuts compartits
                   </p>
                   {duos.map(({ name, secs }, i) => {
@@ -913,7 +913,7 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                               <span className="text-sm font-black" style={{color:'white'}}>
                                 {partner?.shirtName || name}
                               </span>
-                              <span className="text-[10px]" style={{color: partnerPos.accent}}>
+                              <span className="text-[11px]" style={{color: partnerPos.accent}}>
                                 {partner?.position}
                               </span>
                             </div>
@@ -922,8 +922,8 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
                                 style={{width:`${pct}%`, background:'linear-gradient(90deg, #E5C07B, #C0392B)'}}/>
                             </div>
                             <div className="flex items-center justify-between mt-1">
-                              <span className="text-[10px]" style={{color:'rgba(255,255,255,0.3)'}}>{partner?.name}</span>
-                              <span className="text-[10px] font-black" style={{color:'#E5C07B'}}>{mins} min</span>
+                              <span className="text-[11px]" style={{color:'rgba(255,255,255,0.3)'}}>{partner?.name}</span>
+                              <span className="text-[11px] font-black" style={{color:'#E5C07B'}}>{mins} min</span>
                             </div>
                           </div>
                         </div>
@@ -943,18 +943,20 @@ function PlayerProfile({ player, stats, onClose, db, format }) {
 }
 
 // ── Component principal ───────────────────────────────────────────
-export default function Squad() {
+export default function Squad({ openPlayer }) {
   const { db: DATABASE, format } = useSeason();
   const stats   = useMemo(() => {
-    const st = calcGlobalStats(DATABASE, format);
-    return { ...st, goalsFor: st.goalsForAll, goalsAgainst: st.goalsAgainstAll };
+    return ratingStats(calcGlobalStats(DATABASE, format));
   }, [DATABASE, format]);
-  const [selected, setSelected] = useState(null);
+  // La fitxa oberta viu a l'enllaç (#/plantilla/<nom>): es pot enviar i el botó enrere la tanca
+  const setSelected = p => goTo('/plantilla/' + encodeURIComponent(p.name));
   const [filter, setFilter]     = useState('all');
   const [showPast, setShowPast] = useState(false);
 
   const activeRoster = useMemo(() => DATABASE.roster.filter(p => p.status !== 'baixa').map(p => rolDe(p, DATABASE)), [DATABASE]);
   const pastPlayers  = useMemo(() => DATABASE.roster.filter(p => p.status === 'baixa').map(p => rolDe(p, DATABASE)), [DATABASE]);
+
+  const selected = openPlayer ? [...activeRoster, ...pastPlayers].find(p => p.name === openPlayer) : null;
 
   const sorted = useMemo(() => {
     const r = [...activeRoster].sort((a,b) => (a.number ?? 999) - (b.number ?? 999));
@@ -968,15 +970,22 @@ export default function Squad() {
   return (
     <div className="animate-fade-in">
       <div className="mb-6">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 className="text-3xl font-black text-white mb-1">La Plantilla</h2>
+          <div className="flex gap-2 flex-wrap">
+          <button onClick={() => goTo('/cara-a-cara')}
+            className="flex items-center gap-1.5 h-11 px-4 rounded-full text-sm font-bold shrink-0"
+            style={{background:'rgba(229,192,123,0.12)', color:'#E5C07B', border:'1px solid rgba(229,192,123,0.3)'}}>
+            <ArrowLeftRight size={16}/> Cara a cara
+          </button>
           <button onClick={() => goTo('/jugades/Equip')}
             className="flex items-center gap-1.5 h-11 px-4 rounded-full text-sm font-bold shrink-0"
             style={{background:'rgba(229,192,123,0.12)', color:'#E5C07B', border:'1px solid rgba(229,192,123,0.3)'}}>
             <Play size={16}/> Jugades d'equip
           </button>
+          </div>
         </div>
-        <p className="text-gray-500 text-sm">{activeRoster.length} jugadors · Clica per girar · Usa el botó per veure el perfil</p>
+        <p className="text-gray-500 text-sm mt-2">{activeRoster.length} jugadors · Clica per girar · Usa el botó per veure el perfil</p>
       </div>
 
       {/* Com es calcula la valoració */}
@@ -1000,7 +1009,7 @@ export default function Squad() {
             <button key={pos} onClick={() => setFilter(pos)}
               className="px-3 py-1.5 rounded-full text-xs font-bold border transition-all"
               style={{
-                background: filter===pos ? (cfg?.accent||'rgba(255,255,255,0.15)') : 'transparent',
+                background: filter===pos ? (cfg?.accent||'#E5C07B') : 'transparent',
                 color: filter===pos ? '#000' : 'rgba(255,255,255,0.4)',
                 borderColor: filter===pos ? (cfg?.accent||'rgba(255,255,255,0.3)') : 'rgba(255,255,255,0.1)',
               }}>
@@ -1052,7 +1061,7 @@ export default function Squad() {
                     <PlayerAvatar name={player.name} size={36} db={DATABASE}/>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-bold text-white truncate">{player.shirtName || player.name}</p>
-                      <p className="text-[10px] text-gray-600 truncate">{player.note || cfg.badge}</p>
+                      <p className="text-[11px] text-gray-600 truncate">{player.note || cfg.badge}</p>
                     </div>
                   </div>
                 );
@@ -1064,7 +1073,7 @@ export default function Squad() {
 
       {/* Modal perfil */}
       {selected && (
-        <PlayerProfile player={selected} stats={stats} onClose={() => setSelected(null)} db={DATABASE} format={format}/>
+        <PlayerProfile key={selected.name} player={selected} stats={stats} onClose={() => goBack('/plantilla')} db={DATABASE} format={format}/>
       )}
     </div>
   );

@@ -168,6 +168,8 @@ funciona i qualsevol pantalla és enllaçable.
 |------|-------|
 | `#/` (o cap) | GlobalDashboard |
 | `#/plantilla` | Squad |
+| `#/plantilla/<nom>` | Fitxa del jugador oberta, enllaçable |
+| `#/cara-a-cara/<nom>/<nom>` | Compare · dos jugadors |
 | `#/classificacio` | Clasificacion |
 | `#/calendari` | Calendari |
 | `#/mvp` | MvpPage |
@@ -194,6 +196,16 @@ No els tornis a importar de forma estàtica.
 **Admin**: triple clic al logo → `showAdmin = true` → `<AdminPanel />`
 
 **Confetti**: s'activa 4 s quan obrim un partit guanyat (goals[0] > goals[1]).
+
+---
+
+## Forma, cara a cara i fitxes
+
+- `src/forma.js`: `teamForm` (nota per jornada), `playerForm` (atac en gols equivalents, o % d'aturades del porter), `together`
+- `FormChart.jsx` és el gràfic comú; `TeamForm`, `PlayerForm` i `Compare` el fan servir
+- **Un partit són 50 min**: `pauses` només descompta el que el vídeo passa de 50 (`pauseShare` a `utils.js`). Decidit per l'Arnau, 23/12/2026
+- Marques de Jugades: `supabase/jugades_codi.sql` demana un codi per canviar-les; sense executar-lo es desa com abans
+- Fotos de jugadors: la web fa servir els `.webp`; els `.png`/`.jpg` són els originals
 
 ---
 

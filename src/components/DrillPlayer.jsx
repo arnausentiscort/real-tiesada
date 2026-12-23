@@ -307,7 +307,7 @@ export default function DrillPlayer({ drill, autoPlay = false }) {
           <div className="flex bg-[#121212] border border-white/10 rounded-lg p-0.5 gap-0.5">
             {[0.5, 1, 1.5].map(s => (
               <button key={s} onClick={() => setSpeed(s)}
-                className={`px-2 py-1.5 rounded-md text-[10px] font-bold transition-all ${
+                className={`px-2 py-1.5 rounded-md text-[11px] font-bold transition-all ${
                   speed === s ? 'bg-[#E5C07B]/20 text-[#E5C07B]' : 'text-gray-500 hover:text-white'}`}>
                 {s}×
               </button>
@@ -332,7 +332,7 @@ export default function DrillPlayer({ drill, autoPlay = false }) {
       </div>
 
       {/* Llegenda */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[9.5px] text-gray-600 px-1">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-gray-600 px-1">
         <span className="flex items-center gap-1"><span className="w-4 h-0.5 bg-[#E5C07B] inline-block rounded"/> desmarcatge</span>
         <span className="flex items-center gap-1"><span className="w-4 h-0.5 inline-block rounded" style={{background:'repeating-linear-gradient(90deg,#fff 0 3px,transparent 3px 6px)'}}/> passada</span>
         <span className="flex items-center gap-1"><span className="w-4 h-0.5 bg-[#C0392B] inline-block rounded"/> pressió</span>

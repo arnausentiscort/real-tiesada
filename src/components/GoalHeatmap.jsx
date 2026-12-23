@@ -675,7 +675,7 @@ function MiniTrajectory({ goal }) {
 
   return (
     <div>
-      <p className="text-[10px] text-gray-600 uppercase tracking-wider mb-1.5">Trajectòria</p>
+      <p className="text-[11px] text-gray-600 uppercase tracking-wider mb-1.5">Trajectòria</p>
       <svg viewBox={vw} style={{width:'100%',maxHeight:80,display:'block'}}
         className="rounded-xl bg-[#0f1a0f] border border-white/5">
         {/* Heat blob */}
@@ -749,7 +749,7 @@ function GoalCard({ goal, idx, onClose, matches, roster }) {
             <span style={{fontSize:15, color, fontWeight:900, lineHeight:1}}>{dorsal??'?'}</span>
           </div>
           <div>
-            <p className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">{goal.jornada} · {goal.opponent}</p>
+            <p className="text-[11px] text-gray-500 uppercase tracking-wider font-semibold">{goal.jornada} · {goal.opponent}</p>
             <p className="text-white font-bold text-base leading-tight">min {goal.time}</p>
           </div>
         </div>
@@ -763,13 +763,13 @@ function GoalCard({ goal, idx, onClose, matches, roster }) {
       <div className="space-y-2">
         <div className="flex items-center gap-2.5">
           <div className="w-2 h-2 rounded-full flex-shrink-0" style={{background:color}}/>
-          <span className="text-[10px] text-gray-500 uppercase tracking-wider w-10">Gol</span>
+          <span className="text-[11px] text-gray-500 uppercase tracking-wider w-10">Gol</span>
           <span className="text-white font-bold text-sm">{getShirt(roster, goal.scorer)}</span>
         </div>
         {goal.assist && (
           <div className="flex items-center gap-2.5">
             <div className="w-2 h-2 rounded-full flex-shrink-0 bg-[#61AFEF]"/>
-            <span className="text-[10px] text-gray-500 uppercase tracking-wider w-10">Assist</span>
+            <span className="text-[11px] text-gray-500 uppercase tracking-wider w-10">Assist</span>
             <span className="text-gray-300 font-medium text-sm">{getShirt(roster, goal.assist)}</span>
           </div>
         )}
@@ -786,7 +786,7 @@ function GoalCard({ goal, idx, onClose, matches, roster }) {
       {/* Porteria miniatura en el card */}
       {goal.goalPos && (
         <div>
-          <p className="text-[10px] text-gray-600 uppercase tracking-wider mb-1.5">On entra</p>
+          <p className="text-[11px] text-gray-600 uppercase tracking-wider mb-1.5">On entra</p>
           <svg viewBox="-8 -8 316 216" style={{width:'100%',maxWidth:200}} className="rounded-xl bg-[#070707] border border-white/5">
             <rect x="0" y="0" width="300" height="200" fill="#070707"/>
             <line x1="0" y1="0" x2="-10" y2="-10" stroke="#555" strokeWidth="1.5"/>
@@ -934,7 +934,7 @@ export default function GoalHeatmap() {
       <div className="flex flex-col lg:grid lg:grid-cols-[1fr_220px] gap-3 items-start">
         <div className="space-y-3 min-w-0">
           <div className="bg-[#0f1a0f] rounded-2xl border border-white/5 p-3 overflow-hidden">
-            <p className="text-[10px] text-gray-600 mb-2 uppercase tracking-wider font-bold flex items-center gap-2">
+            <p className="text-[11px] text-gray-600 mb-2 uppercase tracking-wider font-bold flex items-center gap-2">
               Camp · zona de tir
               {activeGoalData && (
                 <span style={{color: PLAYER_COLORS[activeGoalData.scorer]||ACCENT}}
@@ -947,7 +947,7 @@ export default function GoalHeatmap() {
               setActiveGoal={(i) => { setAutoPlay(false); setActiveGoal(i); }}/>
           </div>
           <div className="bg-[#080808] rounded-2xl border border-white/5 p-3 overflow-hidden">
-            <p className="text-[10px] text-gray-600 mb-2 uppercase tracking-wider font-bold">Porteria rival · on entra</p>
+            <p className="text-[11px] text-gray-600 mb-2 uppercase tracking-wider font-bold">Porteria rival · on entra</p>
             <GoalSVG goals={filtered} activeGoal={activeGoal} format={diagramFormat} roster={DATABASE.roster}
               setActiveGoal={(i) => { setAutoPlay(false); setActiveGoal(i); }}/>
           </div>

@@ -6,7 +6,8 @@ import { DEFENSE_TYPES, DEFENSE_GOOD, DEFENSE_WEIGHT } from '../defensa.js';
 import { RATING } from '../rating.js';
 import AttackDefenseChart from './AttackDefenseChart.jsx';
 import ExportExcelButton from './ExportExcel.jsx';
-import DuoStats from './DuoStats.jsx';
+import TeamForm from './TeamForm.jsx';
+import { goTo } from '../router.js';
 import LineupStats from './LineupStats.jsx';
 import ChanceCreationChart from './ChanceCreationChart.jsx';
 
@@ -94,12 +95,12 @@ function CountdownHero({ onSelectMatch, db }) {
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-3">
               <Calendar className="w-3.5 h-3.5 text-[#E5C07B]/60"/>
-              <span className="text-[10px] font-bold text-[#E5C07B]/60 uppercase tracking-widest">
+              <span className="text-[11px] font-bold text-[#E5C07B]/60 uppercase tracking-widest">
                 {isToday ? '🔥 AVUI JUGUEM!' : isSoon ? '⚡ Proper Partit' : 'Proper Partit'}
               </span>
               {/* Badge local/visitant */}
               {next.isHome !== undefined && (
-                <span className="text-[9px] font-bold px-2 py-0.5 rounded-full border"
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
                   style={{
                     background: next.isHome ? 'rgba(39,174,96,0.1)' : 'rgba(192,57,43,0.1)',
                     borderColor: next.isHome ? 'rgba(39,174,96,0.3)' : 'rgba(192,57,43,0.3)',
@@ -118,7 +119,7 @@ function CountdownHero({ onSelectMatch, db }) {
                   <><span>{next.opponent}</span><span className="mx-2 text-gray-600 font-light">vs</span><span className="text-[#C0392B]">Real Tiesada</span></>
                 )}
               </h2>
-              <span className="text-[10px] text-gray-600 bg-white/5 px-2 py-0.5 rounded-full border border-white/8">
+              <span className="text-[11px] text-gray-600 bg-white/5 px-2 py-0.5 rounded-full border border-white/8">
                 {next.jornada}
               </span>
             </div>
@@ -144,7 +145,7 @@ function CountdownHero({ onSelectMatch, db }) {
                       }}>
                       {String(v).padStart(2,'0')}
                     </div>
-                    <span className="text-[9px] text-gray-600 mt-1 uppercase tracking-wider">{l}</span>
+                    <span className="text-[10px] text-gray-600 mt-1 uppercase tracking-wider">{l}</span>
                   </div>
                 ))}
               </div>
@@ -155,11 +156,11 @@ function CountdownHero({ onSelectMatch, db }) {
             {upcoming.length > 1 && (
               <div className="mt-4 pt-3 border-t border-white/5 space-y-1">
                 {upcoming.slice(1, 4).map((c,i) => (
-                  <div key={i} className="flex items-center gap-2 text-[10px] text-gray-600">
+                  <div key={i} className="flex items-center gap-2 text-[11px] text-gray-600">
                     <span className="text-gray-700">{c.dateLabel}</span>
-                    <span className="text-gray-800">·</span>
+                    <span className="text-gray-600">·</span>
                     <span>{c.isHome ? 'vs' : '@'} {c.opponent}</span>
-                    <span className="text-gray-800 ml-auto">{c.jornada.replace('Jornada ','J')}</span>
+                    <span className="text-gray-600 ml-auto">{c.jornada.replace('Jornada ','J')}</span>
                   </div>
                 ))}
               </div>
@@ -173,7 +174,7 @@ function CountdownHero({ onSelectMatch, db }) {
           {lastMatch && (
             <div className="flex-shrink-0 md:w-60">
               <div className="flex items-center gap-2 mb-3">
-                <span className="text-[10px] font-bold text-gray-600 uppercase tracking-widest">Últim Resultat</span>
+                <span className="text-[11px] font-bold text-gray-600 uppercase tracking-widest">Últim Resultat</span>
               </div>
               <div className="flex items-center gap-3 mb-2">
                 {/* whitespace-nowrap: en 13 rem el "4 - 5" es partia en dues línies */}
@@ -183,7 +184,7 @@ function CountdownHero({ onSelectMatch, db }) {
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm font-bold text-white">{lastMatch.opponent}</div>
-                  <div className="text-[10px] text-gray-600">{lastMatch.jornada} · {lastMatch.date}</div>
+                  <div className="text-[11px] text-gray-600">{lastMatch.jornada} · {lastMatch.date}</div>
                 </div>
               </div>
               <button onClick={() => onSelectMatch(lastMatch)}
@@ -235,9 +236,9 @@ function useInView(threshold = 0.1) {
 
 // ── Resultat helper ───────────────────────────────────────────────
 const getRS = (f, a) => {
-  if (f > a) return { label:'V', bg:'bg-emerald-500/20 text-emerald-400', border:'border-emerald-500/20', color:'text-emerald-400' };
-  if (f < a) return { label:'D', bg:'bg-[#C0392B]/20 text-[#C0392B]',    border:'border-[#C0392B]/20',   color:'text-[#C0392B]'  };
-  return           { label:'E', bg:'bg-yellow-500/20 text-yellow-400',    border:'border-yellow-500/20',  color:'text-yellow-400' };
+  if (f > a) return { label:'V', bg:'bg-emerald-500/20 text-emerald-400', border:'border-emerald-500/20', ring:'border-emerald-500/60', color:'text-emerald-400' };
+  if (f < a) return { label:'D', bg:'bg-[#C0392B]/20 text-[#C0392B]',    border:'border-[#C0392B]/20',   ring:'border-[#C0392B]/60', color:'text-[#C0392B]'  };
+  return           { label:'E', bg:'bg-yellow-500/20 text-yellow-400',    border:'border-yellow-500/20',  ring:'border-yellow-500/60', color:'text-yellow-400' };
 };
 
 // ── Barra stat ────────────────────────────────────────────────────
@@ -255,7 +256,7 @@ function StatRow({ name, value, max, color, delay = 0, db }) {
         </div>
       ) : (
         <div className="w-6 h-6 rounded-full bg-[#C0392B]/15 border border-white/10 flex items-center justify-center shrink-0">
-          <span className="text-[9px] font-black text-[#E5C07B]/40">{name[0]}</span>
+          <span className="text-[10px] font-black text-[#E5C07B]/40">{name[0]}</span>
         </div>
       )}
       <span className="text-xs text-gray-500 w-16 truncate shrink-0">{sName(db, name)}</span>
@@ -296,7 +297,7 @@ function PlayerCard({ rank, name, value, label, emoji, db }) {
         <div className="absolute top-0.5 left-0.5 text-xs leading-none">{medals[rank] || ''}</div>
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-[10px] text-gray-600 uppercase tracking-wider">{label}</p>
+        <p className="text-[11px] text-gray-600 uppercase tracking-wider">{label}</p>
         <p className={`font-bold truncate text-sm ${isTop?'text-[#E5C07B]':'text-white'}`}>{sName(db, name)}</p>
       </div>
       <div className="flex flex-col items-center shrink-0">
@@ -340,106 +341,6 @@ function RankList({ entries, label, emoji, db, onPick }) {
           })}
         </div>
       )}
-    </div>
-  );
-}
-
-// ── Modal jugador ─────────────────────────────────────────────────
-function PlayerModal({ player, stats, onClose, db }) {
-  const perMatch = db.matches.map(m => {
-    const gf = (m.events?.goals||[]).filter(g => g.type==='favor' && g.scorer===player.name).length;
-    const gc = (m.events?.goals||[]).filter(g => g.type==='contra' && (g.onPitch||[]).includes(player.name)).length;
-    const gfOnPitch = (m.events?.goals||[]).filter(g => g.type==='favor' && (g.onPitch||[]).includes(player.name)).length;
-    const ast = (m.events?.goals||[]).filter(g => g.type==='favor' && g.assist===player.name).length;
-    const [f,a] = m.result.split('-').map(s=>parseInt(s.trim()));
-    return { jornada: m.jornada, opponent: m.opponent, gf, gc, gfOnPitch, ast, result: m.result, f, a };
-  }).filter(m => m.gf>0 || m.gc>0 || m.ast>0 || m.gfOnPitch>0);
-
-  useEffect(() => {
-    const onKey = e => { if (e.key==='Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
-  const totalGols = stats?.gols || 0;
-  const totalAst  = stats?.assists || 0;
-  const totalMin  = stats?.minutes || 0;
-
-  return (
-    <div className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
-      onClick={onClose}>
-      <div className="bg-[#1a1a1a] rounded-2xl border border-white/10 w-full max-w-md shadow-2xl overflow-hidden"
-        onClick={e => e.stopPropagation()}>
-        {/* Header */}
-        <div className="relative bg-gradient-to-br from-[#1E1E1E] to-[#121212] p-6 border-b border-white/5">
-          <button onClick={onClose}
-            className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors">
-            <X className="w-4 h-4 text-gray-400"/>
-          </button>
-          <div className="flex items-center gap-4">
-            <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-[#E5C07B]/20 bg-[#111] shrink-0">
-              {player.photo ? (
-                <img src={`${BASE}${player.photo}`} alt={player.name}
-                  className="w-full h-full object-cover" style={{objectPosition:'center 15%'}}/>
-              ) : (
-                <div className="w-full h-full flex items-center justify-center">
-                  <span className="text-3xl font-black text-[#E5C07B]/20">{player.name[0]}</span>
-                </div>
-              )}
-            </div>
-            <div>
-              <p className="text-[10px] text-[#E5C07B]/50 uppercase tracking-wider">#{player.number} · {player.position}</p>
-              <h3 className="text-2xl font-black text-white">{sName(db, player.name)}</h3>
-              <p className="text-gray-500 text-sm">{player.name}</p>
-            </div>
-          </div>
-          {/* Stats ràpides */}
-          <div className="flex gap-4 mt-4 pt-4 border-t border-white/5">
-            {[
-              {v: totalGols, l:'Gols', c:'text-emerald-400'},
-              {v: totalAst,  l:'Assist.', c:'text-blue-400'},
-              {v: totalGols+totalAst, l:'Participació', c:'text-[#E5C07B]'},
-            ].map(({v,l,c}) => (
-              <div key={l} className="text-center flex-1">
-                <p className={`text-2xl font-black font-mono ${c}`}>{v}</p>
-                <p className="text-[10px] text-gray-600 uppercase tracking-wider">{l}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-        {/* Per jornada */}
-        {perMatch.length > 0 && (
-          <div className="p-4">
-            <p className="text-xs text-gray-600 uppercase tracking-wider mb-3">Per jornada</p>
-            <div className="space-y-2">
-              {db.matches.map(m => {
-                const gf        = (m.events?.goals||[]).filter(g=>g.type==='favor'&&g.scorer===player.name).length;
-                const ast       = (m.events?.goals||[]).filter(g=>g.type==='favor'&&g.assist===player.name).length;
-                const gc        = (m.events?.goals||[]).filter(g=>g.type==='contra'&&(g.onPitch||[]).includes(player.name)).length;
-                const gfOnPitch = (m.events?.goals||[]).filter(g=>g.type==='favor'&&(g.onPitch||[]).includes(player.name)).length;
-                if (gf===0&&ast===0&&gc===0&&gfOnPitch===0) return null;
-                const [f,a] = m.result.split('-').map(s=>parseInt(s.trim()));
-                const rs = getRS(f,a);
-                return (
-                  <div key={m.id} className="flex items-center gap-3 bg-[#111] rounded-xl px-3 py-2">
-                    <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${rs.bg}`}>{rs.label}</span>
-                    <span className="text-xs text-gray-400 flex-1">{m.jornada} vs {m.opponent}</span>
-                    <div className="flex gap-2 text-xs">
-                      {gf>0 && <span className="text-emerald-400 font-bold">{gf}⚽</span>}
-                      {ast>0 && <span className="text-blue-400 font-bold">{ast}👟</span>}
-                      {gfOnPitch>0 && <span className="text-[#E5C07B] font-bold">{gfOnPitch}🎯</span>}
-                      {gc>0 && <span className="text-[#C0392B] font-bold">{gc}🥅</span>}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-        {perMatch.length === 0 && (
-          <div className="p-6 text-center text-gray-600 text-sm">Sense estadístiques registrades</div>
-        )}
-      </div>
     </div>
   );
 }
@@ -488,15 +389,15 @@ function SeasonTimeline({ matches, next, onSelectMatch }) {
                   {/* Bubble resultat */}
                   <div className={`w-14 h-14 rounded-full border-2 flex flex-col items-center justify-center
                     transition-all group-hover:scale-110 group-hover:shadow-lg
-                    ${rs.color} ${rs.border.replace('border-','border-').replace('/20','/60')}
+                    ${rs.color} ${rs.ring}
                     bg-[#1a1a1a] group-hover:bg-[#252525]`}>
                     <span className="font-black font-mono text-sm leading-none">{f}-{a}</span>
-                    <span className={`text-[8px] font-bold px-1 rounded-full mt-0.5 ${rs.bg}`}>{rs.label}</span>
+                    <span className={`text-[10px] font-bold px-1 rounded-full mt-0.5 ${rs.bg}`}>{rs.label}</span>
                   </div>
                   {/* Info */}
                   <div className="text-center">
-                    <p className="text-[9px] text-gray-600 font-bold">{m.jornada.replace('Jornada ','J')}</p>
-                    <p className="text-[9px] text-gray-500 max-w-[64px] truncate">{m.opponent}</p>
+                    <p className="text-[10px] text-gray-600 font-bold">{m.jornada.replace('Jornada ','J')}</p>
+                    <p className="text-[10px] text-gray-500 max-w-[64px] truncate">{m.opponent}</p>
                   </div>
                 </div>
                 {/* Connector */}
@@ -511,9 +412,9 @@ function SeasonTimeline({ matches, next, onSelectMatch }) {
             <div className="w-8 h-px bg-gradient-to-r from-white/10 to-transparent mx-1"/>
             <div className="flex flex-col items-center gap-1.5 opacity-40">
               <div className="w-14 h-14 rounded-full border-2 border-dashed border-white/20 flex items-center justify-center bg-transparent">
-                <span className="text-[10px] text-gray-500 font-bold">J{next.jornada.replace(/\D/g, '')}</span>
+                <span className="text-[11px] text-gray-500 font-bold">J{next.jornada.replace(/\D/g, '')}</span>
               </div>
-              <p className="text-[9px] text-gray-600 max-w-[64px] truncate">{next.opponent}</p>
+              <p className="text-[10px] text-gray-600 max-w-[64px] truncate">{next.opponent}</p>
             </div>
           </div>
           )}
@@ -544,13 +445,13 @@ function MatchSideCard({ match, onSelect, isActive, db }) {
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-white text-xs font-bold truncate">{match.opponent}</p>
-          <p className="text-gray-600 text-[10px]">{match.jornada} · {match.date}</p>
+          <p className="text-gray-600 text-[11px]">{match.jornada} · {match.date}</p>
         </div>
         <span className="text-[11px] font-black font-mono shrink-0" style={{ color: rating.color }} title={`Nota: ${rating.label}`}>{rating.nota.toFixed(1)}</span>
-        <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full shrink-0 ${rs.bg}`}>{rs.label}</span>
+        <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full shrink-0 ${rs.bg}`}>{rs.label}</span>
       </div>
       {scorers && (
-        <p className="text-[10px] text-gray-600 mt-1.5 pl-10 truncate">⚽ {scorers}</p>
+        <p className="text-[11px] text-gray-600 mt-1.5 pl-10 truncate">⚽ {scorers}</p>
       )}
     </div>
   );
@@ -561,7 +462,7 @@ function Sec({ id, title, collapsed, onToggle, children }) {
   return (
     <div>
       <button onClick={() => onToggle(id)}
-        className="flex items-center gap-2 w-full text-left mb-3 group py-0.5">
+        className="flex items-center gap-2 w-full text-left mb-1 group min-h-[44px]">
         <span className="text-sm font-black text-white flex-1">{title}</span>
         <ChevronDown className={`w-4 h-4 text-gray-600 transition-transform duration-200 group-hover:text-gray-400 ${collapsed ? '-rotate-90' : ''}`}/>
       </button>
@@ -576,7 +477,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
   const stats = useMemo(() => calcGlobalStats(DATABASE, format), [DATABASE, format]);
   const gfList = stats.goalsForAll;
   const gaList = stats.goalsAgainstAll;
-  const [selectedPlayer, setSelectedPlayer] = useState(null);
+  const setSelectedPlayer = p => p && goTo('/plantilla/' + encodeURIComponent(p.name));
   const [activeMatchId, setActiveMatchId] = useState(null);
   // Al mòbil les barres per jugador (tres llistes de 13) obertes allargaven
   // massa la portada: hi comencen tancades
@@ -609,18 +510,6 @@ export default function GlobalDashboard({ onSelectMatch }) {
     onSelectMatch(match);
   };
 
-  // Player stats map per modal
-  const playerStatsMap = useMemo(() => {
-    const map = {};
-    DATABASE.roster.forEach(p => {
-      map[p.name] = {
-        gols:    stats.topScorers.find(([n])=>n===p.name)?.[1] || 0,
-        assists: stats.topAssists.find(([n])=>n===p.name)?.[1] || 0,
-      };
-    });
-    return map;
-  }, [stats]);
-
   return (
     <div className="space-y-5 animate-fade-in">
 
@@ -641,7 +530,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
             <p className={`text-xl sm:text-2xl font-black font-mono ${c}`}>
               <AnimatedNumber value={v} duration={600 + delay}/>
             </p>
-            <p className="text-[9px] sm:text-[10px] text-gray-600 uppercase tracking-wider mt-0.5 leading-tight">{l}</p>
+            <p className="text-[10px] sm:text-[11px] text-gray-600 uppercase sm:tracking-wider mt-0.5 leading-tight">{l}</p>
           </div>
         ))}
       </div>
@@ -656,6 +545,14 @@ export default function GlobalDashboard({ onSelectMatch }) {
         {!collapsed.timeline && <SeasonTimeline matches={DATABASE.matches} onSelectMatch={handleMatchSelect}
           next={(DATABASE.calendar || []).find(c => new Date(c.date) > new Date())}/>}
       </div>
+
+      {/* ── FORMA DE L'EQUIP ── */}
+      {DATABASE.matches.length > 1 && (
+        <div className="bg-[#1a1a1a] rounded-2xl border border-white/5 p-4">
+          <h3 className="text-sm font-black text-white mb-3">Forma per jornada</h3>
+          <TeamForm key={season.id} db={DATABASE} onSelectMatch={handleMatchSelect}/>
+        </div>
+      )}
 
       {/* ── LAYOUT DUES COLUMNES: STATS + PARTITS ── */}
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_280px] gap-5 items-start">
@@ -673,7 +570,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
               <section>
                 <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
                   <Target className="w-3.5 h-3.5 text-[#E5C07B]"/> Golejadors
-                  <span className="text-[10px] text-gray-600 font-normal ml-auto">clica per veure detall</span>
+                  <span className="text-[11px] text-gray-600 font-normal ml-auto">clica per veure detall</span>
                 </h3>
                 <RankList entries={stats.topScorers} label="Gols" emoji="⚽" db={DATABASE}
                   onPick={name => setSelectedPlayer(DATABASE.roster.find(p => p.name === name))}/>
@@ -735,7 +632,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
                         </div>
                       ) : (
                         <div className="w-6 h-6 rounded-full bg-[#C0392B]/15 border border-white/10 flex items-center justify-center shrink-0">
-                          <span className="text-[9px] font-bold text-[#E5C07B]/40">{p.name[0]}</span>
+                          <span className="text-[10px] font-bold text-[#E5C07B]/40">{p.name[0]}</span>
                         </div>
                       )}
                       <span className="text-xs text-gray-500 w-14 truncate shrink-0">{sName(DATABASE, p.name)}</span>
@@ -776,7 +673,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
                 .sort((a, b) => perill(b) - perill(a));
               return (
                 <div className="bg-[#1E1E1E] rounded-2xl p-4 border border-white/5">
-                  <div className="flex items-center gap-2 mb-3 pb-2 border-b border-white/5 text-[10px] uppercase tracking-wider">
+                  <div className="flex items-center gap-2 mb-3 pb-2 border-b border-white/5 text-[11px] uppercase tracking-wider">
                     <div className="w-6 h-6 shrink-0"/>
                     <span className="flex-1 text-gray-600">Jugador</span>
                     <span className="w-16 text-center text-blue-400">A porta</span>
@@ -796,7 +693,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
                             </div>
                           ) : (
                             <div className="w-6 h-6 rounded-full bg-[#C0392B]/15 border border-white/10 flex items-center justify-center shrink-0">
-                              <span className="text-[9px] font-black text-[#E5C07B]/40">{r.name[0]}</span>
+                              <span className="text-[10px] font-black text-[#E5C07B]/40">{r.name[0]}</span>
                             </div>
                           )}
                           <span className="flex-1 text-xs text-gray-400 truncate">{sName(DATABASE, r.name)}</span>
@@ -827,7 +724,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
               return (
                 <div className="bg-[#1E1E1E] rounded-2xl p-4 border border-white/5 overflow-x-auto">
                   <div className="min-w-[600px]">
-                    <div className="flex items-center gap-2 mb-3 pb-2 border-b border-white/5 text-[9px] uppercase tracking-wider">
+                    <div className="flex items-center gap-2 mb-3 pb-2 border-b border-white/5 text-[10px] uppercase tracking-wider">
                       <span className="flex-1 text-gray-600">Jugador</span>
                       {DEFENSE_TYPES.map(t => <span key={t.key} className={`w-14 text-center leading-tight ${t.fora ? 'ml-2 pl-2 border-l border-white/10' : ''}`} style={{ color: t.color }}>{t.short}</span>)}
                       <span className="w-16 text-center leading-tight ml-2 pl-2 border-l border-white/10 text-[#E5C07B]" title="Suma de cada acció pel seu valor en gols equivalents">Valor<br/>(gols eq.)</span>
@@ -898,7 +795,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
                         </div>
                       ) : (
                         <div className="w-6 h-6 rounded-full bg-[#C0392B]/15 border border-white/10 flex items-center justify-center shrink-0">
-                          <span className="text-[9px] font-bold text-[#E5C07B]/40">{d.p.name[0]}</span>
+                          <span className="text-[10px] font-bold text-[#E5C07B]/40">{d.p.name[0]}</span>
                         </div>
                       )}
                       <span className="text-xs text-gray-500 w-14 truncate shrink-0">{sName(DATABASE, d.p.name)}</span>
@@ -910,7 +807,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
                           <div className="h-full bg-[#C0392B]/60 rounded-full transition-all duration-700" style={{width:`${(d.gc40/maxVal)*100}%`}}/>
                         </div>
                       </div>
-                      <span className="text-[10px] font-mono text-right shrink-0" style={{minWidth:72}}>
+                      <span className="text-[11px] font-mono text-right shrink-0" style={{minWidth:72}}>
                         <span className="text-emerald-400">{d.gf40.toFixed(1)}</span>
                         <span className="text-gray-600"> / </span>
                         <span className="text-[#C0392B]">{d.gc40.toFixed(1)}</span>
@@ -920,7 +817,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
                       </span>
                     </div>
                   ))}
-                  <div className="flex gap-4 pt-2 border-t border-white/5 text-[9px] text-gray-600">
+                  <div className="flex gap-4 pt-2 border-t border-white/5 text-[10px] text-gray-600">
                     <span className="flex items-center gap-1"><span className="w-3 h-1.5 rounded inline-block bg-emerald-500/60"/>GF/{format.totalMinutes}</span>
                     <span className="flex items-center gap-1"><span className="w-3 h-1.5 rounded inline-block bg-[#C0392B]/60"/>GC/{format.totalMinutes}</span>
                     <span className="text-gray-700 ml-auto">{isGK ? 'Mín. 10 min de porter' : 'Mín. 30 min totals'} · ordenat per net</span>
@@ -957,7 +854,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
                           </div>
                         ) : (
                           <div className="w-6 h-6 rounded-full bg-[#C0392B]/15 border border-white/10 flex items-center justify-center shrink-0">
-                            <span className="text-[8px] font-black text-[#E5C07B]/40">{name[0]}</span>
+                            <span className="text-[10px] font-black text-[#E5C07B]/40">{name[0]}</span>
                           </div>
                         )}
                         <span className="w-20 text-xs text-right text-gray-500 group-hover:text-white shrink-0 font-semibold truncate">{sName(DATABASE, name)}</span>
@@ -994,7 +891,7 @@ export default function GlobalDashboard({ onSelectMatch }) {
                               </div>
                             ) : (
                               <div className="w-6 h-6 rounded-full bg-emerald-500/15 border border-white/10 flex items-center justify-center shrink-0">
-                                <span className="text-[8px] font-black text-emerald-400/50">{name[0]}</span>
+                                <span className="text-[10px] font-black text-emerald-400/50">{name[0]}</span>
                               </div>
                             )}
                             <span className="w-16 text-xs text-right text-gray-500 group-hover:text-white shrink-0 font-semibold truncate">{sName(DATABASE, name)}</span>
@@ -1091,12 +988,12 @@ export default function GlobalDashboard({ onSelectMatch }) {
                     </div>
                     <div className="text-right shrink-0 w-16">
                       <p className="text-sm font-black font-mono leading-none" style={{ color: r.color }}>{r.nota.toFixed(1)}</p>
-                      <p className="text-[9px] text-gray-500 mt-0.5">{r.label}</p>
+                      <p className="text-[10px] text-gray-500 mt-0.5">{r.label}</p>
                     </div>
                   </button>
                 ))}
             </div>
-            <p className="text-[10px] text-gray-600 mt-2">Nota sobre 10: resultat, atac, defensa (gols i xuts seus a porta) i porter. Toca un partit per veure'l.</p>
+            <p className="text-[11px] text-gray-600 mt-2">Nota sobre 10: resultat, atac, defensa (gols i xuts seus a porta) i porter. Toca un partit per veure'l.</p>
           </Sec>
 
           <Sec id="matches" title="🏟 Partits" collapsed={collapsed.matches} onToggle={toggle}>
@@ -1117,21 +1014,12 @@ export default function GlobalDashboard({ onSelectMatch }) {
                   <span className="text-[#C0392B]">{totalGA}</span>
                 </span>
               </div>
-              <p className="text-[10px] text-gray-700 mt-2 text-center">{season.period} · {format.label}</p>
+              <p className="text-[11px] text-gray-700 mt-2 text-center">{season.period} · {format.label}</p>
             </div>
           </Sec>
         </div>
       </div>
 
-      {/* Modal jugador */}
-      {selectedPlayer && (
-        <PlayerModal
-          player={selectedPlayer}
-          stats={playerStatsMap[selectedPlayer.name]}
-          onClose={() => setSelectedPlayer(null)}
-          db={DATABASE}
-        />
-      )}
     </div>
   );
 }

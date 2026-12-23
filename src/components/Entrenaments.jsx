@@ -26,9 +26,9 @@ function DrillCard({ drill, onOpen, onDelete }) {
           style={{ background: `${cat.color}22`, color: cat.color }}>
           {cat.icon} {cat.label}
         </span>
-        <span className="text-[10px] text-gray-600 font-bold">{MODE_LABEL[drill.mode]}</span>
-        {drill.custom && <span className="text-[10px] text-[#E5C07B]/70 font-bold">· pròpia</span>}
-        {drill.featured && <span className="text-[10px] text-[#E5C07B] font-black">★ clau</span>}
+        <span className="text-[11px] text-gray-600 font-bold">{MODE_LABEL[drill.mode]}</span>
+        {drill.custom && <span className="text-[11px] text-[#E5C07B]/70 font-bold">· pròpia</span>}
+        {drill.featured && <span className="text-[11px] text-[#E5C07B] font-black">★ clau</span>}
         <span className="flex-1"/>
         {drill.custom && onDelete && (
           <span role="button" tabIndex={0}
@@ -40,7 +40,7 @@ function DrillCard({ drill, onOpen, onDelete }) {
         {drill.title}
       </h3>
       {drill.summary && <p className="text-[11px] text-gray-500 mt-1 leading-snug">{drill.summary}</p>}
-      <div className="flex items-center gap-2 mt-2.5 text-[10px] text-gray-600">
+      <div className="flex items-center gap-2 mt-2.5 text-[11px] text-gray-600">
         <span>🎬 {drill.steps.length} fases</span>
         {drill.video?.youtubeId && <span>· 📹 vídeo real</span>}
         <span className="flex-1"/>
@@ -126,7 +126,7 @@ export default function Entrenaments({ drillId = null }) {
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <span className="text-[11px] px-2 py-0.5 rounded-lg font-bold"
               style={{ background: `${c.color}22`, color: c.color }}>{c.icon} {c.label}</span>
-            <span className="text-[10px] text-gray-600 font-bold">{MODE_LABEL[open.mode]}</span>
+            <span className="text-[11px] text-gray-600 font-bold">{MODE_LABEL[open.mode]}</span>
           </div>
           <h2 className="text-lg md:text-xl font-black text-[#E5C07B] mb-3">{open.title}</h2>
 
@@ -136,7 +136,7 @@ export default function Entrenaments({ drillId = null }) {
             <div className="space-y-3">
               {open.video?.youtubeId && (
                 <div className="bg-[#121212] border border-white/5 rounded-xl p-3">
-                  <p className="text-[10px] text-gray-600 font-bold uppercase tracking-wider mb-2">Al partit</p>
+                  <p className="text-[11px] text-gray-600 font-bold uppercase tracking-wider mb-2">Al partit</p>
                   <div className="rounded-lg overflow-hidden aspect-video bg-black">
                     <iframe className="w-full h-full" src={`https://www.youtube.com/embed/${open.video.youtubeId}${open.video.start ? `?start=${open.video.start}` : ''}`}
                       title={open.title} allow="accelerometer; autoplay; encrypted-media; picture-in-picture"

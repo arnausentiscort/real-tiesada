@@ -21,9 +21,9 @@ function MatchRow({ match, played, rival }) {
     <div onClick={rival ? () => goTo('/rivals/' + rival.slug) : undefined}
       className={`flex items-center gap-3 bg-[#1a1a1a] rounded-xl border border-white/5 px-3.5 py-3 ${rival ? 'cursor-pointer hover:border-[#E5C07B]/30 transition-colors' : ''}`}>
       <div className="flex flex-col items-center justify-center w-14 shrink-0">
-        <span className="text-[10px] text-gray-600 font-bold uppercase tracking-wider">{match.jornada.replace('Jornada ', 'J')}</span>
+        <span className="text-[11px] text-gray-600 font-bold uppercase tracking-wider">{match.jornada.replace('Jornada ', 'J')}</span>
         <span className="text-xs text-gray-400">{match.dateLabel.split(' · ')[0]}</span>
-        <span className="text-[10px] text-gray-600">{match.dateLabel.split(' · ')[1]}</span>
+        <span className="text-[11px] text-gray-600">{match.dateLabel.split(' · ')[1]}</span>
       </div>
       <div className="w-px self-stretch bg-white/5"/>
       <div className="flex-1 min-w-0">
@@ -31,17 +31,17 @@ function MatchRow({ match, played, rival }) {
           {rival ? <Escut equip={rival} size={26} /> : <span className="text-sm">{match.isHome ? '🏠' : '✈️'}</span>}
           <div className="min-w-0">
             <span className="text-white font-bold text-sm truncate block">{match.opponent}</span>
-            <p className="text-[10px] text-gray-600">{match.isHome ? '🏠' : '✈️'} {match.location}{rival ? ` · ${rival.pos}r, ${rival.pts} pts` : ''}</p>
+            <p className="text-[11px] text-gray-600">{match.isHome ? '🏠' : '✈️'} {match.location}{rival ? ` · ${rival.pos}r, ${rival.pts} pts` : ''}</p>
           </div>
         </div>
       </div>
       {played ? (
         <div className={`flex flex-col items-center shrink-0 px-2.5 py-1 rounded-lg bg-black/30`}>
           <span className="font-black font-mono text-sm text-white">{played.result}</span>
-          <span className={`text-[9px] font-black ${rs.color}`}>{rs.label}</span>
+          <span className={`text-[10px] font-black ${rs.color}`}>{rs.label}</span>
         </div>
       ) : (
-        <span className={`text-[10px] font-bold px-2 py-1 rounded-full shrink-0 border ${
+        <span className={`text-[11px] font-bold px-2 py-1 rounded-full shrink-0 border ${
           match.isHome
             ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400'
             : 'bg-[#C0392B]/10 border-[#C0392B]/25 text-[#C0392B]'}`}>

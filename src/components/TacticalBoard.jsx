@@ -828,7 +828,7 @@ export default function TacticalBoard() {
           <span style={{ position:'absolute', top:-2, right:-2, fontSize:11, lineHeight:1 }}>🩹</span>
         )}
       </div>
-      <span className="text-[8px] md:text-[8.5px] text-gray-500 font-bold text-center leading-tight"
+      <span className="text-[10px] md:text-[10px] text-gray-500 font-bold text-center leading-tight"
         style={{ maxWidth: adaptiveBR*2 }}>
         {(p.shirtName || p.name.split(' ')[0]).slice(0,7)}
       </span>
@@ -902,7 +902,7 @@ export default function TacticalBoard() {
                     <button onClick={() => setRecording(v => !v)} className="w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-gray-300 hover:bg-white/10 flex items-center gap-2">{recording ? '⏹ Parar de gravar' : '🎥 Gravar jugada'}</button>
                     <button onClick={reset} className="w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-gray-300 hover:bg-white/10 flex items-center gap-2">↺ Tornar a començar</button>
                     <div className="border-t border-white/10 my-1"/>
-                    <p className="px-3 pt-1 text-[9px] text-gray-600 font-bold uppercase tracking-wider">Camp</p>
+                    <p className="px-3 pt-1 text-[10px] text-gray-600 font-bold uppercase tracking-wider">Camp</p>
                     <div className="flex gap-1 px-1.5 pb-1" onClick={e => e.stopPropagation()}>
                       {Object.entries(MODES).map(([key, { label }]) => (
                         <button key={key} onClick={() => switchMode(key)}
@@ -978,33 +978,33 @@ export default function TacticalBoard() {
 
               <Ball ball={ball} onDown={onBallDown} onMove={onBallMove} onUp={onBallUp}/>
             </svg>
-            <p className="mt-1.5 text-[10px] text-gray-600 text-center leading-tight">
+            <p className="mt-1.5 text-[11px] text-gray-600 text-center leading-tight">
               Arrossega un jugador damunt d'un altre per canviar-lo o fer-lo suplent · doble toc per treure'l
             </p>
           </div>
 
           {/* Banquillo */}
           <div className={`${isMobile ? 'w-full' : 'w-28 shrink-0'}`}>
-            <p className="text-[9px] md:text-[10px] text-gray-600 font-bold uppercase tracking-wider mb-1.5 md:mb-2">
+            <p className="text-[10px] md:text-[11px] text-gray-600 font-bold uppercase tracking-wider mb-1.5 md:mb-2">
               Banquillo {benchPlayers.length > 0 && `(${benchPlayers.length})`}
             </p>
             <div className={`flex ${isMobile ? 'flex-row overflow-x-auto no-scrollbar' : 'flex-col overflow-y-auto'} gap-2 pb-1 md:pb-0`}
               style={{ maxHeight: isMobile ? undefined : 'calc(100vh - 220px)' }}>
               {benchPlayers.map(renderBench)}
               {benchPlayers.length === 0 && (
-                <p className="text-[9px] md:text-[10px] text-gray-700 italic">Tots al camp</p>
+                <p className="text-[10px] md:text-[11px] text-gray-700 italic">Tots al camp</p>
               )}
               <button onClick={() => setShowConv(true)} title="Afegir un jugador extra"
                 className="flex flex-col items-center gap-0.5 flex-shrink-0 text-gray-500 hover:text-[#E5C07B]">
                 <span className="flex items-center justify-center text-lg font-black border-2 border-dashed border-current rounded-full"
                   style={{ width: adaptiveBR*2, height: adaptiveBR*2 }}>+</span>
-                <span className="text-[8px] md:text-[8.5px] font-bold">Extra</span>
+                <span className="text-[10px] md:text-[10px] font-bold">Extra</span>
               </button>
             </div>
 
             {latePlayers.length > 0 && (
               <div className="mt-3 md:mt-4 border-t border-white/5 pt-2 md:pt-3">
-                <p className="text-[9px] md:text-[10px] font-bold uppercase tracking-wider mb-1.5 md:mb-2" style={{ color: LATE_COLOR }}>
+                <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-wider mb-1.5 md:mb-2" style={{ color: LATE_COLOR }}>
                   ⏰ Arriben tard ({latePlayers.length})
                 </p>
                 <div className={`flex ${isMobile ? 'flex-row overflow-x-auto no-scrollbar' : 'flex-col'} gap-2 pb-1 md:pb-0`}>
@@ -1015,7 +1015,7 @@ export default function TacticalBoard() {
 
             {unavailable.length > 0 && (
               <div className="mt-3 md:mt-4 border-t border-white/5 pt-2 md:pt-3">
-                <p className="text-[8px] md:text-[10px] text-[#C0392B] font-bold uppercase tracking-wider mb-1.5 md:mb-2">
+                <p className="text-[10px] md:text-[11px] text-[#C0392B] font-bold uppercase tracking-wider mb-1.5 md:mb-2">
                   No Convocats ({unavailable.length})
                 </p>
                 <div className={`flex ${isMobile ? 'flex-row flex-wrap' : 'flex-col'} gap-1.5 md:gap-2 overflow-x-auto md:overflow-x-visible pb-1 md:pb-0 md:overflow-y-auto`}
@@ -1027,7 +1027,7 @@ export default function TacticalBoard() {
                         <div className="relative" style={{ width: adaptiveBR*1.5, height: adaptiveBR*1.5, borderRadius:'50%', border:'1px solid #777', overflow:'hidden', display:'flex', alignItems:'center', justifyContent:'center' }}>
                           {info?.photo ? <img src={`${BASE}${info?.photo}`} style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'top' }}/> : <span style={{ color:'#777', fontWeight:900, fontSize:12 }}>{name[0]}</span>}
                         </div>
-                        <span className="text-[7px] md:text-[8px] text-gray-500 font-bold text-center leading-tight">
+                        <span className="text-[10px] md:text-[10px] text-gray-500 font-bold text-center leading-tight">
                           {(info?.shirtName || name.split(' ')[0]).slice(0,7)}
                         </span>
                       </div>
@@ -1038,7 +1038,7 @@ export default function TacticalBoard() {
             )}
 
             {/* Llegenda */}
-            <div className="mt-3 md:mt-4 space-y-1.5 hidden md:block text-[8.5px]">
+            <div className="mt-3 md:mt-4 space-y-1.5 hidden md:block text-[10px]">
               <p className="text-gray-700 font-bold uppercase tracking-wider">Llegenda</p>
               <div className="flex items-center gap-1.5">
                 <div className="w-2.5 h-2.5 rounded-full border-2 border-[#E5C07B]"/>
@@ -1063,7 +1063,7 @@ export default function TacticalBoard() {
             <h3 className="text-sm font-black text-[#ff8f85] flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-[#C0392B] animate-pulse"/> Gravant jugada
             </h3>
-            <span className="text-[10px] text-gray-500">{frames.length} fases</span>
+            <span className="text-[11px] text-gray-500">{frames.length} fases</span>
             <div className="flex-1"/>
             <button onClick={captureFrame}
               className="px-3 py-1.5 bg-[#E5C07B] text-black rounded-lg text-[11px] font-black hover:bg-[#d4b06a] transition-colors">
@@ -1079,7 +1079,7 @@ export default function TacticalBoard() {
             </button>
           </div>
 
-          <p className="text-[10.5px] text-gray-500 leading-snug">
+          <p className="text-[11px] text-gray-500 leading-snug">
             Col·loca les fitxes com vulguis i prem <strong className="text-gray-300">Capturar fase</strong>.
             Repeteix-ho per cada moment de la jugada: l'animació i les fletxes es generen soles entre fases.
           </p>
@@ -1127,14 +1127,14 @@ export default function TacticalBoard() {
             </div>
             <div className="p-3 md:p-4 space-y-3">
               <div>
-                <label className="text-[10px] text-gray-600 font-bold uppercase tracking-wider">Nom</label>
+                <label className="text-[11px] text-gray-600 font-bold uppercase tracking-wider">Nom</label>
                 <input value={meta.title} autoFocus
                   onChange={e => setMeta(m => ({ ...m, title: e.target.value }))}
                   placeholder="Ex: Pressió alta al seu treta"
                   className="w-full mt-1 bg-[#121212] border border-white/10 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#E5C07B]/40"/>
               </div>
               <div>
-                <label className="text-[10px] text-gray-600 font-bold uppercase tracking-wider">Categoria</label>
+                <label className="text-[11px] text-gray-600 font-bold uppercase tracking-wider">Categoria</label>
                 <div className="flex gap-1.5 mt-1 flex-wrap">
                   {Object.entries(DRILL_CATEGORIES).map(([key, c]) => (
                     <button key={key} onClick={() => setMeta(m => ({ ...m, category: key }))}
@@ -1146,7 +1146,7 @@ export default function TacticalBoard() {
                   ))}
                 </div>
               </div>
-              <p className="text-[10px] text-gray-600 leading-snug">
+              <p className="text-[11px] text-gray-600 leading-snug">
                 Es desa en aquest navegador i apareix a <strong className="text-gray-400">Jugades</strong>.
                 Per publicar-la a tot l'equip, exporta el JSON i enganxa'l a <code className="text-[#E5C07B]/70">src/drills.js</code>.
               </p>
@@ -1185,19 +1185,19 @@ export default function TacticalBoard() {
                 {pendingDrop.fromIdx != null ? (
                   <>
                     <span className="block text-sm font-black text-[#E5C07B]">⇄ Intercanviar posicions</span>
-                    <span className="block text-[10px] text-gray-400">{short(pendingDrop.name)} i {short(target)} es canvien de lloc</span>
+                    <span className="block text-[11px] text-gray-400">{short(pendingDrop.name)} i {short(target)} es canvien de lloc</span>
                   </>
                 ) : (
                   <>
                     <span className="block text-sm font-black text-[#E5C07B]">🔁 Substituir</span>
-                    <span className="block text-[10px] text-gray-400">Entra {short(pendingDrop.name)}, {short(target)} va a la banqueta</span>
+                    <span className="block text-[11px] text-gray-400">Entra {short(pendingDrop.name)}, {short(target)} va a la banqueta</span>
                   </>
                 )}
               </button>
               <button onClick={() => resolveDrop(true)}
                 className="w-full px-3 py-2 rounded-xl bg-[#6FA8FF]/10 border border-[#6FA8FF]/40 text-left hover:bg-[#6FA8FF]/20 transition-colors">
                 <span className="block text-sm font-black text-[#6FA8FF]">🔵 Suplent</span>
-                <span className="block text-[10px] text-gray-400">
+                <span className="block text-[11px] text-gray-400">
                   {pendingDrop.fromIdx != null
                     ? `Quan surti ${short(target)}, ${short(pendingDrop.name)} passa a la seva posició`
                     : `${short(pendingDrop.name)} queda de suplent de ${short(target)}`}
@@ -1240,13 +1240,13 @@ export default function TacticalBoard() {
               <button onClick={() => setShowConv(false)} className="text-gray-400 hover:text-white text-2xl leading-none">&times;</button>
             </div>
             <div className="p-3 md:p-4 overflow-y-auto flex-1 space-y-2">
-              <p className="text-[10px] md:text-xs text-gray-400 mb-3 md:mb-4">Qui <strong style={{ color: LATE_COLOR }}>arriba tard</strong> surt marcat amb ⏰. El pots posar de titular o de suplent.</p>
+              <p className="text-[11px] md:text-xs text-gray-400 mb-3 md:mb-4">Qui <strong style={{ color: LATE_COLOR }}>arriba tard</strong> surt marcat amb ⏰. El pots posar de titular o de suplent.</p>
               {roster.map(p => {
                 const st = statusOf(p.name);
                 return (
                   <div key={p.name} className={`flex items-center gap-2 p-2 md:p-2.5 rounded-lg md:rounded-xl border ${st === 'no' ? 'bg-black/40 border-black/50' : 'bg-white/5 border-white/10'}`}>
                     <div className={`w-7 h-7 md:w-8 md:h-8 rounded-full overflow-hidden bg-black flex-shrink-0 flex items-center justify-center border ${p.extra ? 'border-dashed border-[#E5C07B]/60' : 'border-white/10'} ${st === 'no' ? 'opacity-40 grayscale' : ''}`}>
-                      {p.photo ? <img src={`${BASE}${p.photo}`} alt="" className="w-full h-full object-cover object-top" /> : <span className="text-[#E5C07B] text-[9px] md:text-xs font-bold">{p.name[0]}</span>}
+                      {p.photo ? <img src={`${BASE}${p.photo}`} alt="" className="w-full h-full object-cover object-top" /> : <span className="text-[#E5C07B] text-[10px] md:text-xs font-bold">{p.name[0]}</span>}
                     </div>
                     <span className={`flex-1 min-w-0 truncate font-bold text-xs md:text-sm ${st === 'no' ? 'text-gray-500 line-through' : 'text-white'}`}>{p.name}{p.status === 'lesionat' && ' 🩹'}</span>
                     <div className="flex gap-0.5 bg-[#121212] rounded-lg p-0.5 flex-shrink-0">

@@ -53,11 +53,11 @@ function PlayerRow({ rank, name, stats }) {
       )}
       <div className="flex-1 min-w-0">
         <p className={`font-bold text-sm truncate ${isTop ? 'text-[#E5C07B]' : 'text-white'}`}>{name}</p>
-        <p className="text-[10px] text-gray-600">{stats.partits}j · {stats.gols}⚽ {stats.assists}👟 {stats.parades}🧤</p>
+        <p className="text-[11px] text-gray-600">{stats.partits}j · {stats.gols}⚽ {stats.assists}👟 {stats.parades}🧤</p>
       </div>
       <div className="text-right flex-shrink-0">
         <p className={`font-black font-mono text-lg ${isTop ? 'text-[#E5C07B]' : 'text-white'}`}>{stats.pts}</p>
-        <p className="text-[9px] text-gray-600">pts</p>
+        <p className="text-[10px] text-gray-600">pts</p>
       </div>
       {stats.mvpWins > 0 && (
         <div className="text-[#E5C07B] text-sm flex-shrink-0">{'👑'.repeat(stats.mvpWins)}</div>
@@ -76,7 +76,7 @@ function StatBar({ label, value, max, color, photo }) {
         </div>
       ) : (
         <div className="w-6 h-6 rounded-full bg-[#C0392B]/15 border border-white/10 flex items-center justify-center flex-shrink-0">
-          <span className="text-[9px] font-bold text-[#E5C07B]/40">{label[0]}</span>
+          <span className="text-[10px] font-bold text-[#E5C07B]/40">{label[0]}</span>
         </div>
       )}
       <span className="text-xs text-gray-500 w-14 truncate flex-shrink-0">{label.split(' ')[0]}</span>
@@ -137,7 +137,7 @@ function MatchDetailPanel({ match, onBack }) {
       <div className={`bg-[#1E1E1E] rounded-xl p-4 border ${rs.border}`}>
         <div className="flex flex-wrap justify-between items-center gap-3">
           <div>
-            <p className="text-[10px] text-[#E5C07B]/60 uppercase tracking-wider mb-0.5">{match.jornada} · {match.date}</p>
+            <p className="text-[11px] text-[#E5C07B]/60 uppercase tracking-wider mb-0.5">{match.jornada} · {match.date}</p>
             <h2 className="text-xl font-black text-white">
               <span style={{color:GARNET}}>Real Tiesada</span>
               <span className="mx-2 text-gray-600 font-light">vs</span>
@@ -205,7 +205,7 @@ function MatchDetailPanel({ match, onBack }) {
                 </div>
                 <span className={`text-sm font-black font-mono w-8 text-right flex-shrink-0 ${isMvp?'text-[#E5C07B]':'text-white'}`}>{pts}</span>
                 {/* Detall */}
-                <div className="hidden sm:flex gap-1 text-[10px] text-gray-600 flex-shrink-0">
+                <div className="hidden sm:flex gap-1 text-[11px] text-gray-600 flex-shrink-0">
                   {s.gols>0&&<span className="text-emerald-400">{s.gols}⚽</span>}
                   {s.assists>0&&<span className="text-blue-400">{s.assists}👟</span>}
                   {s.parades>0&&<span className="text-purple-400">{s.parades}🧤</span>}
@@ -215,7 +215,7 @@ function MatchDetailPanel({ match, onBack }) {
               </div>
             );
           })}
-          <div className="bg-[#111] rounded-xl p-3 text-[10px] text-gray-600 mt-2">
+          <div className="bg-[#111] rounded-xl p-3 text-[11px] text-gray-600 mt-2">
             Sistema: Gol=+3 · Assist=+2 · Parada=+1 · Jugada bona=+1 · Cagada=-1
           </div>
         </div>
@@ -273,7 +273,7 @@ function MatchDetailPanel({ match, onBack }) {
             <div key={i} className="bg-[#1a1a1a] rounded-xl p-3 border border-white/5 flex items-center gap-3">
               <div className="text-lg">🎬</div>
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] text-[#E5C07B]/60 font-mono">{h.time} · {h.player}</p>
+                <p className="text-[11px] text-[#E5C07B]/60 font-mono">{h.time} · {h.player}</p>
                 <p className="text-white text-sm font-medium truncate">"{h.details}"</p>
               </div>
               {h.videoUrl && (
@@ -316,7 +316,7 @@ export default function Split1Dashboard() {
 
       {/* Header */}
       <div className="bg-[#1a1a1a] rounded-xl border border-[#E5C07B]/15 p-4">
-        <p className="text-[10px] text-[#E5C07B]/50 uppercase tracking-widest mb-1">Split 1 · Futsal 24/25</p>
+        <p className="text-[11px] text-[#E5C07B]/50 uppercase tracking-widest mb-1">Split 1 · Futsal 24/25</p>
         <h2 className="text-2xl font-black text-white">Estadístiques</h2>
         <div className="flex flex-wrap gap-4 mt-2">
           {[
@@ -326,7 +326,7 @@ export default function Split1Dashboard() {
           ].map(({v,l,c})=>(
             <div key={l} className="text-center">
               <p className={`text-xl font-black font-mono ${c||'text-[#E5C07B]'}`}>{v}</p>
-              <p className="text-[9px] text-gray-600 uppercase tracking-wider">{l}</p>
+              <p className="text-[10px] text-gray-600 uppercase tracking-wider">{l}</p>
             </div>
           ))}
         </div>
@@ -389,7 +389,7 @@ export default function Split1Dashboard() {
           <div className="space-y-2">
             {ranking.map(([name,s],i) => <PlayerRow key={name} rank={i} name={name} stats={s}/>)}
           </div>
-          <div className="bg-[#111] rounded-xl p-3 text-[10px] text-gray-600">
+          <div className="bg-[#111] rounded-xl p-3 text-[11px] text-gray-600">
             Puntuació: Gol=+3 · Assist=+2 · Parada=+1 · Jugada bona=+1 · Cagada=-1 · 👑=MVP del partit
           </div>
         </div>
@@ -407,12 +407,12 @@ export default function Split1Dashboard() {
               <div key={m.id} onClick={()=>setSelMatch(m)}
                 className="bg-[#1E1E1E] rounded-xl p-4 border border-white/5 cursor-pointer
                   hover:-translate-y-1 hover:border-[#E5C07B]/25 transition-all group">
-                <p className="text-[10px] text-[#E5C07B]/50 mb-1">{m.jornada} · {m.date}</p>
+                <p className="text-[11px] text-[#E5C07B]/50 mb-1">{m.jornada} · {m.date}</p>
                 <div className="flex justify-between items-start mb-3">
                   <p className="font-bold text-white text-sm leading-tight">{m.opponent}</p>
                   <div className="text-right">
                     <p className={`font-black font-mono text-xl ${rs.color}`}>{m.result}</p>
-                    <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full ${rs.bg}`}>{rs.label}</span>
+                    <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${rs.bg}`}>{rs.label}</span>
                   </div>
                 </div>
                 <div className="flex items-center justify-between text-xs text-gray-600 pt-2 border-t border-white/5">
@@ -449,9 +449,9 @@ export default function Split1Dashboard() {
                 </div>
                 <div className="p-2">
                   <p className="text-[#E5C07B] font-black text-xs truncate">{player.shirtName}</p>
-                  <p className="text-gray-600 text-[10px]">{player.position}</p>
+                  <p className="text-gray-600 text-[11px]">{player.position}</p>
                   {s && s.partits > 0 && (
-                    <p className="text-[10px] text-gray-500 mt-1">
+                    <p className="text-[11px] text-gray-500 mt-1">
                       <span className="text-white font-bold">{s.pts}pts</span>
                       {s.mvpWins>0&&<span className="text-[#E5C07B] ml-1">{'👑'.repeat(s.mvpWins)}</span>}
                     </p>

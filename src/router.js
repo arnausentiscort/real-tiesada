@@ -35,6 +35,8 @@ export function parseHash() {
       ? { view: 'pissarra', tacticTab: 'pissarra' }
       : { view: 'pissarra', tacticTab: 'jugades', drillId: rest[0] ? decodeURIComponent(rest[0]) : null };
   }
+  if (head === 'plantilla') return { view: 'squad', player: rest[0] ? decodeURIComponent(rest[0]) : null };
+  if (head === 'cara-a-cara') return { view: 'compare', a: rest[0] ? decodeURIComponent(rest[0]) : null, b: rest[1] ? decodeURIComponent(rest[1]) : null };
   if (head === 'jugades') return { view: 'jugades', player: rest[0] ? decodeURIComponent(rest[0]) : null };
   if (head === 'gala') return { view: 'gala', galaPage: rest[0] || 'home' };
   if (head === 'rivals') return { view: 'rivals', rival: rest[0] ? decodeURIComponent(rest[0]) : null };
@@ -42,4 +44,11 @@ export function parseHash() {
   return { view: VIEW_FOR[head] || 'dashboard' };
 }
 
-export const goTo = (path) => { window.location.hash = path; };
+let moved = false;
+export const goTo = (path) => { moved = true; window.location.hash = path; };
+
+// Tornar d'on venies; si s'hi ha entrat directament amb un enllaç, a `path`
+export const goBack = (path) => {
+  if (moved && window.history.length > 1) window.history.back();
+  else window.location.replace('#' + path);
+};

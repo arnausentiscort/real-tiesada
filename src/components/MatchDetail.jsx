@@ -151,14 +151,14 @@ function GoalCard({ item, onJump, db }) {
             <div className="flex items-center gap-1.5">
               {item.localVideoUrl && (
                 <button onClick={() => setShowLocalVideo(p=>!p)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all
+                  className="flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl text-sm font-bold border transition-all
                     bg-[#E5C07B]/15 border-[#E5C07B]/30 text-[#E5C07B] hover:bg-[#E5C07B]/25">
                   {showLocalVideo ? '▼ Tancar' : '▶ Clip'}
                 </button>
               )}
               {item.jumpUrl && (
-                <button onClick={() => onJump(item.time)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all
+                <button onClick={() => onJump(item.time)} aria-label="Veure la jugada"
+                  className="flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl text-sm font-bold border transition-all
                     bg-red-600/15 border-red-500/30 text-red-400 hover:bg-red-600 hover:text-white">
                   ▶ Veure
                 </button>
@@ -219,27 +219,27 @@ function MomentCard({ item, onJump, db }) {
             alt={item.text} className="w-full h-full object-cover transition-all duration-400"/>
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"/>
           {item.photoHover && (
-            <div className={`absolute top-3 right-3 text-[10px] px-2 py-0.5 rounded-full border font-bold transition-all
+            <div className={`absolute top-3 right-3 text-[11px] px-2 py-0.5 rounded-full border font-bold transition-all
               ${hovered ? 'bg-[#E5C07B]/20 border-[#E5C07B]/40 text-[#E5C07B]' : 'bg-black/50 border-white/20 text-white/50'}`}>
               {hovered ? '▶ acció' : '🎬'}
             </div>
           )}
           {item.jumpUrl && (
-            <button onClick={() => onJump(item.time)}
+            <button onClick={() => onJump(item.time)} aria-label="Veure la jugada"
               className="absolute bottom-3 right-3 flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold
                 bg-red-600/80 hover:bg-red-600 text-white transition-all">
               ▶ Vídeo
             </button>
           )}
-          <span className="absolute bottom-3 left-3 font-mono text-[10px] bg-black/60 px-2 py-0.5 rounded text-gray-300">{item.time}</span>
+          <span className="absolute bottom-3 left-3 font-mono text-[11px] bg-black/60 px-2 py-0.5 rounded text-gray-300">{item.time}</span>
         </div>
       )}
       <div className="flex items-start gap-3 px-4 py-3">
         <span className="text-xl leading-none shrink-0 mt-0.5">{item.emoji}</span>
         <div className="flex-1 min-w-0">
-          {!hasPhoto && <span className="font-mono text-[10px] text-gray-600 mr-2">{item.time}</span>}
+          {!hasPhoto && <span className="font-mono text-[11px] text-gray-600 mr-2">{item.time}</span>}
           {item.emoji === '🧤' && (
-            <span className="mr-2 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-300">Ocasió seva</span>
+            <span className="mr-2 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-300">Ocasió seva</span>
           )}
           <span className="text-sm text-gray-200 leading-relaxed">{item.text}</span>
           {item.players?.length > 0 && (
@@ -247,7 +247,7 @@ function MomentCard({ item, onJump, db }) {
               {item.players.map(p => {
                 const pl = db.roster.find(r => r.name === p);
                 return (
-                  <span key={p} className="flex items-center gap-1 text-[10px] bg-black/30 border border-white/8 rounded-full px-2 py-0.5 text-gray-400">
+                  <span key={p} className="flex items-center gap-1 text-[11px] bg-black/30 border border-white/8 rounded-full px-2 py-0.5 text-gray-400">
                     {pl?.photo && <img src={`${BASE}${pl.photo}`} alt={p} className="w-3 h-3 rounded-full object-cover object-top"/>}
                     {shirtName(db, p)}
                   </span>
@@ -257,9 +257,9 @@ function MomentCard({ item, onJump, db }) {
           )}
         </div>
         {!hasPhoto && item.jumpUrl && (
-          <button onClick={() => onJump(item.time)}
-            className="shrink-0 w-7 h-7 rounded-full bg-red-600/10 border border-red-500/15
-              flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-red-600 transition-all">
+          <button onClick={() => onJump(item.time)} aria-label="Veure la jugada"
+            className="shrink-0 w-11 h-11 rounded-full bg-red-600/10 border border-red-500/15
+              flex items-center justify-center md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 hover:bg-red-600 transition-all">
             <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" className="text-red-400"><polygon points="1,0 8,4 1,8"/></svg>
           </button>
         )}
@@ -309,7 +309,7 @@ function MatchPlayerStats({ match, onJumpToVideo, db }) {
   const Chip = ({ ev, accent, dot, label }) => (
     <button
       onClick={() => hasVideo && onJumpToVideo && onJumpToVideo(ev.time)}
-      className="text-[9px] font-mono px-1.5 py-0.5 rounded border transition-all"
+      className="text-[10px] font-mono px-1.5 py-0.5 rounded border transition-all"
       style={{
         background: '#111',
         borderColor: 'rgba(255,255,255,0.08)',
@@ -328,13 +328,13 @@ function MatchPlayerStats({ match, onJumpToVideo, db }) {
       <div className="px-5 py-4 border-b border-white/5 flex items-center gap-2">
         <span className="text-base">📊</span>
         <h3 className="text-base font-bold text-[#E5C07B]">Estadístiques del Partit</h3>
-        {hasVideo && onJumpToVideo && <span className="text-[10px] text-gray-600 ml-auto">Clica un temps per saltar al vídeo</span>}
+        {hasVideo && onJumpToVideo && <span className="text-[11px] text-gray-600 ml-auto">Clica un temps per saltar al vídeo</span>}
       </div>
       <div className="p-4 grid grid-cols-1 sm:grid-cols-3 gap-5">
 
         {shotStats.length > 0 && (
           <div>
-            <p className="text-[10px] text-gray-500 uppercase tracking-wider mb-3">🎯 Tirs</p>
+            <p className="text-[11px] text-gray-500 uppercase tracking-wider mb-3">🎯 Tirs</p>
             <div className="space-y-3">
               {shotStats.map(({ name, evs, total, onTarget, post }) => (
                 <div key={name}>
@@ -342,13 +342,13 @@ function MatchPlayerStats({ match, onJumpToVideo, db }) {
                     <span className="text-[11px] font-bold text-gray-300">{shirtName(db, name)}</span>
                     <span className="flex items-center gap-1.5">
                       {post > 0 && (
-                        <span className="text-[9px] font-black px-1.5 py-0.5 rounded"
+                        <span className="text-[10px] font-black px-1.5 py-0.5 rounded"
                           style={{ background: `${POST_COLOR}1f`, color: POST_COLOR }}
                           title={post === 1 ? 'Un xut al pal' : `${post} xuts al pal`}>
                           ◆ {post} {post === 1 ? 'pal' : 'pals'}
                         </span>
                       )}
-                      <span className="text-[10px] font-mono text-gray-500">{onTarget}<span className="text-gray-700">/{total}</span></span>
+                      <span className="text-[11px] font-mono text-gray-500">{onTarget}<span className="text-gray-700">/{total}</span></span>
                     </span>
                   </div>
                   <div className="h-1.5 bg-[#111] rounded-full overflow-hidden mb-1.5">
@@ -368,13 +368,13 @@ function MatchPlayerStats({ match, onJumpToVideo, db }) {
 
         {kpStats.length > 0 && (
           <div>
-            <p className="text-[10px] text-gray-500 uppercase tracking-wider mb-3">🔑 Passades clau</p>
+            <p className="text-[11px] text-gray-500 uppercase tracking-wider mb-3">🔑 Passades clau</p>
             <div className="space-y-3">
               {kpStats.map(({ name, evs, count }) => (
                 <div key={name}>
                   <div className="flex justify-between mb-0.5">
                     <span className="text-[11px] font-bold text-gray-300">{shirtName(db, name)}</span>
-                    <span className="text-[10px] font-mono text-blue-400">{count}</span>
+                    <span className="text-[11px] font-mono text-blue-400">{count}</span>
                   </div>
                   <div className="h-1.5 bg-[#111] rounded-full overflow-hidden mb-1.5">
                     <div className="h-full rounded-full bg-blue-500/70" style={{width:`${(count/maxKp)*100}%`}}/>
@@ -390,13 +390,13 @@ function MatchPlayerStats({ match, onJumpToVideo, db }) {
 
         {dribStats.length > 0 && (
           <div>
-            <p className="text-[10px] text-gray-500 uppercase tracking-wider mb-3">🪄 Regats</p>
+            <p className="text-[11px] text-gray-500 uppercase tracking-wider mb-3">🪄 Regats</p>
             <div className="space-y-3">
               {dribStats.map(({ name, evs, count }) => (
                 <div key={name}>
                   <div className="flex justify-between mb-0.5">
                     <span className="text-[11px] font-bold text-gray-300">{shirtName(db, name)}</span>
-                    <span className="text-[10px] font-mono text-purple-400">{count}</span>
+                    <span className="text-[11px] font-mono text-purple-400">{count}</span>
                   </div>
                   <div className="h-1.5 bg-[#111] rounded-full overflow-hidden mb-1.5">
                     <div className="h-full rounded-full bg-purple-500/70" style={{width:`${(count/maxDrib)*100}%`}}/>
@@ -418,10 +418,10 @@ function MatchPlayerStats({ match, onJumpToVideo, db }) {
               className="flex items-center gap-2 text-[11px] font-black px-3 py-1.5 rounded-full transition-all"
               style={{ background: defOpen ? 'linear-gradient(90deg,#10B981,#61AFEF)' : 'rgba(97,175,239,0.12)', color: defOpen ? '#04130d' : '#61AFEF', border: '1px solid rgba(97,175,239,0.35)' }}>
               🛡️ {defOpen ? 'Amagar defensa' : 'Veure defensa'}
-              <span className="text-[9px]" style={{ opacity: 0.7 }}>{defOpen ? '▲' : '▼'}</span>
+              <span className="text-[10px]" style={{ opacity: 0.7 }}>{defOpen ? '▲' : '▼'}</span>
             </button>
             {defTotals.map(t => (
-              <span key={t.key} className="text-[9px] font-black px-1.5 py-0.5 rounded" style={{ background: `${t.color}1f`, color: t.color }}>
+              <span key={t.key} className="text-[10px] font-black px-1.5 py-0.5 rounded" style={{ background: `${t.color}1f`, color: t.color }}>
                 {t.n} {t.short.toLowerCase()}
               </span>
             ))}
@@ -434,7 +434,7 @@ function MatchPlayerStats({ match, onJumpToVideo, db }) {
                   <div key={name} className="rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
                     <div className="flex justify-between mb-2">
                       <span className="text-[11px] font-bold text-gray-200">{shirtName(db, name)}</span>
-                      <span className="text-[10px] font-mono text-emerald-400">{count}{lost > 0 && <span className="text-[#C0392B]"> · {lost}✗</span>}</span>
+                      <span className="text-[11px] font-mono text-emerald-400">{count}{lost > 0 && <span className="text-[#C0392B]"> · {lost}✗</span>}</span>
                     </div>
                     {/* Barra de colors: la proporció de cada tipus d'acció */}
                     <div className="flex h-1.5 rounded-full overflow-hidden mb-2" style={{ background: 'rgba(255,255,255,0.06)' }}>
@@ -447,7 +447,7 @@ function MatchPlayerStats({ match, onJumpToVideo, db }) {
                         const top = ['salvadaGol', 'salvada', 'recAccio'].includes(ev.type); // les millors, més vistoses
                         return (
                           <button key={i} onClick={() => hasVideo && onJumpToVideo && onJumpToVideo(ev.time)}
-                            className="text-[10px] font-mono px-1.5 py-0.5 rounded border transition-all"
+                            className="text-[11px] font-mono px-1.5 py-0.5 rounded border transition-all"
                             style={{ background: `${c}${top ? '2e' : '14'}`, borderColor: `${c}${top ? 'cc' : '55'}`, color: c,
                                      fontWeight: top ? 800 : 600, boxShadow: top ? `0 0 8px ${c}55` : 'none',
                                      cursor: hasVideo && onJumpToVideo ? 'pointer' : 'default' }}>
@@ -477,10 +477,10 @@ function MatchRating({ match }) {
     <div className="mt-3 flex flex-col items-start md:items-end">
       <button onClick={() => setOpen(o => !o)}
         className="flex items-center gap-3 px-3 py-2 rounded-xl bg-black/30 border border-white/10 hover:border-white/25 transition-colors">
-        <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Nota</span>
+        <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Nota</span>
         <span className="text-2xl font-black font-mono leading-none" style={{ color: r.color }}>{r.nota.toFixed(1)}</span>
         <span className="text-xs font-bold" style={{ color: r.color }}>{r.label}</span>
-        <span className="text-[10px] text-gray-600">{open ? '▲' : '▼'}</span>
+        <span className="text-[11px] text-gray-600">{open ? '▲' : '▼'}</span>
       </button>
       {open && (
         <div className="mt-2 p-3 rounded-xl bg-black/30 border border-white/5 space-y-2 max-w-sm animate-fade-in">
@@ -491,14 +491,14 @@ function MatchRating({ match }) {
                 <div className="flex-1 h-1.5 rounded-full bg-white/5 overflow-hidden">
                   <div className="h-full rounded-full" style={{ width: `${(p.value / p.max) * 100}%`, background: r.color }}/>
                 </div>
-                <span className="text-[10px] font-mono text-gray-500 w-14 text-right shrink-0">
+                <span className="text-[11px] font-mono text-gray-500 w-14 text-right shrink-0">
                   {p.on ? `${p.value.toFixed(1)}/${p.max}` : 'sense dades'}
                 </span>
               </div>
-              {p.on && p.hint && <p className="text-[10px] text-gray-600 pl-[72px] leading-tight mt-0.5">{p.hint}</p>}
+              {p.on && p.hint && <p className="text-[11px] text-gray-600 pl-[72px] leading-tight mt-0.5">{p.hint}</p>}
             </div>
           ))}
-          <p className="text-[10px] text-gray-600 leading-snug">
+          <p className="text-[11px] text-gray-600 leading-snug">
             Les aturades són ocasions clares del rival: com més xuts seus a porta, pitjor hem defensat. Al porter se li valora el % que atura.
             {r.partial && ' El que no es va apuntar no compta: la nota es fa sobre la resta.'}
           </p>
@@ -526,7 +526,7 @@ function PlusMinus({ match, matchStats, db }) {
       <div className="px-5 py-4 border-b border-white/5 flex items-center gap-2">
         <span className="text-base">±</span>
         <h3 className="text-base font-bold text-[#E5C07B]">A favor vs en contra</h3>
-        <span className="text-[10px] text-gray-600 ml-auto text-right">gols amb ell al camp</span>
+        <span className="text-[11px] text-gray-600 ml-auto text-right">gols amb ell al camp</span>
       </div>
       <div className="p-4 space-y-2">
         {list.map((r, i) => (
@@ -543,16 +543,16 @@ function PlusMinus({ match, matchStats, db }) {
                 <div className="h-2 rounded-r-full bg-[#4ade80]/70" style={{ width: `${(r.gf / max) * 100}%` }}/>
               </div>
             </div>
-            <span className="text-[10px] font-mono text-gray-500 w-10 text-right shrink-0">{r.gf}-{r.ga}</span>
+            <span className="text-[11px] font-mono text-gray-500 w-10 text-right shrink-0">{r.gf}-{r.ga}</span>
             <span className="text-[11px] font-black font-mono w-7 text-right shrink-0" style={{ color: diffColor(r.diff) }}>
               {r.diff > 0 ? '+' : ''}{r.diff}
             </span>
             {r.secs != null && (
-              <span className="hidden sm:inline text-[10px] font-mono text-gray-600 w-12 text-right shrink-0">{formatTime(r.secs)}</span>
+              <span className="hidden sm:inline text-[11px] font-mono text-gray-600 w-12 text-right shrink-0">{formatTime(r.secs)}</span>
             )}
           </div>
         ))}
-        <p className="text-[10px] text-gray-600 pt-1">Vermell = en contra · verd = a favor{list.some(r => r.secs != null) && <span className="hidden sm:inline"> · a la dreta, minuts al camp</span>}</p>
+        <p className="text-[11px] text-gray-600 pt-1">Vermell = en contra · verd = a favor{list.some(r => r.secs != null) && <span className="hidden sm:inline"> · a la dreta, minuts al camp</span>}</p>
       </div>
     </div>
   );
@@ -622,7 +622,7 @@ function TimelineChart({ match, matchStats, db }) {
         <h3 className="text-sm font-bold text-[#E5C07B] mb-4 flex items-center gap-2 sticky left-0">
           <Clock className="w-4 h-4"/> Línia de Temps
           {/* Al mòbil el gràfic no hi cap sencer: sense avís semblava tallat */}
-          <span className="sm:hidden ml-auto text-[10px] font-normal text-gray-600">llisca →</span>
+          <span className="sm:hidden ml-auto text-[11px] font-normal text-gray-600">llisca →</span>
         </h3>
         <div style={{minWidth:560}}>
           {/* Ticks */}
@@ -632,7 +632,7 @@ function TimelineChart({ match, matchStats, db }) {
               {ticks.map(m => (
                 <div key={m} className="absolute flex flex-col items-center -translate-x-1/2" style={{left:pct(m*60)}}>
                   <div className="w-px h-2 bg-white/15"/>
-                  <span className="text-[9px] text-gray-600">{m}'</span>
+                  <span className="text-[10px] text-gray-600">{m}'</span>
                 </div>
               ))}
             </div>
@@ -641,7 +641,7 @@ function TimelineChart({ match, matchStats, db }) {
 
           {/* Fila gols */}
           <div className="flex items-center mb-2">
-            <div style={{width:88}} className="text-[9px] text-gray-600 text-right pr-2 shrink-0">Gols</div>
+            <div style={{width:88}} className="text-[10px] text-gray-600 text-right pr-2 shrink-0">Gols</div>
             <div className="flex-1 relative" style={{height:20}}>
               {pauses.map((p,i) => (
                 <div key={i} className="absolute inset-y-0 bg-white/4 border-x border-white/8"
@@ -652,13 +652,13 @@ function TimelineChart({ match, matchStats, db }) {
                 <div key={i} className="absolute inset-y-0 flex flex-col items-center group cursor-pointer"
                   style={{left:pct(parseTime(g.time)), transform:'translateX(-50%)', zIndex:10}}>
                   <div className="flex-1 w-px" style={{background:g.type==='favor'?'rgba(39,174,96,0.6)':'rgba(192,57,43,0.6)'}}/>
-                  <div className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] border"
+                  <div className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] border"
                     style={{background:g.type==='favor'?'rgba(39,174,96,0.2)':'rgba(192,57,43,0.2)',
                       borderColor:g.type==='favor'?'rgba(39,174,96,0.7)':'rgba(192,57,43,0.7)'}}>
                     {g.type==='favor'?'⚽':'❌'}
                   </div>
                   <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-[#0a0a0a] border border-white/15 rounded-lg px-2 py-1
-                    text-[9px] whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none z-20">
+                    text-[10px] whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none z-20">
                     <span style={{color:g.type==='favor'?'#4ade80':'#f87171'}}>{g.time}</span>
                     {g.scorer && <span className="text-gray-400 ml-1">{shirtName(db, g.scorer)}</span>}
                   </div>
@@ -698,10 +698,10 @@ function TimelineChart({ match, matchStats, db }) {
                     </div>
                   ) : (
                     <div className="w-5 h-5 rounded-full bg-[#C0392B]/15 border border-white/10 flex items-center justify-center shrink-0">
-                      <span className="text-[7px] font-black text-[#E5C07B]/50">{name[0]}</span>
+                      <span className="text-[10px] font-black text-[#E5C07B]/50">{name[0]}</span>
                     </div>
                   )}
-                  <span className="text-[10px] text-gray-500 group-hover:text-white transition-colors truncate font-semibold" style={{maxWidth:56}}>
+                  <span className="text-[11px] text-gray-500 group-hover:text-white transition-colors truncate font-semibold" style={{maxWidth:56}}>
                     {pl?.shirtName || name.split(' ')[0].toUpperCase()}
                   </span>
                 </div>
@@ -727,9 +727,9 @@ function TimelineChart({ match, matchStats, db }) {
                   ))}
                 </div>
                 <div style={{width:48}} className="shrink-0 text-right pl-1">
-                  <div className="text-[10px] font-mono font-bold text-white">{formatTime(cSecs)}</div>
-                  {gSecs > 0 && <div className="text-[9px] font-mono text-emerald-400">+{formatTime(gSecs)}</div>}
-                  <div className="text-[9px] font-mono" style={{color:dev>120?'#C0392B':dev<-120?'#4A5568':'#E5C07B'}}>
+                  <div className="text-[11px] font-mono font-bold text-white">{formatTime(cSecs)}</div>
+                  {gSecs > 0 && <div className="text-[10px] font-mono text-emerald-400">+{formatTime(gSecs)}</div>}
+                  <div className="text-[10px] font-mono" style={{color:dev>120?'#C0392B':dev<-120?'#4A5568':'#E5C07B'}}>
                     {dev>=0?'+':'−'}{formatTime(Math.abs(dev))}
                   </div>
                 </div>
@@ -738,7 +738,7 @@ function TimelineChart({ match, matchStats, db }) {
           })}
 
           {/* Llegenda */}
-          <div className="flex gap-4 mt-3 pt-3 border-t border-white/5 text-[9px] text-gray-600">
+          <div className="flex gap-4 mt-3 pt-3 border-t border-white/5 text-[10px] text-gray-600">
             <span className="flex items-center gap-1"><span className="w-3 h-2 rounded inline-block" style={{background:'linear-gradient(90deg,#1a4a1a,#27AE60)'}}/>Porter</span>
             <span className="flex items-center gap-1"><span className="w-3 h-2 rounded inline-block" style={{background:'linear-gradient(90deg,#7b1c12,#C0392B)'}}/>Camp</span>
             {idealSecs > 0 && <span className="flex items-center gap-1"><span className="inline-block w-4 border-t border-dashed border-[#E5C07B]/50"/>Ideal ({formatTime(idealSecs)})</span>}
@@ -758,7 +758,7 @@ function TimelineChart({ match, matchStats, db }) {
             </span>
           )}
         </div>
-        <div className="flex gap-3 mb-3 text-[10px] text-gray-500">
+        <div className="flex gap-3 mb-3 text-[11px] text-gray-500">
           <span className="flex items-center gap-1"><span className="w-3 h-2 rounded inline-block bg-[#C0392B]"/>Camp</span>
           <span className="flex items-center gap-1"><span className="w-3 h-2 rounded inline-block bg-emerald-500"/>Porter</span>
           <span className="flex items-center gap-1"><span className="inline-block w-4 border-t border-dashed border-[#E5C07B]/50"/>Ideal</span>
@@ -780,7 +780,7 @@ function TimelineChart({ match, matchStats, db }) {
                   </div>
                 ) : (
                   <div className="w-6 h-6 rounded-full bg-[#C0392B]/15 border border-white/10 flex items-center justify-center shrink-0">
-                    <span className="text-[8px] font-black text-[#E5C07B]/50">{name[0]}</span>
+                    <span className="text-[10px] font-black text-[#E5C07B]/50">{name[0]}</span>
                   </div>
                 )}
                 <span className="w-20 text-xs text-right truncate text-gray-500 group-hover:text-white transition-colors shrink-0 font-semibold">
@@ -802,8 +802,8 @@ function TimelineChart({ match, matchStats, db }) {
                 </div>
                 <div className="w-20 text-right shrink-0">
                   <div className="text-xs font-mono font-bold text-white">{formatTime(cSecs)}</div>
-                  {gSecs > 0 && <div className="text-[9px] font-mono text-emerald-400">+{formatTime(gSecs)} 🧤</div>}
-                  <div className="text-[9px] font-mono" style={{color:dev>120?'#C0392B':dev<-120?'#4A5568':'#E5C07B'}}>
+                  {gSecs > 0 && <div className="text-[10px] font-mono text-emerald-400">+{formatTime(gSecs)} 🧤</div>}
+                  <div className="text-[10px] font-mono" style={{color:dev>120?'#C0392B':dev<-120?'#4A5568':'#E5C07B'}}>
                     {dev>=0?'+':'−'}{formatTime(Math.abs(dev))}
                   </div>
                 </div>

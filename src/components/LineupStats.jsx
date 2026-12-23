@@ -127,7 +127,7 @@ function TopPairs({ pairs, roster, against = false }) {
         <h3 className="text-sm font-black text-[#E5C07B] flex items-center gap-2">
           {against ? '🧱 Parelles amb més gols en contra' : '🤝 Top Parelles'}
         </h3>
-        <p className="text-[10px] text-gray-600 mt-0.5">{against ? 'Gols encaixats mentre jugaven junts' : 'Ordenat per gols marcats junts'}</p>
+        <p className="text-[11px] text-gray-600 mt-0.5">{against ? 'Gols encaixats mentre jugaven junts' : 'Ordenat per gols marcats junts'}</p>
       </div>
 
       <div className="space-y-3">
@@ -142,7 +142,7 @@ function TopPairs({ pairs, roster, against = false }) {
               <div className="flex items-center gap-2.5">
                 {/* Posició */}
                 <span className="text-sm w-5 shrink-0 text-center leading-none">
-                  {MEDALS[i] || <span className="text-[10px] text-gray-700 font-mono">{i+1}</span>}
+                  {MEDALS[i] || <span className="text-[11px] text-gray-700 font-mono">{i+1}</span>}
                 </span>
 
                 {/* Avatars solapats */}
@@ -160,7 +160,7 @@ function TopPairs({ pairs, roster, against = false }) {
                       style={{color: isTop3 ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.5)'}}>
                       {getShirt(roster, nameA)}
                     </span>
-                    <span className="text-[9px] text-gray-700">+</span>
+                    <span className="text-[10px] text-gray-700">+</span>
                     <span className="text-xs font-black"
                       style={{color: isTop3 ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.5)'}}>
                       {getShirt(roster, nameB)}
@@ -178,13 +178,13 @@ function TopPairs({ pairs, roster, against = false }) {
                     <span className={`font-black font-mono ${against ? (isTop3 ? 'text-xl text-[#e8574a]' : 'text-base text-[#C0392B]') : (isTop3 ? 'text-xl text-emerald-400' : 'text-base text-emerald-600')}`}>
                       {against ? goalsAgainst : goalsFor}
                     </span>
-                    <span className="text-[10px]">{against ? '🥅' : '⚽'}</span>
+                    <span className="text-[11px]">{against ? '🥅' : '⚽'}</span>
                   </div>
                   {!against && goalsAgainst > 0 && (
                     <span className="text-xs font-mono text-[#C0392B]">-{goalsAgainst}</span>
                   )}
                   {mins !== null && (
-                    <span className="text-[10px] font-mono text-gray-600">{mins}'</span>
+                    <span className="text-[11px] font-mono text-gray-600">{mins}'</span>
                   )}
                 </div>
               </div>
@@ -209,7 +209,7 @@ function TopTrios({ trios, roster, against = false }) {
         <h3 className="text-sm font-black text-[#E5C07B] flex items-center gap-2">
           {against ? '🧱 Trios amb més gols en contra' : '⚡ Top Trios'}
         </h3>
-        <p className="text-[10px] text-gray-600 mt-0.5">3 jugadors de camp · {against ? 'gols encaixats junts' : 'ordenat per gols marcats junts'}</p>
+        <p className="text-[11px] text-gray-600 mt-0.5">3 jugadors de camp · {against ? 'gols encaixats junts' : 'ordenat per gols marcats junts'}</p>
       </div>
 
       <div className="space-y-4">
@@ -223,7 +223,7 @@ function TopTrios({ trios, roster, against = false }) {
               <div className="flex items-start gap-2.5">
                 {/* Posició */}
                 <span className="text-sm w-5 shrink-0 text-center leading-none pt-1">
-                  {MEDALS[i] || <span className="text-[10px] text-gray-700 font-mono">{i+1}</span>}
+                  {MEDALS[i] || <span className="text-[11px] text-gray-700 font-mono">{i+1}</span>}
                 </span>
 
                 {/* 3 Avatars solapats */}
@@ -239,7 +239,7 @@ function TopTrios({ trios, roster, against = false }) {
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap gap-x-1 gap-y-0.5 mb-1.5">
                     {players.map((name, j) => (
-                      <span key={name} className="text-[10px] font-black"
+                      <span key={name} className="text-[11px] font-black"
                         style={{color: isTop3 ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.45)'}}>
                         {getShirt(roster, name)}{j < players.length - 1 && <span className="text-gray-700 font-normal"> ·</span>}
                       </span>
@@ -257,14 +257,14 @@ function TopTrios({ trios, roster, against = false }) {
                     <span className={`font-black font-mono ${against ? (isTop3 ? 'text-xl text-[#e8574a]' : 'text-base text-[#C0392B]') : (isTop3 ? 'text-xl text-emerald-400' : 'text-base text-emerald-600')}`}>
                       {against ? goalsAgainst : goalsFor}
                     </span>
-                    <span className="text-[10px]">{against ? '🥅' : '⚽'}</span>
+                    <span className="text-[11px]">{against ? '🥅' : '⚽'}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     {!against && goalsAgainst > 0 && (
-                      <span className="text-[10px] font-mono text-[#C0392B]">-{goalsAgainst}</span>
+                      <span className="text-[11px] font-mono text-[#C0392B]">-{goalsAgainst}</span>
                     )}
                     {mins !== null && (
-                      <span className="text-[10px] font-mono text-gray-600">{mins}'</span>
+                      <span className="text-[11px] font-mono text-gray-600">{mins}'</span>
                     )}
                   </div>
                 </div>
@@ -312,7 +312,7 @@ function PerMinutes({ allPairs, allTrios, roster, total }) {
     <div className="bg-[#1E1E1E] rounded-2xl border border-white/5 p-5">
       <div className="mb-3">
         <h3 className="text-sm font-black text-[#E5C07B] flex items-center gap-2">⏱️ Rendiment per {total} minuts</h3>
-        <p className="text-[10px] text-gray-600 mt-0.5">
+        <p className="text-[11px] text-gray-600 mt-0.5">
           Gols a favor i en contra repartits pel temps que han jugat junts · mínim {minMins} min junts
         </p>
       </div>
@@ -333,7 +333,7 @@ function PerMinutes({ allPairs, allTrios, roster, total }) {
         {rows.map((r, i) => (
           <div key={r.players.join('|')} className="flex items-center gap-2.5">
             <span className="text-sm w-5 shrink-0 text-center leading-none">
-              {MEDALS[i] || <span className="text-[10px] text-gray-700 font-mono">{i + 1}</span>}
+              {MEDALS[i] || <span className="text-[11px] text-gray-700 font-mono">{i + 1}</span>}
             </span>
             <div className="flex shrink-0">
               {r.players.map((name, j) => (
@@ -349,7 +349,7 @@ function PerMinutes({ allPairs, allTrios, roster, total }) {
                     {getShirt(roster, name)}{j < r.players.length - 1 && <span className="text-gray-700 font-normal"> +</span>}
                   </span>
                 ))}
-                <span className="text-[10px] font-mono text-gray-600 ml-1">{Math.round(r.secs / 60)}'</span>
+                <span className="text-[11px] font-mono text-gray-600 ml-1">{Math.round(r.secs / 60)}'</span>
               </div>
               <div className="h-1 rounded-full overflow-hidden mb-0.5" style={{ background: 'rgba(255,255,255,0.05)' }}>
                 <div className="h-full rounded-full" style={{ width: `${(r.gf / max) * 100}%`, background: 'rgba(39,174,96,0.65)' }}/>
@@ -362,7 +362,7 @@ function PerMinutes({ allPairs, allTrios, roster, total }) {
               <div className={`text-base font-black font-mono ${r.net > 0 ? 'text-emerald-400' : r.net < 0 ? 'text-[#e8574a]' : 'text-gray-400'}`}>
                 {r.net > 0 ? '+' : ''}{r.net.toFixed(1)}
               </div>
-              <div className="text-[10px] font-mono text-gray-500">
+              <div className="text-[11px] font-mono text-gray-500">
                 <span className="text-emerald-600">{r.gf.toFixed(1)}</span> · <span className="text-[#C0392B]">{r.gc.toFixed(1)}</span>
               </div>
             </div>

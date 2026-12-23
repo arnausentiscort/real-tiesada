@@ -90,7 +90,7 @@ export default function ChanceCreationChart() {
 
       <div className="mb-4">
         <h3 className="text-sm font-black text-[#E5C07B]">⚡ Creació de Perill</h3>
-        <p className="text-[10px] text-gray-600 mt-0.5">
+        <p className="text-[11px] text-gray-600 mt-0.5">
           Fantasies = passades clau + regats (eix X) · gols + assistències (eix Y) · Mida = minuts jugats
         </p>
       </div>

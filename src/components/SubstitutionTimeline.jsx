@@ -92,7 +92,7 @@ export default function SubstitutionTimeline({ subs = [], onChange, extraPlayers
         </button>
       </div>
 
-      <p className="text-[10px] text-gray-600 px-2">Ordena cronològicament els canvis de jugadors. El porter i {fieldN} de camp a cada moment.</p>
+      <p className="text-[11px] text-gray-600 px-2">Ordena cronològicament els canvis de jugadors. El porter i {fieldN} de camp a cada moment.</p>
 
       {subs.length === 0 ? (
         <div className="bg-[#111] rounded-xl border border-white/10 p-4 text-center">
@@ -137,11 +137,11 @@ export default function SubstitutionTimeline({ subs = [], onChange, extraPlayers
 
                   {/* Status badge */}
                   {isBreak ? (
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-black text-blue-400 bg-blue-500/15 border border-blue-500/25">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black text-blue-400 bg-blue-500/15 border border-blue-500/25">
                       ⏸ DESCANS/FINAL
                     </span>
                   ) : (
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-bold text-[#E5C07B] bg-[#E5C07B]/10 border border-[#E5C07B]/25">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold text-[#E5C07B] bg-[#E5C07B]/10 border border-[#E5C07B]/25">
                       ⚽ CANVI
                     </span>
                   )}
@@ -149,12 +149,12 @@ export default function SubstitutionTimeline({ subs = [], onChange, extraPlayers
                   {/* Porter + jugadors */}
                   <div className="flex-1 flex items-center gap-2 pl-2">
                     {gkName && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 font-bold">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 font-bold">
                         🧤 {gkName}
                       </span>
                     )}
                     {campSelected > 0 && (
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                      <span className={`text-[11px] px-1.5 py-0.5 rounded border font-bold ${
                         campSelected === fieldN
                           ? 'bg-[#E5C07B]/15 border-[#E5C07B]/25 text-[#E5C07B]'
                           : 'bg-amber-500/15 border-amber-500/40 text-amber-400'}`}>
@@ -178,21 +178,21 @@ export default function SubstitutionTimeline({ subs = [], onChange, extraPlayers
                       {isBreak ? (
                         <button
                           onClick={() => unsetBreak(idx)}
-                          className="flex-1 py-1.5 px-2 text-[10px] font-bold rounded-lg bg-blue-500/20 border border-blue-500/40 text-blue-400 hover:bg-blue-500/30 transition-all"
+                          className="flex-1 py-1.5 px-2 text-[11px] font-bold rounded-lg bg-blue-500/20 border border-blue-500/40 text-blue-400 hover:bg-blue-500/30 transition-all"
                         >
                           ↩ Convertir a canvi normal
                         </button>
                       ) : (
                         <button
                           onClick={() => setBreak(idx)}
-                          className="flex-1 py-1.5 px-2 text-[10px] font-bold rounded-lg bg-white/5 border border-white/10 text-gray-600 hover:text-blue-400 hover:border-blue-500/30 transition-all"
+                          className="flex-1 py-1.5 px-2 text-[11px] font-bold rounded-lg bg-white/5 border border-white/10 text-gray-600 hover:text-blue-400 hover:border-blue-500/30 transition-all"
                         >
                           ⏸ Marcar com descans/final
                         </button>
                       )}
                       <button
                         onClick={() => removeSub(idx)}
-                        className="px-3 py-1.5 text-[10px] font-bold rounded-lg bg-red-600/20 border border-red-600/40 text-red-400 hover:bg-red-600/30 transition-all"
+                        className="px-3 py-1.5 text-[11px] font-bold rounded-lg bg-red-600/20 border border-red-600/40 text-red-400 hover:bg-red-600/30 transition-all"
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>
@@ -202,11 +202,11 @@ export default function SubstitutionTimeline({ subs = [], onChange, extraPlayers
                       <>
                         {/* Selector porter */}
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold text-emerald-400 block">🧤 Porter:</label>
+                          <label className="text-[11px] font-bold text-emerald-400 block">🧤 Porter:</label>
                           <select
                             value={sub.goalkeeper || ''}
                             onChange={(e) => updateSub(idx, { goalkeeper: e.target.value })}
-                            className="w-full bg-[#1a1a1a] border border-emerald-500/25 rounded-lg px-2 py-1.5 text-[10px] text-white focus:border-emerald-500/40 outline-none"
+                            className="w-full bg-[#1a1a1a] border border-emerald-500/25 rounded-lg px-2 py-1.5 text-[11px] text-white focus:border-emerald-500/40 outline-none"
                           >
                             <option value="">— Selecciona porter —</option>
                             {allPlayers.map((p) => (
@@ -219,7 +219,7 @@ export default function SubstitutionTimeline({ subs = [], onChange, extraPlayers
 
                         {/* Selector jugadors de camp — tots menys el porter */}
                         <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold text-[#E5C07B] block">
+                          <label className="text-[11px] font-bold text-[#E5C07B] block">
                             ⚽ Jugadors de camp ({(sub.onPitch || []).length}/{fieldN}):
                           </label>
                           <div className="grid grid-cols-2 gap-1.5">
@@ -233,7 +233,7 @@ export default function SubstitutionTimeline({ subs = [], onChange, extraPlayers
                                   key={p.name}
                                   onClick={() => !isDisabled && togglePlayer(idx, p.name)}
                                   disabled={isDisabled}
-                                  className={`py-1 px-2 rounded-lg text-[9px] font-bold border transition-all ${
+                                  className={`py-1 px-2 rounded-lg text-[10px] font-bold border transition-all ${
                                     isGK
                                       ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600 cursor-not-allowed opacity-50'
                                       : isSelected
@@ -253,7 +253,7 @@ export default function SubstitutionTimeline({ subs = [], onChange, extraPlayers
                     )}
 
                     {isBreak && (
-                      <p className="text-[10px] text-blue-400/60 italic px-2 py-1 rounded bg-blue-500/5 border border-blue-500/15">
+                      <p className="text-[11px] text-blue-400/60 italic px-2 py-1 rounded bg-blue-500/5 border border-blue-500/15">
                         ⏸ Cap jugador de camp — el cronòmetre s'atura aquí.
                       </p>
                     )}

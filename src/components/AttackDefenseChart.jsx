@@ -60,7 +60,7 @@ export default function AttackDefenseChart() {
       <style>{DOT_POP}</style>
       <div className="mb-4">
         <h3 className="text-sm font-black text-[#E5C07B]">⚔️ Atac i Defensa</h3>
-        <p className="text-[10px] text-gray-600 mt-0.5">
+        <p className="text-[11px] text-gray-600 mt-0.5">
           Defensa (eix X) · Atac (eix Y), en gols equivalents per 50 min. Les línies són la mitjana de l'equip.
         </p>
       </div>

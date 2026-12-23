@@ -102,7 +102,7 @@ function GalleryCard({ item, onClick }) {
 
       {/* Badge hover photo */}
       {isManual && item.photoHover && hovered && (
-        <div className="absolute top-2 right-2 text-[9px] px-2 py-0.5 rounded-full font-bold"
+        <div className="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full font-bold"
           style={{background:'rgba(0,0,0,0.75)', color:'#E5C07B', border:'1px solid rgba(229,192,123,0.3)'}}>
           🎬
         </div>
@@ -110,8 +110,8 @@ function GalleryCard({ item, onClick }) {
 
       {/* Caption bottom */}
       <div className="absolute bottom-0 left-0 right-0 p-2.5 translate-y-1 group-hover:translate-y-0 transition-transform duration-200">
-        <p className="text-white text-[10px] font-semibold leading-snug line-clamp-2">{item.caption}</p>
-        <p className="text-gray-400 text-[9px] mt-0.5">{item.jornada} · {item.time}</p>
+        <p className="text-white text-[11px] font-semibold leading-snug line-clamp-2">{item.caption}</p>
+        <p className="text-gray-400 text-[10px] mt-0.5">{item.jornada} · {item.time}</p>
       </div>
     </div>
   );
@@ -224,7 +224,7 @@ function Lightbox({ items, idx, onClose, onPrev, onNext, onJump, roster }) {
               {item.players?.length > 0 && (
                 <div className="flex gap-1 mt-2 flex-wrap">
                   {item.players.map(p => (
-                    <span key={p} className="text-[9px] px-2 py-0.5 rounded-full text-gray-400"
+                    <span key={p} className="text-[10px] px-2 py-0.5 rounded-full text-gray-400"
                       style={{border:'1px solid rgba(255,255,255,0.1)', background:'rgba(255,255,255,0.05)'}}>
                       {roster.find(r => r.name === p)?.shirtName || p.split(' ')[0]}
                     </span>

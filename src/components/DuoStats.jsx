@@ -66,7 +66,7 @@ export default function DuoStats() {
           <h3 className="text-sm font-black text-[#E5C07B] flex items-center gap-2">
             🤝 Duos del Camp
           </h3>
-          <p className="text-[10px] text-gray-600 mt-0.5">Parelles que més minuts han compartit</p>
+          <p className="text-[11px] text-gray-600 mt-0.5">Parelles que més minuts han compartit</p>
         </div>
       </div>
 
@@ -103,7 +103,7 @@ export default function DuoStats() {
                       style={{color: isTop3 ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.6)'}}>
                       {plA?.shirtName || nameA.split(' ')[0]}
                     </span>
-                    <span className="text-[10px] text-gray-700">+</span>
+                    <span className="text-[11px] text-gray-700">+</span>
                     <span className="text-xs font-black truncate"
                       style={{color: isTop3 ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.6)'}}>
                       {plB?.shirtName || nameB.split(' ')[0]}

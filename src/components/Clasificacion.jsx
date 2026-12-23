@@ -53,8 +53,8 @@ export default function Clasificacion() {
           {/* Taula */}
           <div className="bg-[#1a1a1a] rounded-2xl border border-white/5 overflow-hidden">
             {/* Capçalera */}
-            <div className={`${COLS} text-[10px] font-bold text-gray-600 uppercase tracking-wider px-3 sm:px-4 py-2 border-b border-white/5`}>
-              <span>Pos</span>
+            <div className={`${COLS} text-[11px] font-bold text-gray-600 uppercase tracking-wider px-3 sm:px-4 py-2 border-b border-white/5`}>
+              <span>#</span>
               <span>Equip</span>
               <span className="text-center">Pts</span>
               <span className="text-center">PJ</span>
@@ -85,7 +85,7 @@ export default function Clasificacion() {
                   <span className={`text-sm font-semibold truncate flex items-center gap-2 min-w-0 ${isUs ? 'text-[#E5C07B]' : 'text-white'}`}>
                     {eq.slug && <Escut equip={eq} size={22} />}
                     <span className="truncate">{eq.equipo}</span>
-                    {isUs && <span className="hidden sm:inline ml-1 text-[9px] text-[#E5C07B]/60">← nosaltres</span>}
+                    {isUs && <span className="hidden sm:inline ml-1 text-[10px] text-[#E5C07B]/60">← nosaltres</span>}
                   </span>
 
                   {/* Punts */}

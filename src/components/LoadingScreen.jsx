@@ -10,8 +10,8 @@ export default function LoadingScreen({ onDone }) {
   const reduit = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
-    const t1 = setTimeout(() => setSortint(true), reduit ? 500 : 2300);
-    const t2 = setTimeout(onDone, reduit ? 800 : 2800);
+    const t1 = setTimeout(() => setSortint(true), reduit ? 200 : 1350);
+    const t2 = setTimeout(onDone, reduit ? 400 : 1700);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
 
@@ -64,13 +64,13 @@ export default function LoadingScreen({ onDone }) {
       <h1 className="relative mt-7 text-3xl sm:text-4xl font-black tracking-[0.18em] text-[#E5C07B] flex"
         aria-label="Real Tiesada">
         {NOM.split('').map((c, i) => (
-          <span key={i} className="animate-letter-in inline-block" style={{ animationDelay: `${700 + i * 45}ms`, minWidth: c === ' ' ? '0.4em' : undefined }}>
+          <span key={i} className="animate-letter-in inline-block" style={{ animationDelay: `${300 + i * 35}ms`, minWidth: c === ' ' ? '0.4em' : undefined }}>
             {c}
           </span>
         ))}
       </h1>
       <p className="relative mt-2 text-[11px] text-gray-500 tracking-[0.35em] uppercase animate-letter-in"
-        style={{ animationDelay: '1350ms' }}>
+        style={{ animationDelay: '750ms' }}>
         Futbol 7 · Velòdrom · Split 3
       </p>
 

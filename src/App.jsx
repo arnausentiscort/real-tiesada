@@ -1,19 +1,29 @@
 import React, { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import GlobalDashboard  from './components/GlobalDashboard.jsx';
-import MatchDetail      from './components/MatchDetail.jsx';
-import Squad            from './components/Squad.jsx';
-import Split1Dashboard  from './components/Split1Dashboard.jsx';
-import Clasificacion    from './components/Clasificacion.jsx';
-import Calendari        from './components/Calendari.jsx';
-import Rivals           from './components/Rivals.jsx';
-import GoalHeatmap      from './components/GoalHeatmap.jsx';
-import Galeria          from './components/Galeria.jsx';
-import MvpPage          from './components/MvpPage.jsx';
-import Pissarra         from './components/Pissarra.jsx';
 import LoadingScreen    from './components/LoadingScreen.jsx';
 import Confetti         from './components/Confetti.jsx';
 import VictoryOverlay   from './components/VictoryOverlay.jsx';
-// Carrega diferida: nomes hi arriba qui fa triple clic al logo
+// Cada pantalla es baixa quan fa falta; les del menú, en segon pla un cop la portada ja es veu
+const pages = {
+  MatchDetail:     () => import('./components/MatchDetail.jsx'),
+  Squad:           () => import('./components/Squad.jsx'),
+  Clasificacion:   () => import('./components/Clasificacion.jsx'),
+  Calendari:       () => import('./components/Calendari.jsx'),
+  Rivals:          () => import('./components/Rivals.jsx'),
+  Pissarra:        () => import('./components/Pissarra.jsx'),
+};
+const MatchDetail     = lazy(pages.MatchDetail);
+const Squad           = lazy(pages.Squad);
+const Clasificacion   = lazy(pages.Clasificacion);
+const Calendari       = lazy(pages.Calendari);
+const Rivals          = lazy(pages.Rivals);
+const Pissarra        = lazy(pages.Pissarra);
+const Compare         = lazy(() => import('./components/Compare.jsx'));
+const Split1Dashboard = lazy(() => import('./components/Split1Dashboard.jsx'));
+const GoalHeatmap     = lazy(() => import('./components/GoalHeatmap.jsx'));
+const Galeria         = lazy(() => import('./components/Galeria.jsx'));
+const MvpPage         = lazy(() => import('./components/MvpPage.jsx'));
+// Només hi arriba qui fa triple clic al logo
 const AdminPanel = lazy(() => import('./components/AdminPanel.jsx'));
 const Gala = lazy(() => import('./components/gala/Gala.jsx'));
 const Jugades = lazy(() => import('./components/jugades/Jugades.jsx'));
@@ -46,7 +56,7 @@ function SeasonToggle({ season, onChange }) {
               ? 'text-gray-700 cursor-not-allowed'
               : season === s.id ? 'bg-[#C0392B] text-white shadow-lg' : 'text-gray-300 hover:text-white hover:bg-white/5'}`}>
           <span className="text-xs whitespace-nowrap">{s.label}</span>
-          <span className={`text-[9px] font-semibold ${season === s.id ? 'text-white/75' : 'text-gray-500'}`}>
+          <span className={`text-[10px] font-semibold ${season === s.id ? 'text-white/75' : 'text-gray-500'}`}>
             {s.disabled ? 'Pròximament' : s.period}
           </span>
         </button>
@@ -55,13 +65,28 @@ function SeasonToggle({ season, onChange }) {
   );
 }
 
+// L'arrencada animada, un cop al dia
+const INTRO_KEY = 'rt:intro';
+const avui = new Date().toDateString();
+const introVista = (() => { try { return localStorage.getItem(INTRO_KEY) === avui; } catch { return false; } })();
+
 export default function App() {
-  const [loading, setLoading]   = useState(true);
+  const [loading, setLoading]   = useState(!introVista);
   const [route, setRoute]       = useState(parseHash);
   const [season, setSeason]     = useState(CURRENT_SEASON_ID);
   const [confetti, setConfetti] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showAdmin, setShowAdmin] = useState(false);
+
+  const introDone = () => {
+    try { localStorage.setItem(INTRO_KEY, avui); } catch { /* sense espai */ }
+    setLoading(false);
+  };
+  useEffect(() => {
+    if (loading) return;
+    const t = setTimeout(() => Object.values(pages).forEach(load => load().catch(() => {})), 2500);
+    return () => clearTimeout(t);
+  }, [loading]);
 
   // Botó ocult: triple clic al logo obre el panel admin
   const [logoClicks, setLogoClicks] = useState(0);
@@ -78,10 +103,15 @@ export default function App() {
   // El hash és l'única font de veritat de la navegació: el botó enrere
   // del navegador dispara hashchange i la vista es recalcula sola.
   useEffect(() => {
+    let abans = parseHash();
     const onHash = () => {
-      setRoute(parseHash());
+      const ara = parseHash();
+      // Obrir i tancar una fitxa no mou la plantilla de lloc
+      const mateixa = ara.view === abans.view && (ara.view === 'squad' || ara.view === 'compare');
+      abans = ara;
+      setRoute(ara);
       setMenuOpen(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!mateixa) window.scrollTo({ top: 0, behavior: 'smooth' });
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -138,7 +168,7 @@ export default function App() {
     { id: 'pissarra',      icon: '🎬', label: 'Tàctica'       },
   ];
 
-  const activeNavId = isMatch ? 'dashboard' : (typeof view === 'string' ? view : 'dashboard');
+  const activeNavId = isMatch ? 'dashboard' : view === 'compare' ? 'squad' : (typeof view === 'string' ? view : 'dashboard');
 
   // Al mòbil, lliscar el dit d'un costat a l'altre canvia de pantalla com a una app.
   // No a la pissarra ni als partits, ni si el dit comença damunt d'alguna cosa que ja llisca
@@ -184,7 +214,7 @@ export default function App() {
     </Suspense>
   );
 
-  if (loading) return <LoadingScreen onDone={() => setLoading(false)} />;
+  if (loading) return <LoadingScreen onDone={introDone} />;
 
   return (
     <div className="min-h-screen text-[#E2E8F0] font-sans pb-24 md:pb-8">
@@ -217,7 +247,7 @@ export default function App() {
               <div className="text-base font-black tracking-widest text-[#E5C07B] uppercase leading-none">
                 {DATABASE.teamName}
               </div>
-              <div className="text-[10px] text-gray-600 tracking-wider">
+              <div className="text-[11px] text-gray-600 tracking-wider">
                 {getSeason(season)?.legacy ? `${getSeason(season).label} · ${getSeason(season).period}` : 'Actual'}
               </div>
             </div>
@@ -263,13 +293,15 @@ export default function App() {
               <AdminPanel onClose={() => setShowAdmin(false)}/>
             </Suspense>
           )}
+          <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center text-sm text-gray-500">Carregant…</div>}>
           {!getSeason(season)?.legacy && (
             // La clau canvia amb la pantalla: el fos d'entrada es torna a fer a cada navegació
             <div key={[route.view, route.matchId, route.tacticTab, route.drillId, route.rival].join('|')}
               className={`animate-page${swipeDir ? ' animate-page-' + swipeDir : ''}`}
               onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
               {view === 'dashboard'     && <GlobalDashboard onSelectMatch={handleSelectMatch} />}
-              {view === 'squad'         && <Squad />}
+              {view === 'squad'         && <Squad openPlayer={route.player} />}
+              {view === 'compare'       && <Compare a={route.a} b={route.b} />}
               {view === 'clasificacion' && <Clasificacion />}
               {view === 'calendari'     && <Calendari />}
               {view === 'rivals'        && <Rivals slug={route.rival} />}
@@ -281,6 +313,7 @@ export default function App() {
             </div>
           )}
           {getSeason(season)?.legacy && <Split1Dashboard />}
+          </Suspense>
         </SeasonProvider>
       </main>
 
@@ -291,7 +324,7 @@ export default function App() {
           <span className="text-gray-600 text-xs font-bold tracking-widest uppercase">{DATABASE.teamName}</span>
         </div>
         <p className="text-gray-700 text-xs">Estadístiques internes · No oficial</p>
-        <p className="text-gray-700 text-[10px] mt-1">
+        <p className="text-gray-700 text-[11px] mt-1">
           Patrocinat per <span className="text-[#E5C07B]/50 font-bold">Cal Sendra</span>
         </p>
       </footer>
@@ -305,7 +338,7 @@ export default function App() {
                 className={`flex-1 flex flex-col items-center justify-center gap-0.5 transition-all ${
                   activeNavId === n.id ? 'text-[#E5C07B]' : 'text-gray-600 hover:text-gray-300'}`}>
                 <span className="text-lg leading-none">{n.icon}</span>
-                <span className="text-[9px] font-semibold leading-none tracking-wide">
+                <span className="text-[10px] font-semibold leading-none tracking-wide">
                   {n.label.split(' ')[0]}
                 </span>
                 {activeNavId === n.id && (

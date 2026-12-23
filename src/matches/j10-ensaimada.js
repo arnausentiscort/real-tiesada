@@ -7,7 +7,7 @@ export default {
   result: "1 - 7",
   date: "11 Mai 2026",
   youtubeId: "tIGjnqzBW5U",
-  vimeoId: "1191708697",
+  vimeoId: null,
   idealMinutesPerPlayer: 20.0,
   savesManual: { "Pau Ibañez": 7, "Ivan Mico": 3 },
   shots: {
