@@ -213,6 +213,9 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
   });
+  // Al mòbil, el que es toca queda sempre sota el vídeo
+  const costat = useRef(null), banc = useRef(null);
+  useEffect(() => { if (window.innerWidth < 1024) costat.current?.closest('main')?.scrollTo({ top: 0 }); }, [!a, open]);
   const plus = () => begin({ t: last.t, step: 'plus', plus: last.plus });
 
   // ── Què toca fer ara ──
@@ -269,14 +272,14 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
       </div>
 
       {/* Qui i què */}
-      <aside className="order-2 lg:min-h-0 lg:overflow-y-auto lg:border-l border-ratlla px-3 lg:px-5 py-3 lg:py-4 bg-ink-900">
+      <aside ref={costat} className="order-2 lg:min-h-0 lg:overflow-y-auto lg:border-l border-ratlla px-3 lg:px-5 py-3 lg:py-4 bg-ink-900">
         {open ? <Editor key={`${open.kind}${open.ref.time}`} item={open} match={match} roster={roster} fieldN={fieldN} format={format} now={now}
             onSave={(fn, text) => { edit(fn, text); setOpen(null); setLast({ text: `Desat: ${text}`, t: open.t, gone: true }); }}
             onDelete={() => { edit(removeItem(open), 'Esborrar'); setLast({ text: `Esborrat: ${open.text}`, t: open.t, gone: true }); setOpen(null); }} onClose={() => setOpen(null)}/>
           : !hasLineup ? <Titulars roster={available} fieldN={fieldN} suggested={suggested} onSave={(l, time) => { edit(m => ({ ...m, subs: [...(m.subs || []), { time, ...l, _isBreak: false }].sort(bySec) }), 'Alineació inicial'); setLast({ text: 'Titulars desats', t: time, gone: true }); }}/>
-          : <div className="space-y-4">
+          : <div className="space-y-2 lg:space-y-4">
             {/* La línia que ho diu tot: què passa ara o què s'acaba de desar */}
-            <div className="min-h-[52px] flex items-center gap-2" aria-live="polite">
+            <div className="min-h-[44px] lg:min-h-[52px] flex items-center gap-2" aria-live="polite">
               {a ? <>
                 <span className="font-display font-bold text-2xl tabular-nums text-gold leading-none">{a.t}</span>
                 <span className="flex-1 text-lg font-semibold leading-tight">{guia}</span>
@@ -305,8 +308,8 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
               {a?.step === 'targeta' && <div className="flex gap-2"><Btn className="flex-1" k="1" onClick={() => commit({ ...a, opt: 'yellow' })}>Groga</Btn><Btn tone="bad" className="flex-1" k="2" onClick={() => commit({ ...a, opt: 'red' })}>Vermella</Btn></div>}
 
               {lu ? <div className="space-y-1.5">
-                <div className="grid grid-cols-2 gap-1.5">{field.map(n => tile(n))}</div>
-                <div className="flex flex-wrap gap-1.5 min-h-[52px]">
+                <div className="grid grid-cols-3 lg:grid-cols-2 gap-1.5">{field.map(n => tile(n))}</div>
+                <div className="flex flex-wrap gap-1.5 min-h-[46px] lg:min-h-[52px]">
                   {gk && tile(gk)}
                   {!a && last && !last.gone && <>
                     {last.plus && <Btn k="V" className="min-h-[52px]" onClick={plus}>{last.plus.label}</Btn>}
@@ -314,7 +317,7 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
                     {(last.players?.length > 0 || last.goal) && <Btn tone="bare" className="min-h-[52px] px-3" onClick={() => act('moment', null, true)}>Explicar-ho</Btn>}
                   </>}
                 </div>
-                <div className="grid grid-cols-3 gap-1.5 pt-1.5">{bench.map(n => tile(n, true))}</div>
+                <div ref={banc} className="flex overflow-x-auto no-scrollbar -mx-3 px-3 lg:mx-0 lg:px-0 lg:grid lg:grid-cols-3 gap-1.5 lg:pt-1.5 [&>*]:shrink-0">{bench.map(n => tile(n, true))}</div>
               </div> : <div className="space-y-2">
                 <p className="text-[15px] text-garnet-clar">En aquest minut no hi ha ningú al camp: surten tots.</p>
                 <div className="grid grid-cols-3 gap-1.5">{available.map(p => tile(p.name, true))}</div>
@@ -325,12 +328,12 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
                   <p className="text-sm text-pols mb-1.5 flex justify-between"><span>{g.nom}</span>{g.nom === 'Defensa' && <button type="button" className="hover:text-crema underline underline-offset-4 -my-3 py-3" onClick={() => setGuide(x => !x)}>{guide ? 'Amagar' : 'Com es decideix?'}</button>}
                     {g.nom === 'Partit' && !a?.p && <button type="button" className="hover:text-crema font-semibold text-sorra -my-3 py-3" onClick={() => act('final')}>Final del partit <Kbd>F</Kbd></button>}</p>
                   {g.nom === 'Defensa' && guide && <ol className="text-[15px] text-sorra space-y-1.5 mb-3 list-decimal pl-5">{DEFENSE_GUIDE.map(x => <li key={x}>{x}</li>)}</ol>}
-                  <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-1.5">
+                  <div className="grid grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-1.5">
                     {g.accions.map(b => {
                       const on = a?.kind === b.id && (!a.opt || a.opt === b.opt) && (b.opt ? a.step === b.id || a.opt : true);
                       const off = a?.p && b.id === 'golC';
                       return <button key={b.label} type="button" title={b.title} disabled={off} onClick={() => act(b.id, b.opt)}
-                        className={`min-h-[46px] px-2.5 rounded-lg flex items-center justify-between gap-1 text-left text-[15px] lg:text-[14px] leading-tight font-semibold transition-colors active:scale-[0.98] disabled:opacity-25 ${on ? 'bg-gold text-ink-950' : `bg-ink-850 hover:bg-ink-700 ${b.tone || 'text-crema'}`}`}>
+                        className={`min-h-[46px] px-1.5 lg:px-2.5 rounded-lg flex items-center justify-center lg:justify-between gap-1 text-center lg:text-left text-[14px] leading-tight font-semibold transition-colors active:scale-[0.98] disabled:opacity-25 ${on ? 'bg-gold text-ink-950' : `bg-ink-850 hover:bg-ink-700 ${b.tone || 'text-crema'}`}`}>
                         {b.label}<Kbd>{(b.k || (a?.p ? b.key2 : '') || '').toUpperCase()}</Kbd></button>;
                     })}
                   </div>

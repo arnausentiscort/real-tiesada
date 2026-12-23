@@ -398,7 +398,7 @@ export function completeness(m, seasonId) {
     { id: 'canvis',   label: 'Canvis',   ok: !c.canvis ? !!m._extra?.fieldMinutes : subs.some(s => s._isBreak) ? true : 'mig', n: c.canvis,
       falta: c.canvis ? 'el final' : 'els canvis' },
     { id: 'gols',     label: 'Gols',     ok: !quadra ? (c.gols ? 'mig' : false) : pend ? 'mig' : true, n: c.gols,
-      falta: !quadra ? 'gols' : `situar ${pend} gols` },
+      falta: !quadra ? 'gols' : `situar ${pend} ${pend === 1 ? 'gol' : 'gols'}` },
     { id: 'xuts',     label: 'Xuts',     ok: c.xuts > 0, n: c.xuts, falta: 'els xuts' },
     { id: 'passes',   label: 'Passis',   ok: c.passes > 0, n: c.passes, falta: 'els passis clau' },
     ...(seasonId === 's3' ? [{ id: 'defensa', label: 'Defensa', ok: c.defensa > 0, n: c.defensa, falta: 'la defensa' }] : []),
@@ -407,6 +407,11 @@ export function completeness(m, seasonId) {
   ];
   return { parts, falten: parts.filter(p => p.ok !== true) };
 }
+
+export const faltaText = (l) => {
+  const t = l.map(f => f.falta);
+  return { verb: t.length === 1 && /^(el|la|situar) /.test(t[0]) ? 'Falta' : 'Falten', llista: t.length > 1 ? `${t.slice(0, -1).join(', ')} i ${t.at(-1)}` : t[0] || '' };
+};
 
 // El que canvia respecte del que hi ha publicat; `perd` avisa si se n'ha tret res
 const LABELS = { canvis: ['canvi', 'canvis'], gols: ['gol', 'gols'], xuts: ['xut', 'xuts'], passes: ['passi clau', 'passis clau'], regats: ['regat', 'regats'],

@@ -1,11 +1,10 @@
 // La llista: de cada partit, què hi ha i què falta
 import React from 'react';
 import { Check, Minus, Plus, ChevronRight } from 'lucide-react';
-import { completeness, matchToForm } from './model.js';
+import { completeness, faltaText, matchToForm } from './model.js';
 import { readDraft } from './usePartit.js';
 import { Btn } from './kit.jsx';
 
-const llista = (l) => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} i ${l[l.length - 1]}`;
 const fa = (at) => { const m = Math.round((Date.now() - at) / 60000); return m < 1 ? 'ara mateix' : m < 60 ? `fa ${m} min` : m < 1440 ? `fa ${Math.round(m / 60)} h` : `fa ${Math.round(m / 1440)} dies`; };
 const Marca = ({ ok }) => ok === true ? <Check className="w-[18px] h-[18px] text-gold" strokeWidth={2.5}/> : ok === 'mig' ? <span className="w-2.5 h-2.5 rounded-full border-2 border-gold"/> : <Minus className="w-4 h-4 text-ink-600"/>;
 
@@ -27,7 +26,7 @@ export default function Partits({ db, season, published, onOpen, onNew, pendingC
           <p className={`font-display font-extrabold text-7xl lg:text-8xl leading-[0.8] tabular-nums whitespace-nowrap ${col(main.result)}`}>{main.result.replace(/\s*-\s*/, '–')}</p>
           <div>
             <h2 className="font-display font-bold text-3xl lg:text-4xl leading-none">{main.m.opponent}</h2>
-            <p className="text-sorra mt-2 text-[17px] leading-snug max-w-[52ch]">{main.m.jornada}, {main.m.date}. {main.falten.length ? <>Falten <span className="text-crema">{llista(main.falten.map(f => f.falta))}</span>.</> : 'No hi falta res.'}
+            <p className="text-sorra mt-2 text-[17px] leading-snug max-w-[52ch]">{main.m.jornada}, {main.m.date}. {main.falten.length ? <>{faltaText(main.falten).verb} <span className="text-crema">{faltaText(main.falten).llista}</span>.</> : 'No hi falta res.'}
               {main.draft && <span className="text-gold"> Tens canvis sense pujar, de {fa(main.draft.at)}.</span>}</p>
           </div>
           <Btn tone="gold" className="min-h-[52px] px-6 text-[17px] w-full md:w-auto" onClick={() => onOpen(main.m)}>{main.draft ? 'Continuar' : 'Apuntar el partit'}</Btn>
@@ -50,7 +49,7 @@ export default function Partits({ db, season, published, onOpen, onNew, pendingC
               <span className="min-w-0 pr-3">
                 <span className="block font-semibold text-[17px] truncate">{r.m.opponent}</span>
                 {r.draft ? <span className="block text-sm text-gold">Sense pujar, {fa(r.draft.at)}</span>
-                  : <span className="lg:hidden block text-sm text-pols truncate">{r.falten.length ? `Falten ${llista(r.falten.map(f => f.falta))}` : 'Complet'}</span>}
+                  : <span className="lg:hidden block text-sm text-pols truncate">{r.falten.length ? `${faltaText(r.falten).verb} ${faltaText(r.falten).llista}` : 'Complet'}</span>}
               </span>
               {r.parts.map(p => <span key={p.id} title={`${p.label}: ${p.ok === true ? (p.n ?? 'hi és') : `falta ${p.falta}`}`} className="hidden lg:flex justify-center"><Marca ok={p.ok}/></span>)}
               <ChevronRight className="w-5 h-5 text-pols"/>

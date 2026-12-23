@@ -60,8 +60,8 @@ export default function Registre({ items, current, onSeek, onEdit, onDelete }) {
             <li key={i} className={`flex items-center border-b border-ratlla ${it.ref === current ? 'bg-ink-800' : 'hover:bg-ink-850'}`}>
               <button type="button" onClick={() => onSeek(it)} aria-label={`Anar al ${it.t}`}
                 className={`w-14 min-h-[44px] shrink-0 text-left pl-1 font-display font-semibold text-lg tabular-nums ${it.pending ? 'text-pols' : 'text-gold'}`}>{it.pending ? `~${parseInt(it.t, 10)}'` : normTime(it.t) || it.t}</button>
-              <button type="button" onClick={() => onEdit(it)} className="flex-1 min-w-0 min-h-[44px] py-2 flex items-start gap-2.5 text-left">
-                <Icon className={`w-[18px] h-[18px] mt-0.5 shrink-0 ${col}`} strokeWidth={2}/>
+              <button type="button" onClick={() => onEdit(it)} className="flex-1 min-w-0 min-h-[44px] py-2 flex items-center gap-2.5 text-left">
+                <Icon className={`w-[18px] h-[18px] shrink-0 ${col}`} strokeWidth={2}/>
                 <span className="text-[15px] leading-snug min-w-0">
                   <span className="line-clamp-2">{it.text}</span>
                   {isPending(it.ref) && it.pending && <span className="text-pols text-sm">Falta el segon exacte</span>}

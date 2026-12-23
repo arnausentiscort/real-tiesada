@@ -49,9 +49,9 @@ export function Tile({ name, num, k, state, onClick, disabled, compact }) {
   }[state] || 'bg-ink-800 text-crema hover:bg-ink-700';
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-pressed={state === 'sel' || state === 'from'}
-      className={`${compact ? 'min-h-[44px] px-3' : 'min-h-[52px] px-3'} rounded-lg flex items-center gap-2 text-left transition-colors active:scale-[0.98] disabled:opacity-30 ${cls}`}>
+      className={`${compact ? 'min-h-[44px] px-3' : 'min-h-[46px] px-2.5 lg:min-h-[52px] lg:px-3'} rounded-lg flex items-center gap-2 text-left transition-colors active:scale-[0.98] disabled:opacity-30 ${cls}`}>
       {k != null && <Kbd className="w-3">{k}</Kbd>}
-      <span className={`font-display font-bold uppercase leading-none truncate flex-1 ${compact ? 'text-lg' : 'text-xl'}`}>{name}</span>
+      <span className={`font-display font-bold uppercase leading-none truncate flex-1 ${compact ? 'text-lg' : 'text-lg lg:text-xl'}`}>{name}</span>
       {num != null && <span className="font-display font-semibold text-base opacity-50 tabular-nums">{num}</span>}
     </button>
   );

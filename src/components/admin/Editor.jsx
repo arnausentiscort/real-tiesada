@@ -17,8 +17,13 @@ export const TITLE = { gol: 'Gol a favor', golC: 'Gol en contra', xut: 'Xut', pa
 export function Alineacio({ value, onChange, roster, fieldN, prev }) {
   const { goalkeeper, onPitch } = value;
   const full = onPitch.length >= fieldN;
-  const toggle = (n) => onPitch.includes(n) ? onChange({ goalkeeper, onPitch: onPitch.filter(x => x !== n) })
-    : !full && onChange({ goalkeeper, onPitch: [...onPitch, n] });
+  const [entra, setEntra] = useState(null); // amb el camp ple: primer qui entra, després qui surt
+  const toggle = (n) => {
+    if (entra && onPitch.includes(n)) { onChange({ goalkeeper, onPitch: onPitch.map(x => (x === n ? entra : x)) }); return setEntra(null); }
+    if (onPitch.includes(n)) return onChange({ goalkeeper, onPitch: onPitch.filter(x => x !== n) });
+    if (full) return setEntra(entra === n ? null : n);
+    onChange({ goalkeeper, onPitch: [...onPitch, n] });
+  };
   const setGk = (n) => onChange({ goalkeeper: n, onPitch: onPitch.filter(x => x !== n) });
   const inn = prev ? onPitch.filter(n => !prev.onPitch.includes(n)) : [], out = prev ? prev.onPitch.filter(n => !onPitch.includes(n)) : [];
   const sn = (n) => roster.find(p => p.name === n)?.shirtName || n;
@@ -31,11 +36,11 @@ export function Alineacio({ value, onChange, roster, fieldN, prev }) {
         </select>
       </Field>
       <div>
-        <p className="text-sm text-sorra mb-1.5">Al camp <span className={onPitch.length === fieldN ? 'text-gold' : 'text-garnet-clar font-semibold'}>{onPitch.length} de {fieldN}</span>{full && <span className="text-pols"> · toca'n un per treure'l</span>}</p>
+        <p className="text-sm text-sorra mb-1.5">Al camp <span className={onPitch.length === fieldN ? 'text-gold' : 'text-garnet-clar font-semibold'}>{onPitch.length} de {fieldN}</span>{full && <span className={entra ? 'text-blau' : 'text-pols'}> · {entra ? `entra ${sn(entra)}: toca qui surt` : 'per canviar-ne un, toca el que entra'}</span>}</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-1.5">
           {roster.filter(p => p.name !== goalkeeper).map(p => (
             <Tile key={p.name} compact name={p.shirtName} num={p.number} onClick={() => toggle(p.name)}
-              state={onPitch.includes(p.name) ? 'sel' : 'dim'} disabled={full && !onPitch.includes(p.name)}/>
+              state={onPitch.includes(p.name) ? 'sel' : entra === p.name ? 'from' : 'dim'}/>
           ))}
         </div>
       </div>
