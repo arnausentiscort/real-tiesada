@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "prova": "vite --mode prova --port 5199 --strictPort --open",
     "deploy": "npm run build && gh-pages -d dist",
     "importar": "node scripts/importar-partit.mjs",
     "rivals": "node scripts/rivals.mjs",

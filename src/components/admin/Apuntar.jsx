@@ -237,10 +237,10 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
   const sc = scoreOf(match);
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(400px,460px)] lg:h-full lg:min-h-0">
+    <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(400px,460px)] lg:h-full lg:min-h-0">
       {/* Vídeo, rellotge i registre */}
       <div className="lg:min-h-0 lg:overflow-y-auto contents lg:block">
-        <div className="sticky top-14 z-20 bg-ink-900 lg:static order-1">
+        <div className="sticky top-0 z-20 bg-ink-900 lg:static order-1">
           {ytId && <div ref={wrap} className="w-full aspect-video max-h-[62vh] bg-black [&>*]:w-full [&>*]:h-full"/>}
           <div className="px-3 lg:px-5 flex items-center gap-1 h-14 border-b border-ratlla lg:border-0">
             <IconBtn label="5 segons enrere" onClick={() => R.seek(-5)}><Rewind className="w-5 h-5"/></IconBtn>
