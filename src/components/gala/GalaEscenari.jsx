@@ -16,6 +16,7 @@ import { clipFor, matchById } from '../../gala/clips.js';
 import { player } from '../../gala/stats.js';
 import Confetti from '../Confetti.jsx';
 import ClipPlayer from './ClipPlayer.jsx';
+import { Ratlles } from '../ui.jsx';
 import PlayerRecap from './PlayerRecap.jsx';
 
 const STEP_KEY = 'rt:gala:stage_step';
@@ -469,9 +470,10 @@ export default function GalaEscenari() {
         }
       `}</style>
 
+      <Ratlles className={`absolute inset-x-0 bottom-0 h-[60%] [--w:6.25vw] transition-opacity duration-700 motion-reduce:transition-none ${['cover', 'envelope', 'winner'].includes(currentStep?.type) ? 'opacity-60' : 'opacity-20'}`}/>
       <Confetti active={currentStep?.type === 'winner'} />
 
-      <div key={stepIndex} className="w-full max-w-7xl mx-auto stage-enter motion-reduce:animate-none">
+      <div key={stepIndex} className="relative w-full max-w-7xl mx-auto stage-enter motion-reduce:animate-none">
         {currentStep?.type === 'cover' && (
           <div className="text-center py-12 stage-zoom motion-reduce:animate-none">
             <img
@@ -483,7 +485,7 @@ export default function GalaEscenari() {
               Gala del <span className="text-gold">{GALA.title}</span>
             </h1>
             <p className="mt-6 text-2xl sm:text-3xl text-white/65">
-              Real Tiesada · Split 3
+              Real Tiesada, Split 3
             </p>
           </div>
         )}
@@ -493,7 +495,7 @@ export default function GalaEscenari() {
             <p className="text-xl text-white/50">
               Premi {currentStep.awardIndex + 1} de {AWARDS.length}
             </p>
-            <h2 className="mt-4 text-5xl sm:text-6xl font-semibold text-white">
+            <h2 className="mt-4 text-6xl sm:text-8xl font-display font-extrabold leading-none text-white">
               {currentStep.award.name}
             </h2>
             <p className="mt-8 text-3xl text-gold">Premi desert</p>
@@ -505,7 +507,7 @@ export default function GalaEscenari() {
             <p className="text-xl sm:text-2xl text-gold">
               Premi {currentStep.awardIndex + 1} de {AWARDS.length}
             </p>
-            <h2 className="mt-5 text-5xl sm:text-7xl font-semibold text-white leading-tight">
+            <h2 className="mt-5 text-6xl sm:text-[9rem] font-display font-extrabold leading-none text-white">
               {currentStep.award.name}
             </h2>
             <p className="mt-5 text-2xl sm:text-3xl text-white/65 max-w-3xl mx-auto">
@@ -526,7 +528,7 @@ export default function GalaEscenari() {
         {currentStep?.type === 'finalists_summary' && (
           <div className="text-center">
             <p className="text-xl text-gold">{currentStep.award.name}</p>
-            <h2 className="mt-3 text-4xl sm:text-5xl font-semibold text-white">
+            <h2 className="mt-3 text-5xl sm:text-7xl font-display font-extrabold leading-none text-white">
               Els finalistes
             </h2>
             <div className="mt-14 flex flex-wrap items-center justify-center gap-10 sm:gap-14">
@@ -570,12 +572,12 @@ export default function GalaEscenari() {
                   Finalista {currentStep.idx + 1} de {currentStep.total}
                 </span>
               </div>
-              <ClipPlayer clip={clip} autoplay muted className="max-w-[110vh] mx-auto" />
-              <h2 className="mt-6 text-3xl sm:text-4xl font-semibold text-white">
+              <ClipPlayer clip={clip} autoplay muted className="max-w-[92vh] mx-auto" />
+              <h2 className="mt-3 text-4xl sm:text-6xl font-display font-extrabold leading-none text-white">
                 {c.title}
               </h2>
               <p className="mt-2 text-xl text-white/60">
-                {[match?.jornada, match?.opponent, c.time].filter(Boolean).join(' · ')}
+                {[match?.jornada, match?.opponent, c.time].filter(Boolean).join(', ')}
               </p>
             </div>
           );
@@ -584,7 +586,7 @@ export default function GalaEscenari() {
         {currentStep?.type === 'envelope' && (
           <div className="text-center py-8">
             <p className="text-2xl text-gold">{currentStep.award.name}</p>
-            <h2 className="mt-3 text-4xl sm:text-6xl font-semibold text-white">
+            <h2 className="mt-3 text-5xl sm:text-8xl font-display font-extrabold leading-none text-white">
               I el guanyador és…
             </h2>
             <div className="my-12">
@@ -620,7 +622,7 @@ export default function GalaEscenari() {
                   )}
 
                   {isPlay ? (
-                    <div className="mt-8 space-y-8 max-w-5xl mx-auto">
+                    <div className="mt-5 space-y-8 max-w-5xl mx-auto">
                       {winners.map((playId) => {
                         const c = currentStep.award.candidates.find((x) => x.id === playId);
                         if (!c) return null;
@@ -628,8 +630,8 @@ export default function GalaEscenari() {
                         const match = matchById(c.match);
                         return (
                           <div key={playId}>
-                            <ClipPlayer clip={clip} autoplay muted className="max-w-[110vh] mx-auto" />
-                            <h2 className="mt-6 text-4xl sm:text-5xl font-semibold text-white">
+                            <ClipPlayer clip={clip} autoplay muted className="max-w-[92vh] mx-auto" />
+                            <h2 className="mt-3 text-5xl sm:text-7xl font-display font-extrabold leading-none text-white">
                               {c.title}
                             </h2>
                             <p className="mt-2 text-xl text-white/65">
@@ -640,7 +642,7 @@ export default function GalaEscenari() {
                                 c.time,
                               ]
                                 .filter(Boolean)
-                                .join(' · ')}
+                                .join(', ')}
                             </p>
                           </div>
                         );
@@ -658,7 +660,7 @@ export default function GalaEscenari() {
                                 : 'w-56 h-56 sm:w-64 sm:h-64 text-6xl'
                             }
                           />
-                          <h2 className="mt-8 text-5xl sm:text-7xl font-semibold text-white">
+                          <h2 className="mt-8 text-6xl sm:text-[9rem] font-display font-extrabold leading-none text-white">
                             {name}
                           </h2>
                         </div>
@@ -676,13 +678,13 @@ export default function GalaEscenari() {
             <div className="text-center mb-10">
               <div className="inline-flex items-center gap-3 text-gold">
                 <Trophy className="w-8 h-8" />
-                <h2 className="text-4xl sm:text-5xl font-semibold text-white">
-                  Palmarès · {GALA.title}
+                <h2 className="text-5xl sm:text-7xl font-display font-extrabold leading-none text-white">
+                  Palmarès del {GALA.title}
                 </h2>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10">
               {AWARDS.map((a, idx) => {
                 const ws = winnersMap[a.id] || [];
                 const isPlay = a.kind === 'play';
@@ -691,7 +693,7 @@ export default function GalaEscenari() {
                   <div
                     key={a.id}
                     style={{ animationDelay: `${idx * 90}ms` }}
-                    className="stage-enter motion-reduce:animate-none rounded-2xl bg-ink-800 p-5 flex items-center gap-4"
+                    className="stage-enter motion-reduce:animate-none border-t border-ratlla py-4 flex items-center gap-4"
                   >
                     {ws.length === 0 ? (
                       <div className="min-w-0">
@@ -706,7 +708,7 @@ export default function GalaEscenari() {
                           if (!c) return null;
                           return (
                             <div key={id} className="mt-1">
-                              <p className="text-lg font-semibold text-white truncate">
+                              <p className="font-display font-bold text-2xl leading-tight text-white">
                                 {c.title}
                               </p>
                               {c.players?.length > 0 && (
@@ -723,8 +725,8 @@ export default function GalaEscenari() {
                         <StageAvatar name={ws[0]} sizeClass="w-14 h-14 text-lg shrink-0" />
                         <div className="min-w-0">
                           <p className="text-sm text-gold">{a.name}</p>
-                          <p className="mt-1 text-xl font-semibold text-white truncate">
-                            {ws.join(' · ')}
+                          <p className="mt-1 font-display font-bold text-3xl leading-tight text-white">
+                            {ws.join(', ')}
                           </p>
                         </div>
                       </>

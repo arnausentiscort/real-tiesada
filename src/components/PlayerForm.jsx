@@ -22,7 +22,7 @@ export default function PlayerForm({ player, db, format, color = '#E5C07B', max,
   const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
   return (
     <FormChart rows={rows} max={isGK ? 100 : max} height={compact ? 90 : 130} refValue={mean}
-      refLabel={isGK ? `La seva mitjana: ${Math.round(mean)} % d'aturades` : `La seva mitjana: ${mean.toFixed(1).replace('.', ',')}`}
+      refLabel={isGK ? `la seva mitjana: ${Math.round(mean)} % d'aturades` : `la seva mitjana: ${mean.toFixed(1).replace('.', ',')}`}
       ariaLabel={`Forma de ${player.shirtName || player.name} per jornada`}
       detail={r => formDetail(r, isGK)} onOpen={compact ? undefined : m => goTo('/partit/' + encodeURIComponent(m.id))}/>
   );

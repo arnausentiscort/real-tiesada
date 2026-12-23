@@ -161,7 +161,7 @@ export default function PlayerRecap({ name, pool = VOTERS, compact = false }) {
         <div className="flex flex-col sm:flex-row items-center gap-6">
           <PlayerPhoto p={p} sizeClass="w-32 h-32 sm:w-40 sm:h-40 text-4xl shrink-0" />
           <div>
-            <h2 className="text-4xl sm:text-5xl font-semibold text-white leading-tight">
+            <h2 className="text-4xl sm:text-7xl font-display font-extrabold text-white leading-none">
               {p.name}
             </h2>
             <p className="mt-2 text-lg text-white/65">
@@ -171,7 +171,7 @@ export default function PlayerRecap({ name, pool = VOTERS, compact = false }) {
                 p.position,
               ]
                 .filter(Boolean)
-                .join(' · ')}
+                .join(', ')}
             </p>
           </div>
         </div>
@@ -179,7 +179,7 @@ export default function PlayerRecap({ name, pool = VOTERS, compact = false }) {
         <div className="mt-10 w-full flex flex-wrap justify-center lg:justify-start gap-8">
           {statItems.map((s) => (
             <div key={s.label}>
-              <p className="text-4xl sm:text-5xl font-semibold text-gold tabular-nums">
+              <p className="font-display font-black text-6xl sm:text-7xl leading-none text-gold tabular-nums">
                 {s.value}
               </p>
               <p className="mt-1 text-sm text-white/60">{s.label}</p>

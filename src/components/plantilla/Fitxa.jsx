@@ -56,7 +56,7 @@ export default function Fitxa({ player: p, stats, db, format }) {
         <div className="grid md:grid-cols-2 gap-x-14 gap-y-12">
           <section><H2>Amb ell al camp</H2><dl>{[
             ['Gols a favor', n(stats.goalsFor)], ['Gols en contra', n(stats.goalsAgainst)],
-            !gk && camp > 0 && ['Gols per 50 minuts', coma((n(stats.topScorers) / n(stats.totalMinutes)) * 3000)],
+            !gk && camp > 0 && n(stats.topScorers) > 0 && ['Gols per 50 minuts', coma((n(stats.topScorers) / n(stats.totalMinutes)) * 3000)],
             !gk && camp > 0 && ['En contra cada 20 minuts', coma(n(stats.goalsAgainst) / (camp / 1200))],
             gk && porter > 0 && ['Aturades per 50 minuts', coma((n(stats.saves) / porter) * 3000)],
             !gk && porter > 0 && ['Minuts de porter', `${min(porter)}'`],
@@ -90,16 +90,18 @@ function Moment({ m, time, titol, children, url, foto }) {
 function Jornades({ p, db, format }) {
   const J = useMemo(() => jornades(db, p.name, format), [db, p.name, format]), max = Math.max(1, ...J.map(r => r.camp + r.gk));
   if (!J.some(r => r.camp + r.gk)) return null;
+  const cols = [['Gols', 'gols'], ['Ass.', 'ass'], ['Xuts', 'xuts']].filter(([, k]) => J.some(r => r[k] > 0));
+  const grid = { gridTemplateColumns: `2.75rem minmax(0,1fr) 2.75rem${' 2.5rem'.repeat(cols.length)}` };
   return (
     <section><H2>Jornada a jornada</H2>
       <div role="table" className="tabular-nums">
-        <div role="row" className="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem_2.5rem_2.5rem_2.5rem] gap-2 text-sm text-pols pb-1">{['', 'Minuts', '', 'Gols', 'Ass.', 'Xuts'].map((h, i) => <span key={i} role="columnheader" className={i > 1 ? 'text-right' : ''}>{h}</span>)}</div>
+        <div role="row" style={grid} className="grid gap-2 text-sm text-pols pb-1">{['', 'Minuts', '', ...cols.map(c => c[0])].map((h, i) => <span key={i} role="columnheader" className={i > 1 ? 'text-right' : ''}>{h}</span>)}</div>
         {[...J].reverse().map(r => { const s = r.camp + r.gk; return (
-          <button key={r.match.id} type="button" role="row" onClick={() => goTo('/partit/' + encodeURIComponent(r.match.id))} className="w-full min-h-[48px] grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem_2.5rem_2.5rem_2.5rem] gap-2 items-center border-t border-ratlla text-left hover:bg-ink-850">
+          <button key={r.match.id} type="button" role="row" onClick={() => goTo('/partit/' + encodeURIComponent(r.match.id))} style={grid} className="w-full min-h-[48px] grid gap-2 items-center border-t border-ratlla text-left hover:bg-ink-850">
             <span className="text-sorra">J{jn(r.match)}</span>
             {s ? <span className="flex h-2 rounded-full overflow-hidden bg-ink-800"><i className="bg-gold" style={{ width: `${(r.camp / max) * 100}%` }}/><i className="bg-blau" style={{ width: `${(r.gk / max) * 100}%` }}/></span> : <span className="text-pols">{r.sense ? 'Minuts per apuntar' : 'No va jugar'}</span>}
             <span className="text-right">{s ? `${min(s)}'` : ''}</span>
-            {[r.gols, r.ass, r.xuts].map((v, i) => <b key={i} className={`text-right font-display text-xl ${v ? '' : 'text-ink-600'}`}>{s ? v : ''}</b>)}</button>); })}
+            {cols.map(([, k]) => r[k]).map((v, i) => <b key={i} className={`text-right font-display text-xl ${v ? '' : 'text-ink-600'}`}>{s ? v : ''}</b>)}</button>); })}
       </div>
       {J.some(r => r.gk) && J.some(r => r.camp) && <p className="text-pols mt-3 flex gap-4"><span className="flex items-center gap-2"><i className="w-3 h-3 rounded-sm bg-gold"/>Camp</span><span className="flex items-center gap-2"><i className="w-3 h-3 rounded-sm bg-blau"/>Porteria</span></p>}
     </section>

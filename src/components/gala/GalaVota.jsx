@@ -114,7 +114,7 @@ function PlayCandidateCard({ candidate, rank, onToggle, disabled }) {
       <div className="mt-3 flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-base font-medium text-white leading-snug">{candidate.title}</p>
-          <p className="mt-0.5 text-sm text-white/55">{metaParts.join(' · ')}</p>
+          <p className="mt-0.5 text-sm text-white/55">{metaParts.join(', ')}</p>
         </div>
 
         <button

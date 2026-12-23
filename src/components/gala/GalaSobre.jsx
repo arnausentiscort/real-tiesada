@@ -266,7 +266,7 @@ export default function GalaSobre() {
 
                 return (
                   <div key={award.id} className="rounded-2xl bg-ink-800 p-5">
-                    <h2 className="text-xl font-semibold text-white">{award.name}</h2>
+                    <h2 className="text-3xl font-display font-extrabold text-white">{award.name}</h2>
                     <p className="mt-1 text-sm text-white/55">{award.desc}</p>
 
                     {!isRevealed ? (
