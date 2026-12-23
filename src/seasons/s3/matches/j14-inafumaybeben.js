@@ -7,7 +7,7 @@ export default {
   opponent: "Inafumaybeben",
   result: "3 - 14",
   date: "22 Des 2026",
-  youtubeId: null,
+  youtubeId: "HtVHCYajp9w",
   vimeoId: null,
   idealMinutesPerPlayer: 26,
   guestPlayers: ["Albert Jorda"],
