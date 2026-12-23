@@ -12,10 +12,18 @@ export default {
         carbon: '#121212',
         surface: '#1E1E1E',
         gold: '#E5C07B',
-        garnet: '#C0392B',
+        garnet: { DEFAULT: '#C0392B', clar: '#F08372' },
+        // Negre càlid de l'escut, no gris: les superfícies pugen de to, no de vora
+        ink: { 950: '#0D0B0B', 900: '#131010', 850: '#1A1616', 800: '#231D1C', 700: '#302827', 600: '#403634' },
+        crema: '#F4EDE3',
+        sorra: '#B5AB9F',
+        pols: '#91877D',
+        blau: '#8FB8DE',
+        ratlla: 'rgba(244,237,227,0.10)',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['"Sofia Sans"', 'system-ui', 'sans-serif'],
+        display: ['"Sofia Sans Extra Condensed"', '"Arial Narrow"', 'sans-serif'],
       },
       keyframes: {
         fadeIn: { from: { opacity: '0', transform: 'translateY(8px)' }, to: { opacity: '1', transform: 'translateY(0)' } }
