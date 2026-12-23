@@ -16,7 +16,7 @@ export default function Jugadors({ match, db, onJump, totals }) {
   if (!rows.length) return <p className="text-sorra text-lg">Encara no hi ha accions apuntades d'aquest partit.</p>;
   const defTot = DEFENSE_TYPES.map(t => [t.short.toLowerCase(), rows.reduce((a, r) => a + r.def.filter(e => e.type === t.key).length, 0)]).filter(([, n]) => n);
   const hiHa = (k) => rows.some(r => r[k].length);
-  const N = ({ v, c = '', cls = '' }) => <span className={`text-right font-display text-2xl font-bold tabular-nums ${v ? c : 'text-ink-600'} ${cls}`}>{v ?? '–'}</span>;
+  const N = ({ v, c = '', cls = '' }) => <span className={`text-right font-display text-2xl font-bold tabular-nums ${v ? c : 'text-pols'} ${cls}`}>{v ?? '–'}</span>;
   return (
     <div>
       <p className="text-sorra max-w-prose mb-4">«Dif.» són els gols a favor menys els gols en contra amb ell al camp. Toca un jugador per veure cada acció{onJump ? ' i saltar al vídeo' : ''}.</p>
@@ -26,7 +26,7 @@ export default function Jugadors({ match, db, onJump, totals }) {
           <summary className={`${COLS} min-h-[56px] cursor-pointer list-none`}>
             <span className="flex items-center gap-2.5 min-w-0"><Cara p={p || { name: r.n }} size={34} className="hidden min-[380px]:block"/><b className="font-display text-xl truncate">{p?.shirtName || r.n}</b></span>
             <span className={`text-right font-display text-2xl font-extrabold tabular-nums ${r.dif > 0 ? 'text-gold' : r.dif < 0 ? 'text-garnet-clar' : ''}`}>{r.camp ? `${r.dif > 0 ? '+' : r.dif < 0 ? '−' : ''}${Math.abs(r.dif)}` : '–'}</span>
-            <span className={`text-right font-display text-2xl font-bold tabular-nums ${r.xuts.length ? '' : 'text-ink-600'}`}>{r.xuts.length ? `${on}/${r.xuts.length}` : hiHa('xuts') ? 0 : '–'}</span>
+            <span className={`text-right font-display text-2xl font-bold tabular-nums ${r.xuts.length ? '' : 'text-pols'}`}>{r.xuts.length ? `${on}/${r.xuts.length}` : hiHa('xuts') ? 0 : '–'}</span>
             <N v={hiHa('kp') ? r.kp.length : null}/><N v={hiHa('dr') ? r.dr.length : null} cls="hidden md:block"/><N v={hiHa('def') ? r.bones : null}/><ChevronDown className="w-4 h-4 text-pols justify-self-end transition-transform group-open:rotate-180"/></summary>
           <div className="pb-5 space-y-3">
             {r.camp && <p className="text-sorra">{r.gf} gols a favor i {r.ga} en contra amb ell al camp{totals?.[r.n] ? `, en ${Math.round(totals[r.n] / 60)} minuts` : ''}.</p>}

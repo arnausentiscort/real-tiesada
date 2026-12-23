@@ -20,6 +20,17 @@ App d'estadístiques internes per a l'equip amateur **Real Tiesada FC**.
 
 ---
 
+## Disseny (desembre 2026)
+- Peces comunes a `src/components/ui.jsx` (`Capcalera`, `H2`, `Pestanyes`, `Boto`, `Cara`, `Foto`, `Resultat`, `Ratlles`…): fes-les servir abans d'inventar-ne
+- Colors a `tailwind.config.js` (`ink`, `crema`, `sorra`, `pols`, `ratlla`, `gold`, `garnet`, `garnet-clar`). Res de hex solts. `ratlla` ja porta transparència: mai `ratlla/70`
+- Lletra: `font-sans` per llegir, `font-display` per a títols, noms i xifres
+- Daurat = victòria o a favor, grana = derrota o en contra, crema = empat. Marcadors amb `–` i decimals amb coma
+- Files amb `border-t border-ratlla`, no targetes dins de targetes. Sense emojis com a icones (només `lucide-react`)
+- `npm run prova` (port 5199): còpia local on l'Admin **no** escriu a GitHub
+- El que hi havia abans i les direccions descartades: `arxiu/2026-12-acabat/ARXIU.md`
+
+---
+
 ## Colors del projecte
 | Nom       | Valor       | Ús                        |
 |-----------|-------------|---------------------------|
@@ -133,27 +144,22 @@ real-tiesada/
 │   ├── main.jsx
 │   ├── App.jsx                    ← Navegació principal (view state, SeasonToggle, navs)
 │   └── components/
-│       ├── GlobalDashboard.jsx    ← Home: countdown proper partit, stats temporada, SeasonTimeline, llista partits
-│       ├── MatchDetail.jsx        ← Detall partit: marcador animat, swipe jornades, gràfic temps, retransmissió
-│       ├── Squad.jsx              ← Plantilla: flip cards amb rating, modal perfil jugador
-│       ├── GoalHeatmap.jsx        ← Mapa gols: pilota animada bifàsica, autoplay, ripple a porteria
-│       ├── Galeria.jsx            ← Fotos manuals dels moments destacats
-│       ├── Clasificacion.jsx      ← Taula classificació de la lliga
-│       ├── MvpPage.jsx            ← Pàgina MVP: rànquing de votacions via Supabase
-│       ├── MvpVoting.jsx          ← Component de vot MVP per partit (Supabase)
-│       ├── Pissarra.jsx           ← Pestanyes Jugades / Pissarra (view 'pissarra')
-│       ├── Entrenaments.jsx       ← Catàleg de jugades animades + fitxa de cada jugada
-│       ├── DrillPlayer.jsx        ← Reproductor d'animacions tàctiques (play/fases/velocitat)
-│       ├── TacticalBoard.jsx      ← Pissarra tàctica: SVG portrait, 3 modes, drag&drop, banquillo, gravadora
-│       ├── pitch/FieldLines.jsx   ← Línies de camp compartides (fs5/f7/f11) + VB_W/VB_H/F/pct2svg
-│       ├── Split1Dashboard.jsx    ← Dashboard temporada Split 1
-│       ├── AdminPanel.jsx         ← Panel admin (accés: triple clic al logo)
-│       ├── ChanceCreationChart.jsx← Gràfic Fantasies (KP+Regats) vs Gols assistits
-│       ├── DuoStats.jsx           ← Estadístiques parelles de jugadors
-│       ├── LineupStats.jsx        ← Stats per alineació/quintet
-│       ├── ExportExcel.jsx        ← Export estadístiques a .xlsx
-│       ├── LoadingScreen.jsx      ← Pantalla de càrrega inicial
-│       └── Confetti.jsx           ← Animació confetti quan guanyem
+│       ├── ui.jsx                 ← Peces comunes
+│       ├── inici/Inici.jsx        ← Portada (dades a src/portada.js)
+│       ├── Squad.jsx, plantilla/  ← Plantilla i fitxa de jugador a pàgina sencera
+│       ├── Compare.jsx            ← Cara a cara
+│       ├── MatchDetail.jsx, partit/ ← Partit: Crònica, Jugadors, Minuts, imatge per al grup
+│       ├── LligaTabs, Clasificacion, Calendari, Rivals
+│       ├── Dades.jsx, dades/      ← Estadístiques per pestanyes (càlculs a src/junts.js)
+│       ├── GoalHeatmap, Galeria, MvpPage, MvpVoting ← S'hi entra pel peu de Dades
+│       ├── Pissarra.jsx           ← Tàctica: pestanyes Jugades / Pissarra
+│       ├── Entrenaments, DrillPlayer, TacticalBoard, pitch/FieldLines
+│       ├── jugades/               ← Vídeos per jugador amb marques (Supabase)
+│       ├── gala/                  ← Gala del Tieso d'Or
+│       ├── Split1Dashboard.jsx    ← Split 1
+│       ├── AdminPanel.jsx, admin/ ← Admin
+│       ├── ExportExcel.jsx        ← Export a .xlsx
+│       └── LoadingScreen, VictoryOverlay, Confetti
 ```
 
 ---
@@ -166,7 +172,7 @@ funciona i qualsevol pantalla és enllaçable.
 
 | Hash | Vista |
 |------|-------|
-| `#/` (o cap) | GlobalDashboard |
+| `#/` (o cap) | Inici |
 | `#/plantilla` | Squad |
 | `#/plantilla/<nom>` | Fitxa del jugador oberta, enllaçable |
 | `#/cara-a-cara/<nom>/<nom>` | Compare · dos jugadors |
@@ -186,8 +192,8 @@ Per navegar des d'un component: `goTo('/tactica')` de `src/router.js`
 `#/partit/<id>` busca el partit a **totes** les temporades amb
 `findMatchById()` i canvia la temporada activa sola si cal.
 
-Nav items (ordre): Stats · Plantilla · Classificació · Calendari · Tàctica
-Amagats al nav però la vista segueix funcionant: `mvp`, `heatmap` (Mapa de Gols), `galeria`
+Nav (ordre): Inici, Equip, Lliga (taula, calendari, rivals), Dades, Tàctica.
+Canviar de split et deixa a la mateixa pantalla si existeix al split nou; si no, a Inici.
 
 **Càrrega diferida**: `AdminPanel` i `xlsx` (dins `ExportExcel`) no entren al
 bundle inicial — es descarreguen en obrir l'admin o en prémer Exportar Excel.
@@ -415,7 +421,7 @@ Coro i Lluc del Split 1. Baixa: Andreu Cases. Lesionat: Oriol Tomas.
   resultat i gols/accions de gent que no era al camp. Amb errors demana confirmació
 - La **alineació dels gols surt sola** del canvi vigent (`lineupAt`); `_manual` marca
   els que es van desar diferents a mà (J1 41:13, J3 24:40) i no es toquen
-- **Mode partit** (`admin/LiveLogger.jsx`): apuntar mirant el vídeo de YouTube. Cada
+- **Mode partit**: apuntar mirant el vídeo de YouTube. Cada
   botó agafa el minut del vídeo; tecles G E X P R A C T M F, 1–9 per triar jugador.
   Esborrany a `localStorage` (`rt:live:<id>`), s'esborra en pujar
   Clicar un canvi, un gol o el final de la llista l'edita **sobre si mateix** (no

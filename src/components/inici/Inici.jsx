@@ -127,7 +127,7 @@ function Fites({ F }) {
       <H2 className="min-h-[44px] items-center">A tocar</H2>
       <ul>{F.slice(0, 4).map(({ p, k, v, next, falten }) => (
         <li key={p.id + k}><button type="button" onClick={() => fitxa(p.name)} className="w-full min-h-[56px] py-2 border-t border-ratlla flex items-center gap-3 text-left">
-          <Cara p={p} size={40}/><span className="flex-1 leading-tight"><b className="font-display text-xl">{p.shirtName}</b><span className="block text-sorra">Porta {v} {k} amb el Tiesada</span></span>
+          <Cara p={p} size={40}/><span className="flex-1 leading-tight"><b className="font-display text-xl">{p.shirtName}</b><span className="block text-sorra">Porta {v} {k} amb el Real Tiesada</span></span>
           <span className="text-right leading-none"><b className="font-display text-3xl text-gold tabular-nums">{falten}</b><span className="block text-sm text-sorra mt-1">per a {next}</span></span></button></li>))}</ul>
     </section>
   );

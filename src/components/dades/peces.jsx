@@ -41,7 +41,7 @@ export function Taula({ rows, cols, inicial }) {
         <tbody>{ord.map(r => { const p = db.roster.find(x => x.name === r.name); return (
           <tr key={r.name} className="border-t border-ratlla">
             <th scope="row" className="sticky left-0 z-10 bg-ink-900 text-left p-0 pr-2"><button type="button" onClick={() => p && fitxa(p.name)} className="min-h-[52px] flex items-center gap-2.5 hover:text-gold transition-colors"><Cara p={p || r} size={34} className="hidden min-[420px]:block"/><span className="font-display font-bold text-xl leading-none max-w-[7.5rem] truncate">{p?.shirtName || r.name}</span></button></th>
-            {cols.map(c => <td key={c.k} className={`pl-3 font-display text-2xl ${per === c.k ? 'font-extrabold text-crema' : 'font-semibold text-sorra'} ${r[c.k] ? '' : '!text-ink-600'}`}>{c.fmt ? c.fmt(r[c.k]) : r[c.k]}</td>)}
+            {cols.map(c => <td key={c.k} className={`pl-3 font-display text-2xl ${per === c.k ? 'font-extrabold text-crema' : 'font-semibold text-sorra'} ${r[c.k] ? '' : '!text-pols'}`}>{c.fmt ? c.fmt(r[c.k]) : r[c.k]}</td>)}
           </tr>); })}</tbody>
       </table>
     </div>

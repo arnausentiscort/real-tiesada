@@ -559,7 +559,7 @@ export default function TacticalBoard() {
       fieldPlayers: fieldPlayers.map(rnd), rivalPos: rivalPos.map(rnd), ball: rnd(ball) };
     const url = `${window.location.origin}${window.location.pathname}${SHARE_PREFIX}${toB64(JSON.stringify(st))}`;
     if (navigator.share) {
-      try { await navigator.share({ title: 'Alineació · Real Tiesada', url }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      try { await navigator.share({ title: 'Alineació, Real Tiesada', url }); return; } catch (e) { if (e.name === 'AbortError') return; }
     }
     try { await navigator.clipboard.writeText(url); window.alert("Enllaç copiat. Obre'l al mòbil i tindràs aquesta pissarra."); }
     catch { window.prompt('Copia aquest enllaç:', url); }

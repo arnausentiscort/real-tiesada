@@ -101,7 +101,7 @@ function Jornades({ p, db, format }) {
             <span className="text-sorra">J{jn(r.match)}</span>
             {s ? <span className="flex h-2 rounded-full overflow-hidden bg-ink-800"><i className="bg-gold" style={{ width: `${(r.camp / max) * 100}%` }}/><i className="bg-blau" style={{ width: `${(r.gk / max) * 100}%` }}/></span> : <span className="text-pols">{r.sense ? 'Minuts per apuntar' : 'No va jugar'}</span>}
             <span className="text-right">{s ? `${min(s)}'` : ''}</span>
-            {cols.map(([, k]) => r[k]).map((v, i) => <b key={i} className={`text-right font-display text-xl ${v ? '' : 'text-ink-600'}`}>{s ? v : ''}</b>)}</button>); })}
+            {cols.map(([, k]) => r[k]).map((v, i) => <b key={i} className={`text-right font-display text-xl ${v ? '' : 'text-pols'}`}>{s ? v : ''}</b>)}</button>); })}
       </div>
       {J.some(r => r.gk) && J.some(r => r.camp) && <p className="text-pols mt-3 flex gap-4"><span className="flex items-center gap-2"><i className="w-3 h-3 rounded-sm bg-gold"/>Camp</span><span className="flex items-center gap-2"><i className="w-3 h-3 rounded-sm bg-blau"/>Porteria</span></p>}
     </section>
