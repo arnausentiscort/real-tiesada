@@ -10,6 +10,7 @@ export default {
   youtubeId: null,
   vimeoId: null,
   idealMinutesPerPlayer: 26,
+  guestPlayers: ["Albert Jorda"],
   shots: {},
   keyPasses: {},
   dribbles: {},
@@ -37,7 +38,7 @@ export default {
         zone: null, shotPos: null, assistPos: null, conductPos: null, goalPos: null,
         onPitch: [], notes: "Alejandro P. #29." },
 
-      { time: "21:00", type: "favor", scorer: "Coro", assist: null, goalkeeper: null,
+      { time: "21:00", type: "favor", scorer: "Coro", assist: "Albert Jorda", goalkeeper: null,
         zone: null, shotPos: null, assistPos: null, conductPos: null, goalPos: null,
         onPitch: [], notes: "" },
 
@@ -45,9 +46,9 @@ export default {
         zone: null, shotPos: null, assistPos: null, conductPos: null, goalPos: null,
         onPitch: [], notes: "Alejandro P. #29." },
 
-      { time: "24:00", type: "favor", scorer: null, assist: null, goalkeeper: null,
+      { time: "24:00", type: "favor", scorer: "Albert Jorda", assist: null, goalkeeper: null,
         zone: null, shotPos: null, assistPos: null, conductPos: null, goalPos: null,
-        onPitch: [], notes: "A apuntamelo: golejador Real Tiesada." },
+        onPitch: [], notes: "" },
 
       { time: "30:00", type: "contra", goalkeeper: null,
         zone: null, shotPos: null, assistPos: null, conductPos: null, goalPos: null,
