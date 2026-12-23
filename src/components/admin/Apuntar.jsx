@@ -25,7 +25,7 @@ const GRUPS = [
   { nom: 'Pilota', accions: [
     { id: 'gol', label: 'Gol', k: 'g', tone: 'text-gold' }, { id: 'golC', label: 'En contra', title: 'Gol en contra', k: 'e', tone: 'text-garnet-clar' },
     { id: 'xut', opt: 'porta', label: 'A porta', k: 'q' }, { id: 'xut', opt: 'fora', label: 'Fora', k: 'w' }, { id: 'xut', opt: 'pal', label: 'Al pal', key2: 'e' },
-    { id: 'pas', label: 'Passi clau', k: 'p' }, { id: 'regat', label: 'Regat', k: 'r' }, { id: 'parada', label: 'Aturada', k: 'a' }] },
+    { id: 'pas', label: 'Passa clau', k: 'p' }, { id: 'regat', label: 'Regat', k: 'r' }, { id: 'parada', label: 'Aturada', k: 'a' }] },
   { nom: 'Defensa', accions: DEFENSE_TYPES.map((t, i) => ({ id: 'defensa', opt: t.key, label: t.short === 'Salv. gol' ? 'Salva gol' : t.short, k: `d${i + 1}`, title: t.hint, tone: t.fora ? 'text-garnet-clar' : '' })) },
   { nom: 'Partit', accions: [
     { id: 'canvi', label: 'Canvi', k: 'c' }, { id: 'porter', label: 'A porteria', k: 'k' }, { id: 'targeta', label: 'Targeta', k: 't' },
@@ -87,7 +87,7 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
       const n = addEvent(m, 'shots', p, opt === 'pal' ? { time: t, onTarget: false, post: true } : { time: t, onTarget: opt === 'porta' });
       return from ? addEvent(n, 'keyPasses', from, { time: t }) : n;
     }, `Xut ${opt === 'pal' ? 'al pal' : opt === 'porta' ? 'a porta' : 'fora'}: ${sn(p)}${from ? `, de ${sn(from)}` : ''}`, { players: [p, from], plus: from ? null : { label: 'Passi de…', key: 'keyPasses', not: p } });
-    if (kind === 'pas') return done(cur, m => addEvent(m, 'keyPasses', p, { time: t }), `Passi clau: ${sn(p)}`, { players: [p] });
+    if (kind === 'pas') return done(cur, m => addEvent(m, 'keyPasses', p, { time: t }), `Passa clau: ${sn(p)}`, { players: [p] });
     if (kind === 'regat') return done(cur, m => addEvent(m, 'dribbles', p, { time: t }), `Regat: ${sn(p)}`, { players: [p] });
     if (kind === 'defensa') {
       const press = DEFENSE_WITH_PRESS.includes(opt);
@@ -136,7 +136,7 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
   const onPlayer = (n) => {
     if (!a) return begin({ p: n });
     if (a.step === 'assist') return n !== a.p && commit({ ...a, from: n });
-    if (a.step === 'plus') return done(a, m => addEvent(m, a.plus.key, n, { time: a.t, ...a.plus.ev }), `${a.plus.key === 'defense' ? 'Pressió' : 'Passi clau'}: ${sn(n)}`, { players: [n] });
+    if (a.step === 'plus') return done(a, m => addEvent(m, a.plus.key, n, { time: a.t, ...a.plus.ev }), `${a.plus.key === 'defense' ? 'Pressió' : 'Passa clau'}: ${sn(n)}`, { players: [n] });
     if (['moment', 'targeta', 'final'].includes(a.step)) return;
     if (a.kind === 'canvi') return !a.p ? setA({ ...a, p: n, step: 'canvi' }) : n === a.p ? setA({ ...a, p: null }) : lu && onIt(n) !== onIt(a.p) ? swap(a, a.p, n) : setA({ ...a, p: n });
     if (a.kind && !a.p) return resolve({ ...a, p: n });

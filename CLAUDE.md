@@ -410,7 +410,7 @@ Coro i Lluc del Split 1. Baixa: Andreu Cases. Lesionat: Oriol Tomas.
   - Partit nou → escriu `<matchesDir>/<id sense prefix>.js` **i** registra
     l'import + l'entrada a `matches` de l'índex de temporada
   - Editar → només reescriu el fitxer del partit
-  - Rutes per temporada a `SEASON_PATHS` dins d'`AdminPanel.jsx`
+  - Rutes per temporada a `SEASON_PATHS` (`admin/model.js`)
 - L'id d'un partit nou és `<temporada>-j<jornada>-<rival>`; el fitxer és
   aquest id sense el prefix (`s3-j2-star-warros` → `j2-star-warros.js`)
 - La jornada i el rival es pre-omplen amb la primera del calendari que
@@ -421,13 +421,13 @@ Coro i Lluc del Split 1. Baixa: Andreu Cases. Lesionat: Oriol Tomas.
   resultat i gols/accions de gent que no era al camp. Amb errors demana confirmació
 - La **alineació dels gols surt sola** del canvi vigent (`lineupAt`); `_manual` marca
   els que es van desar diferents a mà (J1 41:13, J3 24:40) i no es toquen
-- **Mode partit**: apuntar mirant el vídeo de YouTube. Cada
-  botó agafa el minut del vídeo; tecles G E X P R A C T M F, 1–9 per triar jugador.
+- **Mode partit** (`admin/Apuntar.jsx`): apuntar mirant el vídeo de YouTube. Cada
+  botó agafa el minut del vídeo; tecles G gol, E en contra, Q W xut a porta o fora, P passa clau, R regat, A aturada, C canvi, K porter, T targeta, M crònica.
   Esborrany a `localStorage` (`rt:live:<id>`), s'esborra en pujar
   Clicar un canvi, un gol o el final de la llista l'edita **sobre si mateix** (no
   n'afegeix un altre): minut ("on és el vídeo"), golejador, assistència i alineació.
   Franja sota el vídeo amb els gols i canvis al seu minut; vora taronja = gol sense alineació
-  Cada línia del registre té ✎ (editar) i ✕ (esborrar) sempre visibles. Avisa en taronja dels
+  Avisa en taronja dels
   canvis que es desfan en menys d'un minut (clic equivocat?) i dels gols amb el golejador fora del camp
 - `videoOffset` (opcional, en segons) = on comença el partit dins del vídeo. Els salts
   de la crònica el tenen en compte. Sense el camp, el vídeo i el partit van junts
