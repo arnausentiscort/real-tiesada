@@ -12,7 +12,7 @@ export default {
         carbon: '#121212',
         surface: '#1E1E1E',
         gold: '#E5C07B',
-        garnet: { DEFAULT: '#C0392B', clar: '#F08372' },
+        garnet: { DEFAULT: '#C0392B', clar: '#EE6C56' },
         // Negre càlid de l'escut, no gris: les superfícies pugen de to, no de vora
         ink: { 950: '#0D0B0B', 900: '#131010', 850: '#1A1616', 800: '#231D1C', 700: '#302827', 600: '#403634' },
         crema: '#F4EDE3',

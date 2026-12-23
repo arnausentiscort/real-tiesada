@@ -11,6 +11,7 @@ export const HASH_FOR = {
   calendari:     '/calendari',
   rivals:        '/rivals',
   mvp:           '/mvp',
+  dades:         '/dades',
   heatmap:       '/mapa',
   galeria:       '/galeria',
   pissarra:      '/tactica/pissarra',
@@ -22,6 +23,7 @@ const VIEW_FOR = {
   calendari:     'calendari',
   rivals:        'rivals',
   mvp:           'mvp',
+  dades:         'dades',
   mapa:          'heatmap',
   galeria:       'galeria',
 };

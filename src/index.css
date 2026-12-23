@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply bg-[#121212] text-[#E2E8F0] antialiased;
+    @apply bg-ink-900 text-crema antialiased;
     font-family: 'Sofia Sans', system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
@@ -17,6 +17,14 @@
 }
 
 @layer utilities {
+  /* Les ratlles de la samarreta */
+  .ratlles {
+    --w: 26px;
+    background: repeating-linear-gradient(90deg, #8E231A 0 var(--w), transparent var(--w) calc(var(--w) * 2));
+    -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.55) 35%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.55) 35%, transparent 100%);
+  }
+
   /* ── Scrollbar ocult ── */
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

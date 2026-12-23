@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
-import GlobalDashboard  from './components/GlobalDashboard.jsx';
+import { BarChart3, ChevronDown, Home as House, Presentation, Trophy, Users } from 'lucide-react';
+import Inici            from './components/inici/Inici.jsx';
 import LoadingScreen    from './components/LoadingScreen.jsx';
 import Confetti         from './components/Confetti.jsx';
 import VictoryOverlay   from './components/VictoryOverlay.jsx';
@@ -10,6 +11,7 @@ const pages = {
   Clasificacion:   () => import('./components/Clasificacion.jsx'),
   Calendari:       () => import('./components/Calendari.jsx'),
   Rivals:          () => import('./components/Rivals.jsx'),
+  Dades:           () => import('./components/Dades.jsx'),
   Pissarra:        () => import('./components/Pissarra.jsx'),
 };
 const MatchDetail     = lazy(pages.MatchDetail);
@@ -17,6 +19,7 @@ const Squad           = lazy(pages.Squad);
 const Clasificacion   = lazy(pages.Clasificacion);
 const Calendari       = lazy(pages.Calendari);
 const Rivals          = lazy(pages.Rivals);
+const Dades           = lazy(pages.Dades);
 const Pissarra        = lazy(pages.Pissarra);
 const Compare         = lazy(() => import('./components/Compare.jsx'));
 const Split1Dashboard = lazy(() => import('./components/Split1Dashboard.jsx'));
@@ -43,27 +46,28 @@ import { HASH_FOR, parseHash, goTo } from './router.js';
 
 const BASE = import.meta.env.BASE_URL;
 
+// Quin split es mira. És un <select> de debò: el mòbil hi posa la seva roda
 function SeasonToggle({ season, onChange }) {
   return (
-    <div className="flex items-center gap-1 bg-[#0d0d0d] border border-white/10 rounded-xl p-1">
-      {SEASONS.map(s => (
-        <button key={s.id}
-          onClick={() => !s.disabled && onChange(s.id)}
-          disabled={s.disabled}
-          title={s.disabled ? 'Pròximament' : undefined}
-          className={`px-2.5 sm:px-3 py-1 rounded-lg font-bold transition-all flex flex-col items-center leading-tight ${
-            s.disabled
-              ? 'text-gray-700 cursor-not-allowed'
-              : season === s.id ? 'bg-[#C0392B] text-white shadow-lg' : 'text-gray-300 hover:text-white hover:bg-white/5'}`}>
-          <span className="text-xs whitespace-nowrap">{s.label}</span>
-          <span className={`text-[10px] font-semibold ${season === s.id ? 'text-white/75' : 'text-gray-500'}`}>
-            {s.disabled ? 'Pròximament' : s.period}
-          </span>
-        </button>
-      ))}
-    </div>
+    <label className="relative inline-flex items-center rounded-lg text-crema hover:bg-ink-800 focus-within:ring-2 focus-within:ring-gold">
+      <span className="sr-only">Temporada</span>
+      <select value={season} onChange={e => onChange(e.target.value)} className="appearance-none bg-transparent min-h-[44px] pl-3 pr-9 text-[16px] font-semibold cursor-pointer outline-none">
+        {[...SEASONS].reverse().map(s => <option key={s.id} value={s.id} disabled={s.disabled} className="bg-ink-850">{s.label}</option>)}
+      </select>
+      <ChevronDown aria-hidden className="absolute right-2.5 w-4 h-4 text-pols pointer-events-none"/>
+    </label>
   );
 }
+
+// Cinc llocs. La lliga en té tres a dins: taula, calendari i rivals
+const NAV = [
+  { id: 'dashboard', label: 'Inici',  Icon: House,       views: ['dashboard'] },
+  { id: 'squad',     label: 'Equip',  Icon: Users,        views: ['squad', 'compare', 'mvp'] },
+  { id: 'clasificacion', label: 'Lliga', Icon: Trophy,    views: ['clasificacion', 'calendari', 'rivals'] },
+  { id: 'dades',     label: 'Dades',  Icon: BarChart3,    views: ['dades', 'heatmap', 'galeria'] },
+  { id: 'pissarra',  label: 'Tàctica', Icon: Presentation, views: ['pissarra'] },
+];
+const ORDRE = ['dashboard', 'squad', 'clasificacion', 'calendari', 'rivals', 'dades', 'pissarra'];
 
 // L'arrencada animada, un cop al dia
 const INTRO_KEY = 'rt:intro';
@@ -75,7 +79,6 @@ export default function App() {
   const [route, setRoute]       = useState(parseHash);
   const [season, setSeason]     = useState(CURRENT_SEASON_ID);
   const [confetti, setConfetti] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [showAdmin, setShowAdmin] = useState(false);
 
   const introDone = () => {
@@ -110,7 +113,6 @@ export default function App() {
       const mateixa = ara.view === abans.view && (ara.view === 'squad' || ara.view === 'compare');
       abans = ara;
       setRoute(ara);
-      setMenuOpen(false);
       if (!mateixa) window.scrollTo({ top: 0, behavior: 'smooth' });
     };
     window.addEventListener('hashchange', onHash);
@@ -146,8 +148,6 @@ export default function App() {
   const navTo = (v) => {
     const next = HASH_FOR[v] || '/';
     if (('#' + next) === window.location.hash || (next === '/' && !window.location.hash)) {
-      // Mateix hash: hashchange no dispara, tanquem el menú a mà
-      setMenuOpen(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -156,19 +156,8 @@ export default function App() {
   const handleSelectMatch = (match) => goTo('/partit/' + encodeURIComponent(match.id));
   const handleSeasonChange = (s)    => { setSeason(s); navTo('dashboard'); };
 
-  const navCurrent = [
-    { id: 'dashboard',     icon: '📊', label: 'Stats'         },
-    { id: 'squad',         icon: '👥', label: 'Plantilla'     },
-    { id: 'clasificacion', icon: '🏆', label: 'Classificació' },
-    { id: 'calendari',     icon: '📅', label: 'Calendari'      },
-    { id: 'rivals',        icon: '🛡️', label: 'Rivals'         },
-    // { id: 'mvp',        icon: '⭐', label: 'MVP'           },  // amagat temporalment
-    // { id: 'heatmap',    icon: '🎯', label: 'Mapa de Gols'  },  // amagat temporalment
-    // { id: 'galeria',    icon: '📸', label: 'Galeria'       },  // amagat temporalment
-    { id: 'pissarra',      icon: '🎬', label: 'Tàctica'       },
-  ];
-
-  const activeNavId = isMatch ? 'dashboard' : view === 'compare' ? 'squad' : (typeof view === 'string' ? view : 'dashboard');
+  const activeNav = isMatch ? 'dashboard' : NAV.find(n => n.views.includes(view))?.id || 'dashboard';
+  const legacy = getSeason(season)?.legacy;
 
   // Al mòbil, lliscar el dit d'un costat a l'altre canvia de pantalla com a una app.
   // No a la pissarra ni als partits, ni si el dit comença damunt d'alguna cosa que ja llisca
@@ -193,7 +182,7 @@ export default function App() {
     if (!st) return;
     const t = e.changedTouches[0], dx = t.clientX - st.x, dy = t.clientY - st.y;
     if (Math.abs(dx) < 70 || Math.abs(dx) < 1.8 * Math.abs(dy) || Date.now() - st.t > 700) return;
-    const ids = navCurrent.map(n => n.id), i = ids.indexOf(view), j = i + (dx < 0 ? 1 : -1);
+    const ids = ORDRE, i = ids.indexOf(view), j = i + (dx < 0 ? 1 : -1);
     if (i === -1 || j < 0 || j >= ids.length) return;
     setSwipeDir(dx < 0 ? 'left' : 'right');
     navTo(ids[j]);
@@ -209,7 +198,7 @@ export default function App() {
   );
 
   if (route.view === 'gala') return (
-    <Suspense fallback={<div className="min-h-screen bg-[#121212]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-ink-900" />}>
       <Gala page={route.galaPage} />
     </Suspense>
   );
@@ -217,75 +206,34 @@ export default function App() {
   if (loading) return <LoadingScreen onDone={introDone} />;
 
   return (
-    <div className="min-h-screen text-[#E2E8F0] font-sans pb-24 md:pb-8">
-      {/* Fons: llums de l'estadi i un camp molt suau, per no ser negre pla */}
-      <div aria-hidden className="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
-        <div className="absolute -top-[30vh] left-1/2 -translate-x-1/2 w-[160vw] h-[70vh]"
-          style={{ background: 'radial-gradient(ellipse at center top, rgba(192,57,43,0.13) 0%, transparent 62%)' }}/>
-        <div className="absolute -bottom-[25vh] -right-[20vw] w-[90vw] h-[70vh]"
-          style={{ background: 'radial-gradient(ellipse at center, rgba(229,192,123,0.07) 0%, transparent 65%)' }}/>
-        <svg viewBox="0 0 200 320" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 w-full h-full"
-          fill="none" stroke="#E5C07B" strokeOpacity="0.045" strokeWidth="0.6">
-          <path d="M10 10 H190 V310 H10 Z M10 160 H190 M60 10 V52 H140 V10 M60 310 V268 H140 V310 M82 10 V24 H118 V10 M82 310 V296 H118 V310"/>
-          <circle cx="100" cy="160" r="30"/>
-        </svg>
-      </div>
+    <div className={`min-h-screen text-crema font-sans ${legacy ? 'pb-10' : 'pb-28'} md:pb-10`}>
+      <a href="#contingut" onClick={e => { e.preventDefault(); document.getElementById('contingut')?.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-gold focus:text-ink-950 focus:px-4 focus:py-3 focus:rounded-lg">Anar al contingut</a>
       <Confetti active={confetti} delay={500} />
       <VictoryOverlay match={victory} first={firstWin} />
 
-      {/* ── NAVBAR desktop (top) ── */}
-      <nav className="bg-[#1A1A1A] border-b border-[#E5C07B]/15 px-4 md:px-6 sticky top-0 z-50 shadow-xl shadow-black/60"
+      <nav aria-label="Principal" className="bg-ink-900/95 backdrop-blur-sm border-b border-ratlla px-3 md:px-6 sticky top-0 z-50"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
-        <div className="max-w-6xl mx-auto flex items-center justify-between h-14 gap-3">
-
-          {/* Logo — triple clic obre admin */}
-          <button onClick={handleLogoClick}
-            className="flex items-center gap-2 group shrink-0">
-            <img src={`${BASE}escut.svg`} alt="Real Tiesada"
-              className="w-8 h-8 drop-shadow-[0_0_8px_rgba(229,192,123,0.3)] group-hover:drop-shadow-[0_0_12px_rgba(229,192,123,0.6)] transition-all" />
-            <div className="hidden sm:block">
-              <div className="text-base font-black tracking-widest text-[#E5C07B] uppercase leading-none">
-                {DATABASE.teamName}
-              </div>
-              <div className="text-[11px] text-gray-600 tracking-wider">
-                {getSeason(season)?.legacy ? `${getSeason(season).label} · ${getSeason(season).period}` : 'Actual'}
-              </div>
-            </div>
+        <div className="max-w-6xl mx-auto flex items-center h-14 md:h-16 gap-2">
+          {/* Triple clic: admin */}
+          <button onClick={handleLogoClick} className="flex items-center gap-3 shrink-0 min-h-[44px] pr-2" aria-label="Real Tiesada, inici">
+            <img src={`${BASE}escut.svg`} alt="" className="w-9 h-10 object-contain" />
+            <span className="font-display font-extrabold text-2xl leading-none">{DATABASE.teamName}</span>
           </button>
-
-          {/* Selector temporada */}
-          <SeasonToggle season={season} onChange={handleSeasonChange} />
-
-          {/* Nav desktop */}
-          {!getSeason(season)?.legacy && (
-            <div className="hidden md:flex items-center gap-0.5">
-              {navCurrent.map(n => (
-                <button key={n.id} onClick={() => navTo(n.id)}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
-                    activeNavId === n.id
-                      ? 'bg-[#E5C07B]/15 text-[#E5C07B]'
-                      : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
-                  {n.icon} {n.label}
-                </button>
+          {!legacy && (
+            <div className="hidden md:flex items-stretch h-full ml-6">
+              {NAV.map(n => (
+                <button key={n.id} onClick={() => navTo(n.id)} aria-current={activeNav === n.id ? 'page' : undefined}
+                  className={`px-4 font-semibold border-b-2 transition-colors ${activeNav === n.id ? 'text-crema border-gold' : 'text-sorra border-transparent hover:text-crema'}`}>{n.label}</button>
               ))}
             </div>
           )}
+          <span className="flex-1"/>
+          <SeasonToggle season={season} onChange={handleSeasonChange} />
         </div>
-
-        {/* Breadcrumb match */}
-        {isMatch && !getSeason(season)?.legacy && (
-          <div className="max-w-6xl mx-auto pb-2 flex items-center gap-2 text-xs text-gray-500 px-1">
-            <button onClick={() => navTo('dashboard')} className="hover:text-[#E5C07B] transition-colors">
-              Estadístiques
-            </button>
-            <span>/</span>
-            <span className="text-[#E5C07B]">{view.jornada} vs {view.opponent}</span>
-          </div>
-        )}
       </nav>
 
       {/* ── CONTINGUT ── */}
-      <main className="max-w-6xl mx-auto px-3 md:px-6 py-5 md:py-8">
+      <main id="contingut" tabIndex={-1} className="max-w-6xl mx-auto px-4 md:px-6 py-5 md:py-10 outline-none">
         <SeasonProvider seasonId={season}>
           {/* El panel admin viu dins del provider: escriu sobre la temporada activa */}
           {showAdmin && (
@@ -293,13 +241,14 @@ export default function App() {
               <AdminPanel onClose={() => setShowAdmin(false)}/>
             </Suspense>
           )}
-          <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center text-sm text-gray-500">Carregant…</div>}>
+          <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center text-pols">Carregant…</div>}>
           {!getSeason(season)?.legacy && (
             // La clau canvia amb la pantalla: el fos d'entrada es torna a fer a cada navegació
             <div key={[route.view, route.matchId, route.tacticTab, route.drillId, route.rival].join('|')}
               className={`animate-page${swipeDir ? ' animate-page-' + swipeDir : ''}`}
               onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-              {view === 'dashboard'     && <GlobalDashboard onSelectMatch={handleSelectMatch} />}
+              {view === 'dashboard'     && <Inici />}
+              {view === 'dades'         && <Dades onSelectMatch={handleSelectMatch} />}
               {view === 'squad'         && <Squad openPlayer={route.player} />}
               {view === 'compare'       && <Compare a={route.a} b={route.b} />}
               {view === 'clasificacion' && <Clasificacion />}
@@ -317,49 +266,20 @@ export default function App() {
         </SeasonProvider>
       </main>
 
-      {/* ── FOOTER desktop ── */}
-      <footer className="hidden md:block border-t border-white/5 mt-8 py-5 text-center">
-        <div className="flex items-center justify-center gap-2 mb-1">
-          <img src={`${BASE}escut.svg`} alt="" className="w-5 h-5 opacity-40" />
-          <span className="text-gray-600 text-xs font-bold tracking-widest uppercase">{DATABASE.teamName}</span>
-        </div>
-        <p className="text-gray-700 text-xs">Estadístiques internes · No oficial</p>
-        <p className="text-gray-700 text-[11px] mt-1">
-          Patrocinat per <span className="text-[#E5C07B]/50 font-bold">Cal Sendra</span>
-        </p>
+      <footer className="max-w-6xl mx-auto px-4 md:px-6 mt-16 pt-6 border-t border-ratlla flex flex-wrap items-center justify-between gap-3 text-pols">
+        <span>Estadístiques internes, no oficials</span><span>Patrocina Cal Sendra</span>
       </footer>
 
-      {/* ── BOTTOM NAV mòbil ── */}
-      {!getSeason(season)?.legacy && !isMatch && (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#1a1a1a]/95 backdrop-blur-sm border-t border-white/10">
-          <div className="flex items-stretch h-16">
-            {navCurrent.map(n => (
-              <button key={n.id} onClick={() => navTo(n.id)}
-                className={`flex-1 flex flex-col items-center justify-center gap-0.5 transition-all ${
-                  activeNavId === n.id ? 'text-[#E5C07B]' : 'text-gray-600 hover:text-gray-300'}`}>
-                <span className="text-lg leading-none">{n.icon}</span>
-                <span className="text-[10px] font-semibold leading-none tracking-wide">
-                  {n.label.split(' ')[0]}
-                </span>
-                {activeNavId === n.id && (
-                  <div className="absolute bottom-0 w-8 h-0.5 rounded-full bg-[#E5C07B]"
-                    style={{ bottom: 0 }}/>
-                )}
-              </button>
-            ))}
-          </div>
-          {/* safe area iOS */}
-          <div className="h-safe-bottom bg-[#1a1a1a]/95" style={{ height: 'env(safe-area-inset-bottom, 0px)' }}/>
-        </div>
-      )}
-
-      {/* Bottom nav quan hi ha match obert — botó enrere */}
-      {!getSeason(season)?.legacy && isMatch && (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#1a1a1a]/95 backdrop-blur-sm border-t border-white/10">
-          <button onClick={() => navTo('dashboard')}
-            className="w-full h-14 flex items-center justify-center gap-2 text-[#E5C07B] text-sm font-bold">
-            ← Tornar a Estadístiques
-          </button>
+      {!legacy && (
+        <div className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-ink-900/95 backdrop-blur-sm border-t border-ratlla" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+          <nav aria-label="Seccions" className="flex items-stretch h-[60px]">
+            {NAV.map(({ id, label, Icon }) => {
+              const on = activeNav === id;
+              return <button key={id} onClick={() => navTo(id)} aria-current={on ? 'page' : undefined}
+                className={`flex-1 flex flex-col items-center justify-center gap-1 transition-colors ${on ? 'text-gold' : 'text-pols'}`}>
+                <Icon className="w-[22px] h-[22px]" strokeWidth={on ? 2.25 : 1.75}/><span className="text-[13px] font-semibold leading-none">{label}</span></button>;
+            })}
+          </nav>
         </div>
       )}
     </div>

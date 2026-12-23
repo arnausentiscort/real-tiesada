@@ -1,0 +1,64 @@
+// Les peces que es repeteixen a tota la web
+import React from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { goBack } from '../router.js';
+import { COLOR_R, marcador } from '../portada.js';
+
+export const BASE = import.meta.env.BASE_URL;
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+// L'escut d'un equip; si apuntamelo no en té, les inicials
+export function Escut({ equip, size = 28, className = '' }) {
+  if (!equip) return null;
+  const st = { width: size, height: size };
+  const src = equip.nosaltres ? 'escut.svg' : equip.escut;
+  if (src) return <img src={BASE + src} alt="" loading="lazy" style={st} className={`object-contain shrink-0 ${className}`}/>;
+  const inicials = equip.nom.split(/\s+/).filter(w => !/^fc$/i.test(w)).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  return <span aria-hidden style={{ ...st, fontSize: size * 0.5 }} className={`rounded-full shrink-0 flex items-center justify-center font-display font-bold bg-ink-700 text-crema ${className}`}>{inicials}</span>;
+}
+export const NOSALTRES = { nom: 'Real Tiesada', nosaltres: true };
+export const equipPerNom = (rivals, nom) => (rivals && nom && rivals.equips.find(e => norm(e.nom) === norm(nom))) || null;
+
+// Les fotos són sobre negre pur: amb `lighten` el jugador surt del fons i no d'una caixa
+export function Foto({ p, cel, className = '', pos = 'center 12%', eager }) {
+  const src = (cel && p?.photoCel) || p?.photo;
+  if (!src) return <span aria-hidden className={`flex items-center justify-center font-display font-bold text-ink-600 text-4xl ${className}`}>{(p?.shirtName || p?.name || '?')[0]}</span>;
+  return <img src={BASE + src} alt="" loading={eager ? 'eager' : 'lazy'} className={`object-cover mix-blend-lighten ${className}`} style={{ objectPosition: pos }}/>;
+}
+export const Cara = ({ p, size = 36, className = '' }) => (
+  <span className={`shrink-0 rounded-full overflow-hidden bg-black ${className}`} style={{ width: size, height: size }}>
+    {p?.photo ? <img src={BASE + p.photo} alt="" loading="lazy" className="w-full h-full object-cover" style={{ objectPosition: '50% 6%', transform: 'scale(2.1)', transformOrigin: '50% 9%' }}/>
+      : <span className="w-full h-full flex items-center justify-center font-display font-bold text-pols" style={{ fontSize: size * 0.5 }}>{(p?.shirtName || p?.name || '?')[0]}</span>}
+  </span>
+);
+
+// Les ratlles granes de la samarreta, que es fonen cap amunt
+export const Ratlles = ({ className = '', style }) => <div aria-hidden className={`ratlles pointer-events-none ${className}`} style={style}/>;
+
+export const Resultat = ({ m, className = '' }) => { const { gf, ga, r } = marcador(m); return <span className={`font-display font-bold tabular-nums whitespace-nowrap ${COLOR_R[r]} ${className}`}>{gf}–{ga}</span>; };
+export const Forma = ({ forma, className = '' }) => (
+  <span className={`font-display font-semibold tracking-[0.12em] ${className}`} aria-label={`Últims: ${(forma || []).join(', ')}`}>
+    {(forma || []).map((r, i) => <span key={i} className={r === 'D' ? 'text-pols' : r === 'V' ? 'text-gold' : 'text-crema'}>{r}</span>)}
+  </span>
+);
+
+export const Capcalera = ({ children, sub, dreta }) => (
+  <header className="flex items-end justify-between gap-4 mb-6">
+    <div className="min-w-0"><h1 className="font-display font-extrabold text-5xl md:text-6xl leading-[0.9] text-crema">{children}</h1>{sub && <p className="text-sorra mt-2">{sub}</p>}</div>{dreta}
+  </header>
+);
+export const H2 = ({ children, dreta, className = '' }) => (
+  <div className={`flex items-baseline justify-between gap-3 mb-3 ${className}`}><h2 className="font-display font-bold text-3xl leading-none text-crema">{children}</h2>{dreta}</div>
+);
+export const Pestanyes = ({ items, value, onChange, label, className = '' }) => (
+  <div role="group" aria-label={label} className={`flex gap-1 overflow-x-auto no-scrollbar border-b border-ratlla ${className}`}>
+    {items.map(([id, l]) => <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)}
+      className={`min-h-[48px] px-3 first:pl-0 whitespace-nowrap font-semibold border-b-2 -mb-px transition-colors ${value === id ? 'text-crema border-gold' : 'text-pols border-transparent hover:text-crema'}`}>{l}</button>)}
+  </div>
+);
+export const Tornar = ({ to, children }) => (
+  <button type="button" onClick={() => goBack(to)} className="min-h-[44px] -ml-1 pr-3 inline-flex items-center gap-1.5 text-sorra hover:text-crema font-semibold"><ArrowLeft className="w-5 h-5"/>{children}</button>
+);
+export const Boto = ({ tone = 'gold', className = '', children, ...p }) => (
+  <button type="button" {...p} className={`min-h-[48px] px-5 rounded-lg font-semibold inline-flex items-center justify-center gap-2 transition-colors active:scale-[0.98] ${tone === 'gold' ? 'bg-gold text-ink-950 hover:bg-[#f0d298]' : 'bg-ink-800 text-crema hover:bg-ink-700'} ${className}`}>{children}</button>
+);
