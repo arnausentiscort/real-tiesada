@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import FormChart from './FormChart.jsx';
 import { teamForm } from '../forma.js';
 
-const RES = { V: ['#E5C07B', 'Victòria'], E: ['#B5AB9F', 'Empat'], D: ['#C0392B', 'Derrota'] };
+const RES = { V: ['#4CC38A', 'Victòria'], E: ['#E5C07B', 'Empat'], D: ['#C0392B', 'Derrota'] };
 
 export default function TeamForm({ db, onSelectMatch }) {
   const rows = useMemo(() => teamForm(db).map(r => ({ ...r, valor: r.nota, tag: r.res, color: RES[r.res][0], label: `${r.nota.toFixed(1)}, ${RES[r.res][1]}` })), [db]);

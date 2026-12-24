@@ -4,7 +4,6 @@ import { useSeason } from '../SeasonContext.jsx';
 import { goTo } from '../router.js';
 import { coma, jn, ordinal, proper, quan } from '../portada.js';
 import { Boto, Capcalera, Escut, H2, Pestanyes, Ratlles, Resultat, equipPerNom } from './ui.jsx';
-import LligaTabs from './LligaTabs.jsx';
 
 const MESOS = ['Gener', 'Febrer', 'Març', 'Abril', 'Maig', 'Juny', 'Juliol', 'Agost', 'Setembre', 'Octubre', 'Novembre', 'Desembre'];
 // Setmanes sense partit conegudes de la 1a Lliga Velòdrom F7
@@ -49,7 +48,6 @@ export default function Calendari() {
   const mesos = llista.reduce((a, c) => { const k = MESOS[new Date(c.date).getMonth()]; (a.at(-1)?.k === k ? a.at(-1).l : (a.push({ k, l: [] }), a.at(-1).l)).push(c); return a; }, []);
   return (
     <div>
-      <LligaTabs on="calendari"/>
       <Capcalera sub={db.leagueLabel || season.period}>{queden.length ? `Queden ${queden.length} partits` : 'Calendari'}</Capcalera>
       {!cal.length ? <p className="py-16 text-sorra text-lg">Encara no hi ha calendari d'aquesta temporada.</p> : <>
         {next && <Proper c={next} rival={equipPerNom(R, next.opponent)}/>}

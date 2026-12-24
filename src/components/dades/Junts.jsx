@@ -38,8 +38,8 @@ export default function Junts() {
           <span className="flex">{r.players.map((n, j) => <Cara key={n} p={db.roster.find(p => p.name === n)} size={qui === 'parelles' ? 44 : 38} className={`ring-2 ring-ink-900 ${j ? '-ml-3' : ''}`}/>)}</span>
           <span className="min-w-0 leading-tight"><span className="block font-display font-bold text-xl">{r.players.map(sn).join(', ')}</span><span className="text-sm text-pols">{Math.round(r.secs / 60)} minuts junts</span></span>
           <span className="text-right leading-none">{tot
-            ? <><b className={`font-display text-4xl tabular-nums ${ord === 'gols' ? 'text-gold' : 'text-garnet-clar'}`}>{ord === 'gols' ? r.goalsFor : r.goalsAgainst}</b><span className="block text-sm text-pols mt-1">{ord === 'gols' ? `${r.goalsAgainst} en contra` : `${r.goalsFor} a favor`}</span></>
-            : <><b className={`font-display text-4xl tabular-nums ${r.net > 0.05 ? 'text-gold' : r.net < -0.05 ? 'text-garnet-clar' : ''}`}>{r.net > 0 ? '+' : ''}{coma(r.net)}</b><span className="block text-sm text-pols mt-1 tabular-nums">{coma(r.gf)} a {coma(r.gc)}</span></>}</span>
+            ? <><b className={`font-display text-4xl tabular-nums ${ord === 'gols' ? 'text-verd' : 'text-garnet-clar'}`}>{ord === 'gols' ? r.goalsFor : r.goalsAgainst}</b><span className="block text-sm text-pols mt-1">{ord === 'gols' ? `${r.goalsAgainst} en contra` : `${r.goalsFor} a favor`}</span></>
+            : <><b className={`font-display text-4xl tabular-nums ${r.net > 0.05 ? 'text-verd' : r.net < -0.05 ? 'text-garnet-clar' : ''}`}>{r.net > 0 ? '+' : ''}{coma(r.net)}</b><span className="block text-sm text-pols mt-1 tabular-nums">{coma(r.gf)} a {coma(r.gc)}</span></>}</span>
         </li>))}</ol>
     </section>
   );

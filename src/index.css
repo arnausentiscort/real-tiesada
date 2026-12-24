@@ -145,3 +145,8 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-puja, .animate-ratlles, .animate-fade-in, .animate-slide-up { animation: none; }
 }
+
+/* El llustre dels cromos d'or */
+@keyframes llustre { 0%, 70% { background-position: 160% 0; } 100% { background-position: -80% 0; } }
+.animate-llustre { background: linear-gradient(105deg, transparent 35%, rgba(255,225,140,0.20) 50%, transparent 65%) 160% 0 / 200% 100% no-repeat; animation: llustre 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .animate-llustre { display: none; } }

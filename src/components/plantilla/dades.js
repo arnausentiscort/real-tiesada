@@ -8,6 +8,9 @@ export function rolDe(player, db) {
   return { ...player, _posOriginal: player.position, position: rol || (player.position === 'Migcampista' ? 'Polivalent' : player.position) };
 }
 export const ROLS = ['Porter', 'Defensa', 'Polivalent', 'Davanter'];
+// Qui és bo surt d'un altre color: or, plata o bronze segons la nota
+export const nivell = (n) => n >= 85 ? { nom: 'or', color: '#FFD24A', glow: 'rgba(255,210,74,0.32)' } : n >= 75 ? { nom: 'plata', color: '#D3D8DF', glow: 'rgba(211,216,223,0.20)' } : n >= 65 ? { nom: 'bronze', color: '#D98A4B', glow: 'rgba(217,138,75,0.20)' } : null;
+export const POS = { Porter: ['POR', '#F5A524'], Defensa: ['DEF', '#6AA5FF'], Migcampista: ['MIG', '#4CC38A'], Polivalent: ['POL', '#B79CFF'], Davanter: ['DAV', '#FF7A6B'] };
 export const PLURAL = { Porter: 'Porters', Defensa: 'Defenses', Polivalent: 'Polivalents', Davanter: 'Davanters' };
 export const val = (l, n) => (l || []).find(([x]) => x === n)?.[1] || 0;
 

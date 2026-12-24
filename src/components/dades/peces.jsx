@@ -5,7 +5,7 @@ import { goTo } from '../../router.js';
 import { Cara } from '../ui.jsx';
 
 const fitxa = (n) => goTo('/plantilla/' + encodeURIComponent(n));
-export const TONS = { gold: 'bg-gold', garnet: 'bg-garnet', crema: 'bg-sorra' };
+export const TONS = { gold: 'bg-gold', verd: 'bg-verd', garnet: 'bg-garnet', crema: 'bg-sorra' };
 
 // Llista de jugadors amb barra. `rows`: [{ name, v: [valors], text }]; una barra per valor
 export function Barres({ rows, tons = ['gold'], fmt = String, quants = 8, dret }) {

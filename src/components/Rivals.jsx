@@ -4,7 +4,6 @@ import { useSeason } from '../SeasonContext.jsx';
 import { goTo } from '../router.js';
 import { COLOR_R, PARAULA, coma, nomTram, ordinal, previa, quan } from '../portada.js';
 import { Capcalera, Escut, Forma, H2, Ratlles, Tornar, equipPerNom } from './ui.jsx';
-import LligaTabs from './LligaTabs.jsx';
 
 export { Escut, equipPerNom };
 
@@ -14,7 +13,7 @@ const vist = (p, slug) => { const m = p.a === slug ? p.ga : p.gb, s = p.a === sl
 export default function Rivals({ slug }) {
   const { db } = useSeason();
   const R = db.rivals;
-  if (!R) return <div><LligaTabs on="rivals"/><Capcalera>Rivals</Capcalera><p className="py-10 text-sorra text-lg">D'aquesta temporada no hi ha dades dels rivals.</p></div>;
+  if (!R) return <div><Capcalera>Rivals</Capcalera><p className="py-10 text-sorra text-lg">D'aquesta temporada no hi ha dades dels rivals.</p></div>;
   return slug && R.equips.some(e => e.slug === slug) ? <Fitxa R={R} slug={slug} db={db}/> : <Llista R={R}/>;
 }
 
@@ -22,7 +21,6 @@ function Llista({ R }) {
   const nos = R.equips.find(e => e.nosaltres);
   return (
     <div>
-      <LligaTabs on="rivals"/>
       <Capcalera sub={`Tot el que diuen les actes fins a la jornada ${R.jornada}`}>Rivals</Capcalera>
       <ul className="grid md:grid-cols-2 md:gap-x-12">
         {R.equips.filter(e => !e.nosaltres).map(e => {
@@ -70,9 +68,9 @@ function Fitxa({ R, slug, db }) {
             : <p className="py-3.5 border-t border-ratlla text-sorra text-lg">Encara no hi hem jugat.</p>}</section>
 
         {P.tot.fa + P.tot.rep > 8 && <section className="md:col-span-2"><H2>Quan marquen i quan encaixen</H2>
-          <div className="flex gap-5 text-sorra mb-5"><span className="flex items-center gap-2"><i className="w-3 h-3 bg-garnet rounded-sm"/>Marquen</span><span className="flex items-center gap-2"><i className="w-3 h-3 bg-gold rounded-sm"/>Encaixen</span></div>
+          <div className="flex gap-5 text-sorra mb-5"><span className="flex items-center gap-2"><i className="w-3 h-3 bg-garnet rounded-sm"/>Marquen</span><span className="flex items-center gap-2"><i className="w-3 h-3 bg-verd rounded-sm"/>Encaixen</span></div>
           <div className="grid grid-cols-5 gap-2 md:gap-6">{P.trams.map((t, i) => <div key={i}>
-            <div className="h-40 flex items-end gap-1 md:gap-2 border-b border-crema/30">{[['fa', 'bg-garnet'], ['rep', 'bg-gold']].map(([k, c]) => <div key={k} className="flex-1 flex flex-col justify-end text-center h-full"><span className="font-display font-bold text-xl tabular-nums leading-none mb-1">{t[k]}</span><span className={`${c} rounded-t-sm`} style={{ height: `${(t[k] / maxT) * 78}%` }}/></div>)}</div>
+            <div className="h-40 flex items-end gap-1 md:gap-2 border-b border-crema/30">{[['fa', 'bg-garnet'], ['rep', 'bg-verd']].map(([k, c]) => <div key={k} className="flex-1 flex flex-col justify-end text-center h-full"><span className="font-display font-bold text-xl tabular-nums leading-none mb-1">{t[k]}</span><span className={`${c} rounded-t-sm`} style={{ height: `${(t[k] / maxT) * 78}%` }}/></div>)}</div>
             <p className="text-center text-sm md:text-base text-sorra mt-2 tabular-nums">{nomTram(i)}'</p></div>)}</div></section>}
 
         <section><H2>Qui marca</H2>{G.length ? <ol>{G.map(g => (

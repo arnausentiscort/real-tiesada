@@ -5,7 +5,7 @@ import { DEFENSE_TYPES, DEFENSE_WEIGHT } from '../defensa.js';
 import { RATING, buildRatings } from '../rating.js';
 import { goTo } from '../router.js';
 import { COLOR_R, coma, jn, marcador, temporada } from '../portada.js';
-import { Capcalera, H2, Pestanyes } from './ui.jsx';
+import { Capcalera, H2, Pestanyes, Xifres } from './ui.jsx';
 import { Barres, Nuvol, Taula } from './dades/peces.jsx';
 import Junts from './dades/Junts.jsx';
 import ExportExcelButton from './ExportExcel.jsx';
@@ -20,15 +20,16 @@ const Dos = ({ children }) => <div className="grid md:grid-cols-2 gap-x-14 gap-y
 
 let recordat = 'equip';
 
-export default function Dades({ onSelectMatch }) {
+// `dins`: al final de Stats, sense el que la portada ja ensenya
+export default function Dades({ onSelectMatch, dins }) {
   const { db, format, season } = useSeason();
   const st = useMemo(() => calcGlobalStats(db, format), [db, format]);
   const [tab, setTab] = useState(recordat);
-  const V = { equip: Equip, gols: Gols, perill: Perill, defensa: Defensa, impacte: Impacte, junts: Junts, minuts: Minuts, porter: Porters }[tab];
+  const V = { equip: dins ? Millors : Equip, gols: Gols, perill: Perill, defensa: Defensa, impacte: Impacte, junts: Junts, minuts: Minuts, porter: Porters }[tab];
   return (
     <div>
-      <Capcalera sub={`${season.label}, ${db.matches.length} partits`} dreta={<ExportExcelButton/>}>Dades</Capcalera>
-      <Pestanyes label="Quines dades" items={T} value={tab} onChange={t => { recordat = t; setTab(t); }} className="mb-8 -mx-4 px-4 md:mx-0 md:px-0"/>
+      {dins ? <H2 dreta={<ExportExcelButton/>} className="items-center">Estadístiques</H2> : <Capcalera sub={`${season.label}, ${db.matches.length} partits`} dreta={<ExportExcelButton/>}>Estadístiques</Capcalera>}
+      <Pestanyes label="Quines dades" items={dins ? T.map(x => x[0] === 'equip' ? ['equip', 'Millors partits'] : x) : T} value={tab} onChange={t => { recordat = t; setTab(t); }} className="mb-8 -mx-4 px-4 md:mx-0 md:px-0"/>
       <V key={tab + season.id} db={db} st={st} format={format} onSelectMatch={onSelectMatch}/>
       <nav aria-label="Més dades" className="mt-16 border-t border-ratlla flex flex-wrap gap-x-8">{[['/mapa', 'Mapa de gols'], ['/galeria', 'Galeria'], ['/mvp', 'MVP']].map(([to, l]) => <button key={to} type="button" onClick={() => goTo(to)} className="min-h-[56px] font-display font-bold text-2xl hover:text-gold">{l}</button>)}</nav>
     </div>
@@ -36,18 +37,23 @@ export default function Dades({ onSelectMatch }) {
 }
 
 function Equip({ db, onSelectMatch }) {
-  const t = temporada(db), notes = db.matches.map(m => ({ m, r: calcMatchRating(m) })).sort((a, b) => b.r.nota - a.r.nota);
   return (
     <div className="space-y-12">
-      <dl className="grid grid-cols-3 md:grid-cols-5 gap-y-6">{[[t.v, 'victòries', 'text-gold'], [t.e, t.e === 1 ? 'empat' : 'empats', ''], [t.d, 'derrotes', 'text-garnet-clar'], [t.gf, 'gols a favor', ''], [t.ga, 'en contra', '']].map(([v, l, c]) =>
-        <div key={l} className="flex flex-col-reverse"><dt className="text-sorra mt-1">{l}</dt><dd className={`font-display font-black text-7xl leading-[0.85] tabular-nums ${c}`}>{v}</dd></div>)}</dl>
+      <Xifres T={temporada(db)}/>
       {db.matches.length > 1 && <section><H2>Forma per jornada</H2><TeamForm db={db} onSelectMatch={onSelectMatch}/></section>}
+      <Millors db={db} onSelectMatch={onSelectMatch}/>
+    </div>
+  );
+}
+
+function Millors({ db, onSelectMatch }) {
+  const notes = db.matches.map(m => ({ m, r: calcMatchRating(m) })).sort((a, b) => b.r.nota - a.r.nota);
+  return (
       <section><H2>Millors partits</H2><p className="text-sorra max-w-prose mb-4">Nota sobre 10: resultat, atac, defensa (gols i xuts seus a porta) i porter.</p>
         <ol className="md:columns-2 md:gap-14">{notes.map(({ m, r }) => { const x = marcador(m); return (
           <li key={m.id} className="break-inside-avoid"><button type="button" onClick={() => onSelectMatch(m)} className="group w-full min-h-[60px] border-t border-ratlla grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-3 text-left">
             <b className="font-display font-extrabold text-3xl tabular-nums">{coma(r.nota)}</b><span className="min-w-0 leading-tight"><span className="block font-semibold text-[17px] truncate group-hover:text-gold transition-colors">{m.opponent}</span><span className="text-pols">J{jn(m)}, {r.label.toLowerCase()}</span></span>
             <span className={`font-display font-bold text-3xl tabular-nums ${COLOR_R[x.r]}`}>{x.gf}–{x.ga}</span></button></li>); })}</ol></section>
-    </div>
   );
 }
 
@@ -58,8 +64,8 @@ function Gols({ st, db }) {
     <div className="space-y-12"><Dos>
       <section><H2>Golejadors</H2><Barres rows={barra(st.topScorers)}/></section>
       <section><H2>Assistències</H2><Barres rows={barra(st.topAssists)}/></section></Dos>
-      <section><H2>Amb ells al camp</H2><p className="text-sorra max-w-prose mb-4">Gols que hem fet (daurat) i rebut (grana) mentre jugaven, també de porter.</p>
-        <Barres rows={dos} tons={['gold', 'garnet']} quants={20} dret={r => <span className="text-2xl"><span className="text-gold">{r.v[0]}</span><span className="text-pols">–</span><span className="text-garnet-clar">{r.v[1]}</span></span>}/></section>
+      <section><H2>Amb ells al camp</H2><p className="text-sorra max-w-prose mb-4">Gols que hem fet (verd) i rebut (vermell) mentre jugaven, també de porter.</p>
+        <Barres rows={dos} tons={['verd', 'garnet']} quants={20} dret={r => <span className="text-2xl"><span className="text-verd">{r.v[0]}</span><span className="text-pols">–</span><span className="text-garnet-clar">{r.v[1]}</span></span>}/></section>
       {st.yellowCards.length > 0 && <section className="md:max-w-[50%]"><H2>Targetes grogues</H2><Barres rows={barra(st.yellowCards)}/></section>}
     </div>
   );
@@ -102,9 +108,9 @@ function Impacte({ st, db, format }) {
   const s = (c, p, n) => (gk ? 0 : L[c][n] || 0) + (gk || tot ? L[p][n] || 0 : 0);
   const rows = db.roster.map(({ name: n }) => { const secs = s('c', 'p', n), k = secs ? M * 60 / secs : 0; return { name: n, secs, v: [s('fc', 'fp', n) * k, s('ac', 'ap', n) * k] }; }).filter(r => r.secs >= (gk ? 600 : 1800)).sort((a, b) => (b.v[0] - b.v[1]) - (a.v[0] - a.v[1]));
   return (
-    <section><H2>Gols per {M} minuts amb ells al camp</H2><p className="text-sorra max-w-prose">Daurat, els que fem; grana, els que rebem. Amb {gk ? 10 : 30} minuts o més.</p>
+    <section><H2>Gols per {M} minuts amb ells al camp</H2><p className="text-sorra max-w-prose">Verd, els que fem; vermell, els que rebem. Amb {gk ? 10 : 30} minuts o més.</p>
       <Pestanyes label="On jugaven" value={mode} onChange={setMode} items={[['camp', 'De camp'], ['porter', 'De porter'], ['tot', 'Tot']]} className="my-4"/>
-      <Barres key={mode} rows={rows} tons={['gold', 'garnet']} quants={20} dret={r => { const d = r.v[0] - r.v[1]; return <><span className={`block text-3xl ${d > 0.05 ? 'text-gold' : d < -0.05 ? 'text-garnet-clar' : ''}`}>{d > 0 ? '+' : ''}{coma(d)}</span><span className="font-sans font-normal text-sm text-pols">{coma(r.v[0])} a {coma(r.v[1])}</span></>; }}/></section>
+      <Barres key={mode} rows={rows} tons={['verd', 'garnet']} quants={20} dret={r => { const d = r.v[0] - r.v[1]; return <><span className={`block text-3xl ${d > 0.05 ? 'text-verd' : d < -0.05 ? 'text-garnet-clar' : ''}`}>{d > 0 ? '+' : ''}{coma(d)}</span><span className="font-sans font-normal text-sm text-pols">{coma(r.v[0])} a {coma(r.v[1])}</span></>; }}/></section>
   );
 }
 

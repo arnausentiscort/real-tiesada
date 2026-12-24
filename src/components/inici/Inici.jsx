@@ -1,12 +1,15 @@
 // La portada: què ve, què ha passat i qui destaca. Tot surt del que ja hi ha apuntat
-import React, { useMemo } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { useSeason } from '../../SeasonContext.jsx';
 import { calcGlobalStats } from '../../utils.js';
 import { goTo } from '../../router.js';
 import { COLOR_R, PARAULA, coma, fites, golejadorsDe, jn, marcador, ordinal, previa, proper, quan, temporada } from '../../portada.js';
-import { Boto, Cara, Escut, Foto, H2, NOSALTRES, Ratlles, Resultat, equipPerNom } from '../ui.jsx';
+import { Boto, Cara, Escut, Foto, H2, NOSALTRES, Ratlles, Resultat, Xifres, equipPerNom } from '../ui.jsx';
 import Evolucio from '../Evolucio.jsx';
+import TeamForm from '../TeamForm.jsx';
+
+const Dades = lazy(() => import('../Dades.jsx'));
 
 const llista = (l) => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} i ${l.at(-1)}`;
 const partit = (m) => goTo('/partit/' + encodeURIComponent(m.id));
@@ -19,14 +22,20 @@ export default function Inici() {
   const last = db.matches.at(-1);
   return (
     <div className="space-y-14 md:space-y-20">
-      {next ? <Cartell db={db} next={next}/> : <Resum season={season} T={T} n={db.matches.length}/>}
+      <div>
+        {next ? <Cartell db={db} next={next}/> : <Resum season={season} T={T} n={db.matches.length}/>}
+        {next && <Despres db={db} next={next}/>}
+      </div>
+      {last && <Cami db={db} season={season} T={T}/>}
       {last && <Ultim m={last} sn={sn} minuts={format.totalMinutes}/>}
+      {db.matches.length > 1 && <section><H2>Forma per jornada</H2><TeamForm db={db} onSelectMatch={partit}/></section>}
       <Destacats st={st} by={by} db={db}/>
       <div className="grid md:grid-cols-2 gap-14 md:gap-12 items-start">
         <Lliga db={db}/>
         {season.id === 's3' && <Fites F={F}/>}
       </div>
-      <Temporada db={db} T={T}/>
+      <Partits db={db}/>
+      <Suspense fallback={<div className="min-h-[400px]"/>}><Dades dins onSelectMatch={partit}/></Suspense>
     </div>
   );
 }
@@ -44,13 +53,65 @@ function Cartell({ db, next }) {
           <Escut equip={rival || { nom: next.opponent }} size={112} className="md:!w-[190px] md:!h-[190px]"/>
         </div>
         <div>
-          <p className="text-lg text-crema"><b className="text-gold font-bold">{q.falta}</b>, {q.dia} {q.num} {q.mes}</p>
-          <h1 className="font-display font-black uppercase leading-[0.84] text-[clamp(4.25rem,23vw,9.5rem)] md:text-[clamp(5rem,11vw,9.5rem)] mt-2 text-balance">{next.opponent}</h1>
-          <p className="font-display font-bold text-4xl md:text-5xl mt-3"><span className="text-gold tabular-nums">{q.hora}</span> al Velòdrom</p>
+          <p className="text-lg text-crema">{next.jornada}, {next.isHome ? 'local' : 'visitant'}</p>
+          <p className="font-display font-extrabold text-3xl md:text-4xl leading-none mt-3 text-garnet-clar">Real Tiesada contra</p>
+          <h1 className="font-display font-black uppercase leading-[0.84] text-[clamp(4.25rem,23vw,9.5rem)] md:text-[clamp(5rem,11vw,9.5rem)] mt-1 text-balance">{next.opponent}</h1>
+          <p className="font-display font-bold text-3xl md:text-4xl mt-3 leading-none">{q.dia[0].toUpperCase() + q.dia.slice(1)} {q.num} {q.mes}, <span className="text-gold tabular-nums">{q.hora}</span> al Velòdrom</p>
+          <CompteEnrere iso={next.date}/>
           {P && <p className="mt-4 max-w-[38ch] text-[17px] leading-snug">Van a la {ordinal(P.eq.pos, true)} posició i fan {coma(P.eq.gf / (P.eq.pj || 1))} gols per partit.{abans ? ` L'últim cop: ${abans.n}–${abans.e}, ${PARAULA[abans.n > abans.e ? 'V' : abans.n < abans.e ? 'D' : 'E'].toLowerCase()}.` : ''}</p>}
           {rival && <Boto className="mt-7 w-full sm:w-auto" onClick={() => goTo('/rivals/' + rival.slug)}>Preparar el partit <ArrowRight className="w-[18px] h-[18px]"/></Boto>}
         </div>
       </div>
+    </section>
+  );
+}
+
+// Dies, hores, minuts i segons que falten
+function CompteEnrere({ iso }) {
+  const [ara, setAra] = useState(Date.now);
+  useEffect(() => { const t = setInterval(() => setAra(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const s = Math.floor((new Date(iso) - ara) / 1000);
+  if (s <= 0) return <p className="mt-5 text-lg font-semibold text-verd">S'està jugant o tot just s'ha acabat</p>;
+  return (
+    <div role="timer" aria-live="off" aria-label={`Falten ${Math.floor(s / 86400)} dies`} className="mt-5 flex gap-5 md:gap-7">
+      {[[Math.floor(s / 86400), 'dies'], [Math.floor(s / 3600) % 24, 'hores'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 'seg']].map(([v, l]) =>
+        <span key={l} className="min-w-[2.9rem]"><b className="block font-display font-black text-5xl md:text-6xl leading-[0.85] tabular-nums text-gold">{String(v).padStart(2, '0')}</b><span className="block mt-1 text-sorra">{l}</span></span>)}
+    </div>
+  );
+}
+
+function Despres({ db, next }) {
+  const l = (db.calendar || []).filter(c => new Date(c.date) > new Date(next.date)).sort((a, b) => new Date(a.date) - new Date(b.date)).slice(0, 3);
+  if (!l.length) return null;
+  return (
+    <ul className="mt-4 grid md:grid-cols-3 md:gap-x-8">{l.map(c => { const q = quan(c.date); return (
+      <li key={c.jornada}><button type="button" onClick={() => goTo('/calendari')} className="group w-full min-h-[56px] border-b border-ratlla flex items-center gap-3 text-left">
+        <Escut equip={equipPerNom(db.rivals, c.opponent) || { nom: c.opponent }} size={28}/><span className="flex-1 min-w-0 font-semibold truncate group-hover:text-gold transition-colors">{c.opponent}</span><span className="text-sorra whitespace-nowrap tabular-nums">{q.num} {q.mes}, {q.hora}</span></button></li>); })}</ul>
+  );
+}
+
+// La temporada d'un cop d'ull: una bola per jornada
+const BOLA = { V: 'border-verd text-verd bg-verd/10', E: 'border-gold text-gold bg-gold/10', D: 'border-garnet-clar text-garnet-clar bg-garnet/10' };
+function Cami({ db, season, T }) {
+  const ref = useRef(null), jugats = db.matches;
+  const queden = (db.calendar || []).filter(c => new Date(c.date) > new Date() && !jugats.some(m => m.jornada === c.jornada)).sort((a, b) => new Date(a.date) - new Date(b.date));
+  useEffect(() => { const c = ref.current, u = c?.querySelector('[data-ultim]'); if (u) c.scrollLeft = u.offsetLeft - c.offsetLeft - c.clientWidth / 2 + u.offsetWidth / 2; }, [db]);
+  return (
+    <section>
+      <H2 dreta={<span className="text-sorra">{season.period}</span>}>{season.label}{season.id === 's3' && <span className="text-garnet-clar">, temporada actual</span>}</H2>
+      <div className="mt-6"><Xifres T={T}/></div>
+      <ol ref={ref} data-noswipe className="relative mt-8 -mx-4 px-4 md:mx-0 md:px-0 flex overflow-x-auto no-scrollbar">
+        {jugats.map((m, i) => { const x = marcador(m); return (
+          <li key={m.id} data-ultim={i === jugats.length - 1 || undefined} className="relative shrink-0 w-[78px] text-center">
+            <span aria-hidden className="absolute left-0 right-0 top-[30px] h-px bg-ratlla"/>
+            <button type="button" onClick={() => partit(m)} aria-label={`${m.jornada}, ${m.opponent}, ${PARAULA[x.r].toLowerCase()} ${x.gf} a ${x.ga}`} className="relative w-full group">
+              <span className="block w-[62px] mx-auto rounded-full bg-ink-900"><span className={`h-[62px] rounded-full border-2 flex items-center justify-center font-display font-extrabold text-2xl tabular-nums transition-transform group-hover:scale-105 ${BOLA[x.r]}`}>{x.gf}–{x.ga}</span></span>
+              <span className="block mt-2 text-sm font-semibold">J{jn(m)}</span><span className="block text-[13px] text-pols truncate px-1">{m.opponent}</span></button></li>); })}
+        {queden.map(c => (
+          <li key={c.jornada} className="relative shrink-0 w-[78px] text-center"><span aria-hidden className="absolute left-0 right-0 top-[30px] h-px bg-ratlla"/>
+            <span className="relative block w-[62px] mx-auto rounded-full bg-ink-900"><span className="h-[62px] rounded-full border-2 border-dashed border-ink-600 flex items-center justify-center font-display font-bold text-lg text-pols tabular-nums">{new Date(c.date).getDate()}/{new Date(c.date).getMonth() + 1}</span></span>
+            <span className="block mt-2 text-sm font-semibold text-pols">J{jn(c)}</span><span className="block text-[13px] text-pols truncate px-1">{c.opponent}</span></li>))}
+      </ol>
     </section>
   );
 }
@@ -72,7 +133,7 @@ function Ultim({ m, sn, minuts }) {
       <button type="button" onClick={() => partit(m)} className="group w-full text-left grid md:grid-cols-[auto_1fr] gap-x-12 gap-y-5 items-end">
         <span>
           <span className="block text-sorra">{PARAULA[r]} contra {m.opponent}, {m.jornada.toLowerCase()}</span>
-          <Resultat m={m} className="block !font-black text-[clamp(6rem,33vw,11rem)] leading-[0.82] mt-3 -ml-0.5"/>
+          <Resultat m={m} className="block !font-black text-[clamp(5rem,25vw,9rem)] leading-[0.82] mt-3 -ml-0.5"/>
         </span>
         <span className="block min-w-0">
           <Evolucio match={m} minuts={minuts} alt={110}/>
@@ -133,18 +194,16 @@ function Fites({ F }) {
   );
 }
 
-function Temporada({ db, T }) {
+function Partits({ db }) {
   return (
     <section>
-      <H2>{T.v} victòries, {T.e} {T.e === 1 ? 'empat' : 'empats'}, {T.d} derrotes</H2>
-      <p className="text-sorra">{T.gf} gols a favor i {T.ga} en contra.</p>
+      <H2>Partits</H2>
       <ul className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 md:gap-x-10">
         {[...db.matches].reverse().map(m => { const x = marcador(m); return (
           <li key={m.id}><button type="button" onClick={() => partit(m)} className="group w-full border-t border-ratlla py-3 text-left">
             <span className={`block font-display font-black text-5xl leading-none tabular-nums ${COLOR_R[x.r]}`}>{x.gf}–{x.ga}</span>
             <span className="block mt-1.5 text-[15px] truncate group-hover:text-gold transition-colors"><span className="text-pols">J{jn(m)}</span> {m.opponent}</span></button></li>); })}
       </ul>
-      <Boto tone="quiet" className="mt-7 w-full sm:w-auto" onClick={() => goTo('/dades')}>Totes les estadístiques</Boto>
     </section>
   );
 }

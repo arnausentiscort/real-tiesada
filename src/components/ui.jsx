@@ -37,8 +37,8 @@ export const Ratlles = ({ className = '', style }) => <div aria-hidden className
 
 export const Resultat = ({ m, className = '' }) => { const { gf, ga, r } = marcador(m); return <span className={`font-display font-bold tabular-nums whitespace-nowrap ${COLOR_R[r]} ${className}`}>{gf}–{ga}</span>; };
 export const Forma = ({ forma, className = '' }) => (
-  <span className={`font-display font-semibold tracking-[0.12em] ${className}`} aria-label={`Últims: ${(forma || []).join(', ')}`}>
-    {(forma || []).map((r, i) => <span key={i} className={r === 'D' ? 'text-pols' : r === 'V' ? 'text-gold' : 'text-crema'}>{r}</span>)}
+  <span role="img" className={`inline-flex items-center gap-1 align-middle ${className}`} aria-label={`Últims: ${(forma || []).join(', ')}`}>
+    {(forma || []).map((r, i) => <i key={i} className={`w-2.5 h-2.5 rounded-full ${{ V: 'bg-verd', E: 'bg-gold', D: 'bg-garnet-clar' }[r]}`}/>)}
   </span>
 );
 
@@ -64,3 +64,8 @@ export const Tornar = ({ to, children }) => (
 export const Boto = ({ tone = 'gold', className = '', children, ...p }) => (
   <button type="button" {...p} className={`min-h-[48px] px-5 rounded-lg font-semibold inline-flex items-center justify-center gap-2 transition-colors active:scale-[0.98] ${tone === 'gold' ? 'bg-gold text-ink-950 hover:bg-[#f0d298]' : 'bg-ink-800 text-crema hover:bg-ink-700'} ${className}`}>{children}</button>
 );
+// Victòries, empats, derrotes i gols
+export function Xifres({ T }) {
+  return <dl className="grid grid-cols-5 gap-x-2">{[[T.v, 'victòries', 'text-verd'], [T.e, T.e === 1 ? 'empat' : 'empats', 'text-gold'], [T.d, 'derrotes', 'text-garnet-clar'], [T.gf, 'a favor', ''], [T.ga, 'en contra', 'text-sorra']].map(([v, l, c]) =>
+    <div key={l} className="flex flex-col-reverse"><dt className="text-sorra mt-1.5 text-[14px] sm:text-base">{l}</dt><dd className={`font-display font-black text-6xl md:text-8xl leading-[0.85] tabular-nums ${c}`}>{v}</dd></div>)}</dl>;
+}

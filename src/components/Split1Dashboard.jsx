@@ -109,7 +109,7 @@ export default function Split1Dashboard() {
   return (
     <div className="animate-fade-in">
       <Capcalera sub="Futbol sala, tardor de 2025">Split 1</Capcalera>
-      <div className="flex gap-10 mb-8">{[[matches.length, 'partits', ''], [suma('gf'), 'gols a favor', 'text-gold'], [suma('ga'), 'en contra', 'text-garnet-clar']].map(([v, l, c]) =>
+      <div className="flex gap-10 mb-8">{[[matches.length, 'partits', ''], [suma('gf'), 'gols a favor', 'text-verd'], [suma('ga'), 'en contra', 'text-garnet-clar']].map(([v, l, c]) =>
         <div key={l}><b className={`font-display font-black text-6xl leading-none tabular-nums ${c}`}>{v}</b><span className="block text-sorra">{l}</span></div>)}</div>
       <Pestanyes label="Apartat del Split 1" value={tab} onChange={setTab} items={[['resum', 'Resum'], ['mvp', 'MVP'], ['partits', 'Partits'], ['plantilla', 'Plantilla']]} className="mb-8"/>
       {tab === 'resum' && <div className="grid lg:grid-cols-2 gap-x-14 gap-y-10">

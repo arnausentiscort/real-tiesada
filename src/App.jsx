@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
-import { BarChart3, ChevronDown, Home as House, Presentation, Trophy, Users } from 'lucide-react';
+import { BarChart3, CalendarDays, Presentation, Shield, Trophy, Users } from 'lucide-react';
 import Inici            from './components/inici/Inici.jsx';
 import LoadingScreen    from './components/LoadingScreen.jsx';
 import Confetti         from './components/Confetti.jsx';
@@ -46,28 +46,28 @@ import { HASH_FOR, parseHash, goTo } from './router.js';
 
 const BASE = import.meta.env.BASE_URL;
 
-// Quin split es mira. És un <select> de debò: el mòbil hi posa la seva roda
+// Els tres splits sempre a la vista; el que es mira, en grana
 function SeasonToggle({ season, onChange }) {
   return (
-    <label className="relative inline-flex items-center rounded-lg text-crema hover:bg-ink-800 focus-within:ring-2 focus-within:ring-gold">
-      <span className="sr-only">Temporada</span>
-      <select value={season} onChange={e => onChange(e.target.value)} className="appearance-none bg-transparent min-h-[44px] pl-3 pr-9 text-[16px] font-semibold cursor-pointer outline-none">
-        {[...SEASONS].reverse().map(s => <option key={s.id} value={s.id} disabled={s.disabled} className="bg-ink-850">{s.label}</option>)}
-      </select>
-      <ChevronDown aria-hidden className="absolute right-2.5 w-4 h-4 text-pols pointer-events-none"/>
-    </label>
+    <div role="group" aria-label="Temporada" className="flex rounded-xl bg-ink-950 p-1 ring-1 ring-ratlla">
+      {SEASONS.map(s => (
+        <button key={s.id} type="button" aria-pressed={season === s.id} disabled={s.disabled} onClick={() => onChange(s.id)}
+          className={`min-h-[44px] px-2 sm:px-3 rounded-lg leading-tight whitespace-nowrap transition-colors ${season === s.id ? 'bg-garnet text-white' : 'text-sorra hover:text-crema hover:bg-ink-800'}`}>
+          <b className="block text-[15px]">{s.label}</b><span className={`block text-[12px] ${season === s.id ? 'text-white/85' : 'text-pols'}`}>{s.period}</span></button>))}
+    </div>
   );
 }
 
-// Cinc llocs. La lliga en té tres a dins: taula, calendari i rivals
+// Els sis llocs de sempre. Totes les dades són a Stats
 const NAV = [
-  { id: 'dashboard', label: 'Inici',  Icon: House,       views: ['dashboard'] },
-  { id: 'squad',     label: 'Equip',  Icon: Users,        views: ['squad', 'compare'] },
-  { id: 'clasificacion', label: 'Lliga', Icon: Trophy,    views: ['clasificacion', 'calendari', 'rivals'] },
-  { id: 'dades',     label: 'Dades',  Icon: BarChart3,    views: ['dades', 'heatmap', 'galeria', 'mvp'] },
-  { id: 'pissarra',  label: 'Tàctica', Icon: Presentation, views: ['pissarra'] },
+  { id: 'dashboard', label: 'Stats', Icon: BarChart3, views: ['dashboard', 'dades', 'heatmap', 'galeria', 'mvp'] },
+  { id: 'squad', label: 'Plantilla', Icon: Users, views: ['squad', 'compare'] },
+  { id: 'clasificacion', label: 'Classificació', Icon: Trophy, views: ['clasificacion'] },
+  { id: 'calendari', label: 'Calendari', Icon: CalendarDays, views: ['calendari'] },
+  { id: 'rivals', label: 'Rivals', Icon: Shield, views: ['rivals'] },
+  { id: 'pissarra', label: 'Tàctica', Icon: Presentation, views: ['pissarra'] },
 ];
-const ORDRE = ['dashboard', 'squad', 'clasificacion', 'calendari', 'rivals', 'dades', 'pissarra'];
+const ORDRE = ['dashboard', 'squad', 'clasificacion', 'calendari', 'rivals', 'pissarra'];
 
 // L'arrencada animada, un cop al dia
 const INTRO_KEY = 'rt:intro';
@@ -210,24 +210,24 @@ export default function App() {
   if (loading) return <LoadingScreen onDone={introDone} />;
 
   return (
-    <div className={`min-h-screen text-crema font-sans ${legacy ? 'pb-10' : 'pb-28'} md:pb-10`}>
+    <div className={`min-h-screen text-crema font-sans ${legacy ? 'pb-10' : 'pb-28'} lg:pb-10`}>
       <a href="#contingut" onClick={e => { e.preventDefault(); document.getElementById('contingut')?.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-gold focus:text-ink-950 focus:px-4 focus:py-3 focus:rounded-lg">Anar al contingut</a>
       <Confetti active={confetti} delay={500} />
       <VictoryOverlay match={victory} first={firstWin} />
 
       <nav aria-label="Principal" className="bg-ink-900/95 backdrop-blur-sm border-b border-ratlla px-3 md:px-6 sticky top-0 z-50"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
-        <div className="max-w-6xl mx-auto flex items-center h-14 md:h-16 gap-2">
+        <div className="max-w-6xl mx-auto flex items-center h-16 gap-2">
           {/* Triple clic: admin */}
           <button onClick={handleLogoClick} className="flex items-center gap-3 shrink-0 min-h-[44px] pr-2" aria-label="Real Tiesada, inici">
             <img src={`${BASE}escut.svg`} alt="" className="w-9 h-10 object-contain" />
-            <span className="font-display font-extrabold text-2xl leading-none">{DATABASE.teamName}</span>
+            <span className="font-display font-extrabold text-2xl leading-none hidden sm:inline lg:hidden xl:inline">{DATABASE.teamName}</span>
           </button>
           {!legacy && (
-            <div className="hidden md:flex items-stretch h-full ml-6">
+            <div className="hidden lg:flex items-stretch h-full xl:ml-3">
               {NAV.map(n => (
                 <button key={n.id} onClick={() => navTo(n.id)} aria-current={activeNav === n.id ? 'page' : undefined}
-                  className={`px-4 font-semibold border-b-2 transition-colors ${activeNav === n.id ? 'text-crema border-gold' : 'text-sorra border-transparent hover:text-crema'}`}>{n.label}</button>
+                  className={`px-3 font-semibold border-b-2 transition-colors ${activeNav === n.id ? 'text-crema border-gold' : 'text-sorra border-transparent hover:text-crema'}`}>{n.label}</button>
               ))}
             </div>
           )}
@@ -238,6 +238,7 @@ export default function App() {
 
       {/* ── CONTINGUT ── */}
       <main id="contingut" tabIndex={-1} className="max-w-6xl mx-auto px-4 md:px-6 py-5 md:py-10 outline-none">
+        {season !== CURRENT_SEASON_ID && <p className="-mt-1 mb-6 flex flex-wrap items-center gap-x-3 text-sorra">Mires l'{getSeason(season)?.label}, ja acabat. <button type="button" onClick={() => handleSeasonChange(CURRENT_SEASON_ID)} className="min-h-[44px] font-semibold text-gold">Tornar a l'actual</button></p>}
         <SeasonProvider seasonId={season}>
           {/* El panel admin viu dins del provider: escriu sobre la temporada activa */}
           {showAdmin && (
@@ -275,13 +276,13 @@ export default function App() {
       </footer>
 
       {!legacy && (
-        <div className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-ink-900/95 backdrop-blur-sm border-t border-ratlla" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-ink-900/95 backdrop-blur-sm border-t border-ratlla" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
           <nav aria-label="Seccions" className="flex items-stretch h-[60px]">
             {NAV.map(({ id, label, Icon }) => {
               const on = activeNav === id;
               return <button key={id} onClick={() => navTo(id)} aria-current={on ? 'page' : undefined}
-                className={`flex-1 flex flex-col items-center justify-center gap-1 transition-colors ${on ? 'text-gold' : 'text-pols'}`}>
-                <Icon className="w-[22px] h-[22px]" strokeWidth={on ? 2.25 : 1.75}/><span className="text-[13px] font-semibold leading-none">{label}</span></button>;
+                className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-1 transition-colors ${on ? 'text-gold' : 'text-pols'}`}>
+                <Icon className="w-[22px] h-[22px]" strokeWidth={on ? 2.25 : 1.75}/><span className="text-[12px] font-semibold leading-none tracking-[-0.01em]">{label}</span></button>;
             })}
           </nav>
         </div>

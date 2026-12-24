@@ -6,7 +6,7 @@ import { coma, jn, totalCarrera } from '../../portada.js';
 import { calcRating } from '../playerRating.js';
 import PlayerForm from '../PlayerForm.jsx';
 import { BASE, Boto, Cara, H2, Pestanyes, Ratlles, Tornar } from '../ui.jsx';
-import { companysDe, golsDe, jornades, momentsDe, val, videoDe } from './dades.js';
+import { POS, companysDe, golsDe, jornades, momentsDe, nivell, val, videoDe } from './dades.js';
 import Nota from './Nota.jsx';
 
 const min = (s) => Math.round(s / 60);
@@ -15,7 +15,7 @@ const plural = (n, un, molts) => (n === 1 ? un : molts);
 export default function Fitxa({ player: p, stats, db, format }) {
   const [tab, setTab] = useState('resum'), [copiat, setCopiat] = useState(false);
   useEffect(() => { const k = e => e.key === 'Escape' && goBack('/plantilla'); addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
-  const gk = p.position === 'Porter', nota = calcRating(p, stats, db), R = !gk && buildRatings(db)[p.name];
+  const gk = p.position === 'Porter', nota = calcRating(p, stats, db), T = nivell(nota), R = !gk && buildRatings(db)[p.name];
   const D = useMemo(() => ({ moments: momentsDe(db, p.name), gols: golsDe(db, p.name, 'scorer'), ass: golsDe(db, p.name, 'assist'), amb: companysDe(db, p.name) }), [db, p.name]);
   const n = (l) => val(l, p.name), camp = n(stats.minutesCamp), porter = n(stats.minutesPorter), tot = totalCarrera(p.id);
   const comparteix = async () => {
@@ -29,8 +29,8 @@ export default function Fitxa({ player: p, stats, db, format }) {
   const items = [['resum', 'Temporada'], R?.rating != null && ['nota', 'La nota'], D.gols.length + D.ass.length > 0 && ['gols', 'Gols'], ['moments', 'Moments'], D.amb.length > 0 && ['amb', 'Companys']].filter(Boolean);
   return (
     <article>
-      <Tornar to="/plantilla">L'equip</Tornar>
-      <header className="relative isolate -mx-4 md:mx-0 mt-2 md:rounded-2xl overflow-hidden bg-black md:min-h-[480px] md:flex md:items-end">
+      <Tornar to="/plantilla">La plantilla</Tornar>
+      <header className="relative isolate -mx-4 md:mx-0 mt-2 md:rounded-2xl overflow-hidden bg-black md:min-h-[480px] md:flex md:items-end" style={T && { boxShadow: `inset 0 -3px 0 ${T.color}` }}>
         <Ratlles className="absolute inset-x-0 bottom-0 h-[70%] opacity-70 md:[--w:44px]"/>
         <div className="relative h-[400px] md:absolute md:inset-y-0 md:right-0 md:h-full md:w-[52%]">
           {p.photo ? <img src={BASE + p.photo} alt="" className="absolute inset-0 w-full h-full object-cover object-top mix-blend-lighten"/>
@@ -38,11 +38,11 @@ export default function Fitxa({ player: p, stats, db, format }) {
         </div>
         <div className="absolute inset-x-0 bottom-0 h-[75%] bg-gradient-to-t from-black via-black/70 to-transparent md:hidden"/>
         <div className="relative -mt-44 md:mt-0 px-4 md:px-12 pb-7 md:pb-12 md:max-w-[62%]">
-          <p className="text-lg text-crema">{p.position}{p.number != null && `, dorsal ${p.number}`}{p.status === 'lesionat' && <span className="text-garnet-clar">, lesionat</span>}</p>
+          <p className="text-lg text-crema"><b style={{ color: POS[p.position]?.[1] }}>{p.position}</b>{p.number != null && `, dorsal ${p.number}`}{p.status === 'lesionat' && <span className="text-garnet-clar">, lesionat</span>}</p>
           <h1 className="font-display font-black leading-[0.84] text-[clamp(4rem,20vw,7.5rem)] mt-1.5 break-words">{p.shirtName || p.name}</h1>
           {p.name.toUpperCase() !== p.shirtName && <p className="text-sorra mt-2">{p.name}</p>}
           <dl className="mt-6 flex items-end gap-7 md:gap-10">{[...grans, nota != null && [nota, 'nota']].filter(Boolean).map(([v, l]) => (
-            <div key={l} className="flex flex-col-reverse"><dt className="text-sm md:text-base text-sorra mt-1">{l}</dt><dd className={`font-display font-black text-5xl md:text-6xl leading-[0.85] tabular-nums ${l === 'nota' ? 'text-gold' : ''}`}>{v}</dd></div>))}</dl>
+            <div key={l} className="flex flex-col-reverse"><dt className="text-sm md:text-base text-sorra mt-1">{l}</dt><dd className={`font-display font-black text-5xl md:text-6xl leading-[0.85] tabular-nums `} style={l === 'nota' ? { color: T?.color } : undefined}>{v}</dd></div>))}</dl>
         </div>
       </header>
       <div className="grid grid-cols-2 md:flex gap-3 mt-5">

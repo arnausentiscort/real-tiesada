@@ -22,7 +22,7 @@ export default function Evolucio({ match, alt = 96, minuts = 50, className = '' 
           <clipPath id={`${id}u`}><rect x="0" y="-5" width="1000" height={d.zero + 5}/></clipPath>
           <clipPath id={`${id}d`}><rect x="0" y={d.zero} width="1000" height="110"/></clipPath>
         </defs>
-        {[['u', '#E5C07B'], ['d', '#C0392B']].map(([k, c]) => <g key={k} clipPath={`url(#${id}${k})`}><path d={d.area} fill={c} opacity=".28"/><path d={d.line} fill="none" stroke={c === '#C0392B' ? '#EE6C56' : c} strokeWidth="2.5" vectorEffect="non-scaling-stroke"/></g>)}
+        {[['u', '#4CC38A'], ['d', '#C0392B']].map(([k, c]) => <g key={k} clipPath={`url(#${id}${k})`}><path d={d.area} fill={c} opacity=".28"/><path d={d.line} fill="none" stroke={c === '#C0392B' ? '#EE6C56' : c} strokeWidth="2.5" vectorEffect="non-scaling-stroke"/></g>)}
         <line x1="0" x2="1000" y1={d.zero} y2={d.zero} stroke="#F4EDE3" strokeOpacity=".28" vectorEffect="non-scaling-stroke"/>
       </svg>
       <figcaption className="flex justify-between text-sm text-pols tabular-nums mt-1"><span>0'</span><span>{Math.round(minuts / 2)}'</span><span>{minuts}'</span></figcaption>

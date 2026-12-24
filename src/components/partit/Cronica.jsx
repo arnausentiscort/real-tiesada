@@ -37,7 +37,7 @@ function Gol({ g, db, onJump }) {
   return (
     <li className={`relative overflow-hidden border-t border-ratlla min-h-[104px] py-4 grid grid-cols-[5.5rem_minmax(0,1fr)_auto] md:grid-cols-[8rem_minmax(0,1fr)_auto] gap-3 items-center ${nostre && p?.photo ? 'pr-24 md:pr-36' : ''}`}>
       {nostre && p?.photo && <img src={BASE + (p.photoCel || p.photo)} alt="" loading="lazy" className="absolute right-6 md:right-8 inset-y-0 h-full w-28 md:w-36 object-cover object-top mix-blend-lighten pointer-events-none"/>}
-      <span className="leading-none"><b className={`block font-display font-black text-5xl md:text-6xl leading-[0.85] tabular-nums whitespace-nowrap ${nostre ? 'text-gold' : 'text-garnet-clar'}`}>{g.a}–{g.b}</b><span className="block text-pols mt-2 tabular-nums">{g.time}</span></span>
+      <span className="leading-none"><b className={`block font-display font-black text-5xl md:text-6xl leading-[0.85] tabular-nums whitespace-nowrap ${nostre ? 'text-verd' : 'text-garnet-clar'}`}>{g.a}–{g.b}</b><span className="block text-pols mt-2 tabular-nums">{g.time}</span></span>
       <div className="min-w-0"><b className="font-display text-2xl md:text-3xl leading-none">{nostre ? p?.shirtName || g.scorer || 'Gol' : 'Gol seu'}</b>
         {g.assist && <span className="block text-sorra">Assistència de {as?.shirtName || g.assist}</span>}{g.notes && <p className="text-sorra leading-snug mt-1">{g.notes}</p>}
         {g.localVideoUrl && <button type="button" onClick={() => setClip(!clip)} className="min-h-[44px] text-gold font-semibold">{clip ? 'Tancar el clip' : 'Veure el clip'}</button>}

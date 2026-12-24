@@ -5,7 +5,7 @@ import { evolucio, golejadorsDe, jn, marcador, PARAULA } from '../../portada.js'
 import { BASE, Boto } from '../ui.jsx';
 
 const W = 1080, H = 1350, F = '"Sofia Sans Extra Condensed"', G = '"Sofia Sans"';
-const COL = { V: '#E5C07B', E: '#F4EDE3', D: '#EE6C56' };
+const COL = { V: '#4CC38A', E: '#E5C07B', D: '#EE6C56' };
 const img = (src) => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 
 async function dibuixa(cv, { match, db, rival, minuts }) {
@@ -28,7 +28,7 @@ async function dibuixa(cv, { match, db, rival, minuts }) {
   if (ev.length) {
     const fi = Math.max(minuts * 60, ev.at(-1).t + 30), d = ev.map(e => e.a - e.b), up = Math.max(1, ...d), dn = Math.min(-1, ...d), X = v => x0 + (v / fi) * (x1 - x0), Y = v => y0 + ((up - v) / (up - dn)) * (y1 - y0), z = Y(0);
     const cam = () => { c.beginPath(); c.moveTo(x0, z); ev.forEach((e, i) => { c.lineTo(X(e.t), i ? Y(d[i - 1]) : z); c.lineTo(X(e.t), Y(d[i])); }); c.lineTo(x1, Y(d.at(-1))); };
-    for (const [a, b, col, ple] of [[y0 - 9, z, '#E5C07B', '229,192,123'], [z, y1 + 9, '#EE6C56', '192,57,43']]) { c.save(); c.beginPath(); c.rect(0, a, W, b - a); c.clip(); cam(); c.lineTo(x1, z); c.closePath(); c.fillStyle = `rgba(${ple},.32)`; c.fill(); cam(); c.strokeStyle = col; c.lineWidth = 5; c.stroke(); c.restore(); }
+    for (const [a, b, col, ple] of [[y0 - 9, z, '#4CC38A', '76,195,138'], [z, y1 + 9, '#EE6C56', '192,57,43']]) { c.save(); c.beginPath(); c.rect(0, a, W, b - a); c.clip(); cam(); c.lineTo(x1, z); c.closePath(); c.fillStyle = `rgba(${ple},.32)`; c.fill(); cam(); c.strokeStyle = col; c.lineWidth = 5; c.stroke(); c.restore(); }
     c.fillStyle = 'rgba(244,237,227,.35)'; c.fillRect(x0, z - 1, x1 - x0, 2);
   }
   const gols = golejadorsDe(match).map(([n, k]) => (db.roster.find(p => p.name === n)?.shirtName || n.toUpperCase()) + (k > 1 ? ` ${k}` : ''));

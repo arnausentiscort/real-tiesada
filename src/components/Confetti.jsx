@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
-const COLORS = ['#E5C07B', '#F0D090', '#C0392B', '#8E231A', '#F4EDE3'];
+const COLORS = ['#4CC38A', '#E5C07B', '#F0D090', '#C0392B', '#8E231A', '#F4EDE3'];
 const rand = (a, b) => a + Math.random() * (b - a);
 
 // Dos canons des de baix + una pluja suau. La física va per temps (no per fotograma),

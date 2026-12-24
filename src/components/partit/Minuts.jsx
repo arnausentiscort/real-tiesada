@@ -30,13 +30,13 @@ export default function Minuts({ match, db, st }) {
               {(gk[n] || []).map((s, i) => <i key={`g${i}`} className="absolute inset-y-0 bg-blau" style={{ left: x(s.start), width: x(s.end - s.start) }}/>)}
               {de(n).map((s, i) => <i key={i} className="absolute inset-y-0 bg-sorra border-r border-ink-900" style={{ left: x(s.start), width: x(s.end - s.start) }}/>)}
               {buits.map(([a, b], i) => <i key={`b${i}`} className="absolute inset-y-0 bg-ink-850" style={{ left: x(a), width: x(b - a) }}/>)}
-              {gols.map((g, i) => <i key={`x${i}`} className={`absolute inset-y-0 w-[2px] -ml-px ${g.type === 'favor' ? 'bg-gold' : 'bg-garnet'}`} style={{ left: x(parseTime(g.time)) }}/>)}
+              {gols.map((g, i) => <i key={`x${i}`} className={`absolute inset-y-0 w-[2px] -ml-px ${g.type === 'favor' ? 'bg-verd' : 'bg-garnet'}`} style={{ left: x(parseTime(g.time)) }}/>)}
             </div>
             <span className="self-center text-right leading-none md:flex md:items-baseline md:justify-end md:gap-2"><b className="font-display text-xl tabular-nums">{camp || !por ? formatTime(camp) : formatTime(por)}</b>
               <span className="block text-sm text-pols tabular-nums mt-0.5">{camp > 0 && ideal > 0 ? (dev ? `${dev > 0 ? '+' : '−'}${Math.abs(dev)}'` : 'just') : ''}{camp > 0 && por > 0 && <span className="text-blau"> +{Math.round(por / 60)}'</span>}</span></span>
           </React.Fragment>); })}
       </div>
-      <p className="flex flex-wrap gap-x-5 gap-y-1 text-sorra mt-5">{[['bg-sorra', 'Al camp'], ['bg-blau', 'De porter'], ['bg-gold', 'Gol nostre'], ['bg-garnet', 'Gol seu']].map(([c, l]) => <span key={l} className="flex items-center gap-2"><i className={`w-3 h-3 rounded-sm ${c}`}/>{l}</span>)}</p>
+      <p className="flex flex-wrap gap-x-5 gap-y-1 text-sorra mt-5">{[['bg-sorra', 'Al camp'], ['bg-blau', 'De porter'], ['bg-verd', 'Gol nostre'], ['bg-garnet', 'Gol seu']].map(([c, l]) => <span key={l} className="flex items-center gap-2"><i className={`w-3 h-3 rounded-sm ${c}`}/>{l}</span>)}</p>
     </div>
   );
 }

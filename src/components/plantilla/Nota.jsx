@@ -8,7 +8,7 @@ import { H2 } from '../ui.jsx';
 const NOM = { atac: 'Atac', defensa: 'Defensa', equip: 'Equip' };
 const FRASE = { atac: 'Gols, assistències, xuts i passes clau.', defensa: 'Robatoris, recuperacions, talls, pressions i salvades.', equip: 'Gols a favor menys gols en contra mentre juga. Compta a les dues notes.' };
 const sig = (v, d = 1) => `${v >= 0.05 ? '+' : v <= -0.05 ? '−' : ''}${coma(Math.abs(v), d)}`;
-const to = (v) => v > 0.05 ? 'text-gold' : v < -0.05 ? 'text-garnet-clar' : 'text-sorra';
+const to = (v) => v > 0.05 ? 'text-verd' : v < -0.05 ? 'text-garnet-clar' : 'text-sorra';
 // Diferència amb la mitjana, en proporció a la seva mida
 const mots = (v, m) => { const r = (v - m) / Math.max(Math.abs(m), 0.3); return r > 0.5 ? 'molt per sobre' : r > 0.1 ? 'per sobre' : r < -0.5 ? 'molt per sota' : r < -0.1 ? 'per sota' : 'a la mitjana'; };
 

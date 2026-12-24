@@ -34,11 +34,11 @@ const TO = { gol: 'bg-verd/20 text-verd hover:bg-verd/30', contra: 'bg-garnet/25
 
 // La crònica sense escriure: una frase, un clic. Amb jugadors triats, parlen d'ells
 const de = (n) => (/^[aeiouhàèéíòóú]/i.test(n) ? "d'" : 'de ') + n;
-const frases = (noms, gol) => {
+const frases = (noms, gol, porter) => {
   if (gol) return ['De jugada.', 'De contraatac.', 'De falta.', 'De córner.', 'De penal.', 'De cap.', 'De rebot.', "Des de fora de l'àrea.", 'Des del mig del camp.'].map(text => ({ text }));
   const [x, y] = noms;
   if (x && y) return [[`Bona combinació entre ${x} i ${y}.`, 'bona'], [`Gran passada ${de(x)} a ${y}.`, 'bona'], [`Gran passada ${de(y)} a ${x}.`, 'bona'], [`${x} i ${y} no s'entenen.`, 'dolenta']].map(([text, type]) => ({ text, type }));
-  if (x) return [[`Gran jugada ${de(x)}.`, 'bona'], [`Ocasió clara ${de(x)}.`, 'bona'], [`Gran passada ${de(x)}.`, 'bona'], [`Bona recuperació ${de(x)}.`, 'bona'], [`Gran aturada ${de(x)}.`, 'bona'], [`Falta a ${x}.`, 'tactica'], [`Falta ${de(x)}.`, 'dolenta'], [`Pèrdua ${de(x)}.`, 'dolenta']].map(([text, type]) => ({ text, type }));
+  if (x) return [[`Gran jugada ${de(x)}.`, 'bona'], [`Ocasió clara ${de(x)}.`, 'bona'], [`Gran passada ${de(x)}.`, 'bona'], [`Bona recuperació ${de(x)}.`, 'bona'], [`${porter ? 'Gran aturada' : 'Gran xut'} ${de(x)}.`, 'bona'], [`Falta a ${x}.`, 'tactica'], [`Falta ${de(x)}.`, 'dolenta'], [`Pèrdua ${de(x)}.`, 'dolenta']].map(([text, type]) => ({ text, type }));
   return [["Bona jugada d'equip.", 'bona'], ["Bona pressió de l'equip.", 'bona'], ['Contraatac nostre.', 'bona'], ['Córner a favor.', 'tactica'], ['Falta a favor.', 'tactica'], ['Falta en contra.', 'dolenta'], ['Ocasió clara del rival.', 'dolenta'], ['Contraatac del rival.', 'dolenta']].map(([text, type]) => ({ text, type }));
 };
 const LLETRES = { g: ['gol'], x: ['xut'], q: ['xut', 'porta'], w: ['xut', 'fora'], p: ['pas'], r: ['regat'], d: ['defensa'], e: ['golC'], a: ['parada'],
@@ -307,7 +307,7 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
             </div>
             {!a && !last && lu && lu.onPitch.length !== fieldN && <p className="flex items-center gap-2 text-[15px] text-garnet-clar"><TriangleAlert className="w-4 h-4"/>Al camp n'hi ha {lu.onPitch.length}, i n'haurien de ser {fieldN}</p>}
 
-            {a?.step === 'moment' ? <Moment a={a} roster={roster} aprop={[...field, gk].filter(Boolean)} sn={sn} onSave={(text, type, players) => a.goal
+            {a?.step === 'moment' ? <Moment a={a} roster={roster} gk={gk} aprop={[...field, gk].filter(Boolean)} sn={sn} onSave={(text, type, players) => a.goal
                 ? done(a, m => ({ ...m, goals: m.goals.map(g => (g.time === a.goal && g.type === a.type ? { ...g, notes: text } : g)) }), 'Nota del gol')
                 : done(a, m => ({ ...m, moments: [...(m.moments || []), { time: a.t, type, text, players }].sort(bySec) }), 'A la crònica')}/>
             : <>
@@ -363,7 +363,7 @@ const Salt = ({ s, R, className = '' }) => (
     className={`w-12 lg:w-14 h-12 lg:h-14 rounded-lg bg-ink-800 hover:bg-ink-700 active:scale-[0.98] flex items-center justify-center font-display font-bold text-xl tabular-nums ${className}`}>{s < 0 ? '−' : '+'}{Math.abs(s)}</button>
 );
 
-function Moment({ a, roster, aprop, sn, onSave }) {
+function Moment({ a, roster, aprop, gk, sn, onSave }) {
   const [text, setText] = useState('');
   const [type, setType] = useState('bona');
   const [touched, setTouched] = useState(null);
@@ -376,7 +376,7 @@ function Moment({ a, roster, aprop, sn, onSave }) {
       {!a.goal && <div><p className="text-sm text-pols mb-1.5">De qui parles? Si és de tot l'equip, no en triïs cap</p>
         <PlayersToggle value={players} roster={roster} suggest={[...new Set([...auto, ...aprop])]} onChange={l => setTouched({ on: l.filter(n => !auto.includes(n)), off: auto.filter(n => !l.includes(n)) })}/></div>}
       <div className="grid grid-cols-2 gap-1.5">
-        {frases(players.map(nom), a.goal).map(f => <button key={f.text} type="button" onClick={() => onSave(f.text, f.type, players)}
+        {frases(players.map(nom), a.goal, players[0] === gk).map(f => <button key={f.text} type="button" onClick={() => onSave(f.text, f.type, players)}
           className={`min-h-[56px] px-3.5 rounded-lg bg-ink-800 hover:bg-ink-700 active:scale-[0.98] text-left text-[16px] font-semibold leading-tight transition-colors ${f.type === 'dolenta' ? 'text-garnet-clar' : f.type === 'bona' ? 'text-verd' : ''}`}>{f.text}</button>)}
       </div>
       <details className="border-t border-ratlla" open={window.innerWidth < 1024 || undefined}><summary className="min-h-[52px] flex items-center cursor-pointer text-[15px] font-semibold text-sorra hover:text-crema">Escriure-ho jo</summary><div className="space-y-3">
