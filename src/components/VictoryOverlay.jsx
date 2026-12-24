@@ -26,7 +26,7 @@ export default function VictoryOverlay({ match, first }) {
       <span className="absolute inset-0 flex flex-col justify-center px-5 md:px-[12vw]">
         <img src={`${BASE}escut.svg`} alt="" className="animate-puja w-16 h-20 object-contain object-left"/>
         <span className="animate-puja block mt-6" style={{ animationDelay: '80ms' }}><span className="block font-display font-black text-6xl md:text-8xl leading-[0.9]">Victòria</span><span className="block text-xl mt-2">{first ? 'La primera de la temporada, ' : ''}contra {match.opponent}</span></span>
-        <b className="animate-puja block font-display font-black text-verd leading-[0.8] tabular-nums whitespace-nowrap text-[min(50vw,62vh)] -ml-1" style={{ animationDelay: '160ms' }}>{gf}–{ga}</b>
+        <b className="animate-puja block font-display font-black text-verd leading-[0.8] tabular-nums whitespace-nowrap mt-5 text-[min(46vw,50vh)] -ml-1" style={{ animationDelay: '160ms' }}>{gf}–{ga}</b>
       </span>
     </button>
   );

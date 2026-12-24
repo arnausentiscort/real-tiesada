@@ -238,7 +238,7 @@ export default function Galeria() {
 
   const matchesWithContent = DATABASE.matches.filter(m => allItems.some(i => i.matchId === m.id));
 
-  const cap = <><Tornar to="/dades">Dades</Tornar><Capcalera sub={allItems.length ? `${allItems.length} moments de la temporada.` : null}>Galeria</Capcalera></>;
+  const cap = <><Tornar to="/dades">Estadístiques</Tornar><Capcalera sub={allItems.length ? `${allItems.length} moments de la temporada.` : null}>Galeria</Capcalera></>;
   if (!allItems.length) return <div>{cap}<p className="text-lg text-sorra max-w-prose">Aquesta temporada encara no hi ha fotos. Les del Split 2 hi són: canvia de temporada a dalt.</p></div>;
   return (
     <div>

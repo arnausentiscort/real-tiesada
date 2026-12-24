@@ -256,9 +256,9 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
       <div className="lg:min-h-0 lg:overflow-y-auto contents lg:block">
         <div className="sticky top-0 z-20 bg-ink-900 lg:static order-1">
           {ytId && <div ref={wrap} className="w-full aspect-video max-h-[58vh] bg-black [&>*]:w-full [&>*]:h-full"/>}
-          <div className="px-3 lg:px-5 flex flex-wrap items-center gap-1.5 py-2 lg:py-3 border-b border-ratlla lg:border-0">
+          <div className="px-3 lg:px-5 flex flex-wrap items-center gap-1 lg:gap-1.5 py-2 lg:py-3 border-b border-ratlla lg:border-0">
             <Salt s={-15} R={R} className="hidden sm:flex"/><Salt s={-5} R={R}/>
-            <button type="button" onClick={R.toggle} aria-label={R.playing ? 'Pausa' : ytId ? 'Reproduir' : 'Engegar el cronòmetre'} className="w-16 lg:w-24 h-12 lg:h-14 rounded-lg bg-gold text-ink-950 flex items-center justify-center hover:bg-[#f0d298] active:scale-[0.98]">
+            <button type="button" onClick={R.toggle} aria-label={R.playing ? 'Pausa' : ytId ? 'Reproduir' : 'Engegar el cronòmetre'} className="w-12 sm:w-16 lg:w-24 baix:w-14 h-12 lg:h-14 rounded-lg bg-gold text-ink-950 flex items-center justify-center hover:bg-[#f0d298] active:scale-[0.98]">
               {R.playing ? <Pause className="w-6 h-6 fill-current"/> : <Play className="w-6 h-6 fill-current"/>}</button>
             <Salt s={5} R={R}/><Salt s={15} R={R} className="hidden sm:flex"/>
             {ytId ? <span className="font-display font-bold text-4xl leading-none tabular-nums ml-2 w-[92px]">{now}</span>
@@ -266,7 +266,7 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
             {ytId && <button type="button" onClick={() => R.setRate(R.rate >= 2 ? 1 : R.rate + 0.5)} aria-label={`Velocitat ${R.rate}`} className="min-w-[44px] h-11 px-2 rounded-lg text-[15px] font-semibold text-sorra hover:bg-ink-800 tabular-nums">{String(R.rate).replace('.', ',')}×</button>}
             <span className="flex-1"/>
             {pend.length > 0 && hasLineup && <button type="button" onClick={nextPending} className="min-h-[44px] px-3 rounded-lg text-[15px] font-semibold text-gold hover:bg-ink-800 flex items-center gap-2"><SkipForward className="w-4 h-4"/><span className="hidden sm:inline">{pend.length} gols per situar</span><span className="sm:hidden">{pend.length}</span></button>}
-            {ytId && <Btn tone="bare" className="px-3 hidden md:inline-flex" title="Prem-ho quan la pilota es posa en joc. El que ja tens apuntat no es mou"
+            {ytId && <Btn tone="bare" className="!px-2 hidden md:inline-flex" title="Prem-ho quan la pilota es posa en joc. El que ja tens apuntat no es mou"
               onClick={() => { const s = Math.floor(R.time()); edit(m => ({ ...m, videoOffset: s }), `Inici del partit al ${fmt(s)} del vídeo`); P.say(`El partit comença al ${fmt(s)} del vídeo`); }}>Comença ara</Btn>}
           </div>
           <Franja match={match} dur={R.dur} vt={R.vt} offset={offset} onSeek={R.seekTo} onEdit={g => startEdit(items.find(i => i.ref === g))} sn={sn}/>
@@ -283,12 +283,12 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
       </div>
 
       {/* Qui i què */}
-      <aside ref={costat} className="order-2 lg:min-h-0 lg:overflow-y-auto lg:border-l border-ratlla px-3 lg:px-5 py-3 lg:py-4 bg-ink-900">
+      <aside ref={costat} className="order-2 lg:min-h-0 lg:overflow-y-auto lg:border-l border-ratlla px-3 lg:px-5 py-3 lg:py-4 baix:py-2 bg-ink-900">
         {open ? <Editor key={`${open.kind}${open.ref.time}`} item={open} match={match} roster={roster} fieldN={fieldN} format={format} now={now}
             onSave={(fn, text) => { edit(fn, text); setOpen(null); setLast({ text: `Desat: ${text}`, t: open.t, gone: true }); }}
             onDelete={() => { edit(removeItem(open), 'Esborrar'); setLast({ text: `Esborrat: ${open.text}`, t: open.t, gone: true }); setOpen(null); }} onClose={() => setOpen(null)}/>
           : !hasLineup ? <Titulars roster={available} fieldN={fieldN} suggested={suggested} onSave={(l, time) => { edit(m => ({ ...m, subs: [...(m.subs || []), { time, ...l, _isBreak: false }].sort(bySec) }), 'Alineació inicial'); setLast({ text: 'Titulars desats', t: time, gone: true }); }}/>
-          : <div className="space-y-2 lg:space-y-4">
+          : <div className="space-y-2 lg:space-y-4 baix:space-y-2">
             {/* La línia que ho diu tot: què passa ara o què s'acaba de desar */}
             <div className="min-h-[44px] lg:min-h-[52px] flex items-center gap-2" aria-live="polite">
               {a ? <>
@@ -334,9 +334,9 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
                 <div className="grid grid-cols-3 gap-1.5">{available.map(p => tile(p.name, true))}</div>
               </div>}
 
-              {a?.step !== 'assist' && a?.step !== 'plus' && <div className="space-y-2.5 lg:pt-1">
+              {a?.step !== 'assist' && a?.step !== 'plus' && <div className="space-y-2.5 lg:pt-1 baix:space-y-1.5">
                 {GRUPS.map(g => <div key={g.nom}>
-                  <p className="text-sm text-pols mb-1.5 flex justify-between"><span>{g.nom}</span>{g.nom === 'Defensa' && <button type="button" className="hover:text-crema underline underline-offset-4 -my-3 py-3" onClick={() => setGuide(x => !x)}>{guide ? 'Amagar' : 'Com es decideix?'}</button>}
+                  <p className={`text-sm text-pols mb-1.5 flex justify-between baix:mb-1 ${g.nom === 'Pilota' ? 'baix:hidden' : ''}`}><span>{g.nom}</span>{g.nom === 'Defensa' && <button type="button" className="hover:text-crema underline underline-offset-4 -my-3 py-3" onClick={() => setGuide(x => !x)}>{guide ? 'Amagar' : 'Com es decideix?'}</button>}
                     {g.nom === 'Partit' && !a?.p && <button type="button" className="hover:text-crema font-semibold text-sorra -my-3 py-3" onClick={() => act('final')}>Final del partit</button>}</p>
                   {g.nom === 'Defensa' && guide && <ol className="text-[15px] text-sorra space-y-1.5 mb-3 list-decimal pl-5">{DEFENSE_GUIDE.map(x => <li key={x}>{x}</li>)}</ol>}
                   <div className="grid grid-cols-4 gap-1.5">
@@ -344,7 +344,7 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
                       const on = a?.kind === b.id && (!a.opt || a.opt === b.opt) && (b.opt ? a.step === b.id || a.opt : true);
                       const off = a?.p && b.id === 'golC', I = ICON[b.id];
                       return <button key={b.label} type="button" title={b.title} disabled={off} onClick={() => act(b.id, b.opt)}
-                        className={`min-h-[50px] lg:min-h-[54px] px-1.5 lg:px-2.5 rounded-lg flex items-center justify-center lg:justify-start gap-2 text-center lg:text-left text-[14px] lg:text-[15px] leading-tight font-semibold transition-colors active:scale-[0.98] disabled:opacity-25 ${on ? 'bg-gold text-ink-950' : TO[b.to || '']}`}>
+                        className={`min-h-[50px] lg:min-h-[54px] baix:min-h-[44px] px-1.5 lg:px-2.5 rounded-lg flex items-center justify-center lg:justify-start gap-2 text-center lg:text-left text-[14px] lg:text-[15px] leading-tight font-semibold transition-colors active:scale-[0.98] disabled:opacity-25 ${on ? 'bg-gold text-ink-950' : TO[b.to || '']}`}>
                         <I aria-hidden className="hidden lg:block w-[18px] h-[18px] shrink-0 opacity-70"/>{b.label}</button>;
                     })}
                   </div>
@@ -360,7 +360,7 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
 
 const Salt = ({ s, R, className = '' }) => (
   <button type="button" onClick={() => R.seek(s)} aria-label={`${Math.abs(s)} segons ${s < 0 ? 'enrere' : 'endavant'}`}
-    className={`w-12 lg:w-14 h-12 lg:h-14 rounded-lg bg-ink-800 hover:bg-ink-700 active:scale-[0.98] flex items-center justify-center font-display font-bold text-xl tabular-nums ${className}`}>{s < 0 ? '−' : '+'}{Math.abs(s)}</button>
+    className={`w-11 lg:w-14 h-12 lg:h-14 rounded-lg bg-ink-800 hover:bg-ink-700 active:scale-[0.98] flex items-center justify-center font-display font-bold text-xl tabular-nums ${className}`}>{s < 0 ? '−' : '+'}{Math.abs(s)}</button>
 );
 
 function Moment({ a, roster, aprop, gk, sn, onSave }) {

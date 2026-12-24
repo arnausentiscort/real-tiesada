@@ -28,7 +28,7 @@ export default function Inici() {
       </div>
       {last && <Cami db={db} season={season} T={T}/>}
       {last && <Ultim m={last} sn={sn} minuts={format.totalMinutes}/>}
-      {db.matches.length > 1 && <section><H2>Forma per jornada</H2><TeamForm db={db} onSelectMatch={partit}/></section>}
+      {db.matches.length > 1 && <section><H2>Forma per jornada</H2><TeamForm key={season.id} db={db} onSelectMatch={partit}/></section>}
       <Destacats st={st} by={by} db={db}/>
       <div className="grid md:grid-cols-2 gap-14 md:gap-12 items-start">
         <Lliga db={db}/>
@@ -98,7 +98,7 @@ function Cami({ db, season, T }) {
   useEffect(() => { const c = ref.current, u = c?.querySelector('[data-ultim]'); if (u) c.scrollLeft = u.offsetLeft - c.offsetLeft - c.clientWidth / 2 + u.offsetWidth / 2; }, [db]);
   return (
     <section>
-      <H2 dreta={<span className="text-sorra">{season.period}</span>}>{season.label}{season.id === 's3' && <span className="text-garnet-clar">, temporada actual</span>}</H2>
+      <H2 dreta={<span className="text-sorra">{season.period}</span>}>{season.id === 's3' ? <>{season.label}<span className="text-garnet-clar">, temporada actual</span></> : 'Com va anar'}</H2>
       <div className="mt-6"><Xifres T={T}/></div>
       <ol ref={ref} data-noswipe className="relative mt-8 -mx-4 px-4 md:mx-0 md:px-0 flex overflow-x-auto no-scrollbar">
         {jugats.map((m, i) => { const x = marcador(m); return (
@@ -121,7 +121,7 @@ function Resum({ season, T, n }) {
     <section className="relative -mx-4 -mt-5 md:mx-0 md:mt-0 md:rounded-2xl overflow-hidden bg-ink-950 px-4 md:px-12 py-12 md:py-16">
       <Ratlles className="absolute inset-x-0 bottom-0 h-[85%] md:[--w:44px]"/><div className="absolute inset-0 bg-gradient-to-t from-ink-950/70 to-ink-950/0"/>
       <div className="relative"><p className="text-lg">{season.period}</p><h1 className="font-display font-black uppercase leading-[0.84] text-[clamp(4.25rem,23vw,9.5rem)] mt-2">{season.label}</h1>
-        <p className="mt-4 text-[17px]">{n} partits: {T.v} victòries, {T.e} {T.e === 1 ? 'empat' : 'empats'} i {T.d} derrotes.</p></div>
+        <p className="mt-4 text-[17px]">{n} partits jugats.</p></div>
     </section>
   );
 }

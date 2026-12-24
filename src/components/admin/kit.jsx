@@ -46,8 +46,8 @@ export function Tile({ name, num, p, state, onClick, disabled, compact }) {
   }[state] || 'bg-ink-800 text-crema hover:bg-ink-700';
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-pressed={state === 'sel' || state === 'from'}
-      className={`${compact ? 'min-h-[44px] px-3' : 'min-h-[52px] px-2.5 lg:min-h-[64px] lg:px-2'} rounded-lg flex items-center gap-2 text-left transition-colors active:scale-[0.98] disabled:opacity-30 ${cls}`}>
-      {p && <Cara p={p} size={44} className="hidden lg:block pointer-events-none"/>}
+      className={`${compact ? 'min-h-[44px] px-3 baix:min-h-[40px]' : 'min-h-[52px] px-2.5 lg:min-h-[64px] lg:px-2 baix:min-h-[50px]'} rounded-lg flex items-center gap-2 text-left transition-colors active:scale-[0.98] disabled:opacity-30 ${cls}`}>
+      {p && <Cara p={p} size={44} className="hidden lg:block pointer-events-none baix:!w-9 baix:!h-9"/>}
       <span className={p ? 'flex-1 min-w-0 flex lg:block items-center gap-2' : 'contents'}>
         <span className={`font-display font-bold uppercase flex-1 block ${compact ? 'leading-none truncate text-lg' : 'leading-[0.95] line-clamp-2 text-lg lg:text-[21px]'}`}>{name}</span>
         {num != null && <span className="font-display font-semibold text-base leading-none opacity-60 tabular-nums">{num}</span>}

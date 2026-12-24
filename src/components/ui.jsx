@@ -67,5 +67,5 @@ export const Boto = ({ tone = 'gold', className = '', children, ...p }) => (
 // Victòries, empats, derrotes i gols
 export function Xifres({ T }) {
   return <dl className="grid grid-cols-5 gap-x-2">{[[T.v, 'victòries', 'text-verd'], [T.e, T.e === 1 ? 'empat' : 'empats', 'text-gold'], [T.d, 'derrotes', 'text-garnet-clar'], [T.gf, 'a favor', ''], [T.ga, 'en contra', 'text-sorra']].map(([v, l, c]) =>
-    <div key={l} className="flex flex-col-reverse"><dt className="text-sorra mt-1.5 text-[14px] sm:text-base">{l}</dt><dd className={`font-display font-black text-6xl md:text-8xl leading-[0.85] tabular-nums ${c}`}>{v}</dd></div>)}</dl>;
+    <div key={l} className="flex flex-col-reverse"><dt className="text-sorra mt-1.5 text-[14px] sm:text-base">{l}</dt><dd className={`font-display font-black text-5xl sm:text-6xl md:text-8xl leading-[0.85] tabular-nums ${c}`}>{v}</dd></div>)}</dl>;
 }

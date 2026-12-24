@@ -24,7 +24,10 @@ App d'estadístiques internes per a l'equip amateur **Real Tiesada FC**.
 - Peces comunes a `src/components/ui.jsx` (`Capcalera`, `H2`, `Pestanyes`, `Boto`, `Cara`, `Foto`, `Resultat`, `Ratlles`…): fes-les servir abans d'inventar-ne
 - Colors a `tailwind.config.js` (`ink`, `crema`, `sorra`, `pols`, `ratlla`, `gold`, `garnet`, `garnet-clar`). Res de hex solts. `ratlla` ja porta transparència: mai `ratlla/70`
 - Lletra: `font-sans` per llegir, `font-display` per a títols, noms i xifres
-- Daurat = victòria o a favor, grana = derrota o en contra, crema = empat. Marcadors amb `–` i decimals amb coma
+- **Verd (`verd`) = victòria o a favor, vermell (`garnet-clar`) = derrota o en contra, daurat = empat** (demanat per l'Arnau, 24/12/2026: el primer redisseny ho tenia en daurat i es perdien). El daurat també és l'accent.
+- Cromos de la plantilla: marc i nota d'or (≥85), plata (≥75) o bronze (≥65) amb `nivell()`; nom del color de la posició (`POS`), tots dos a `plantilla/dades.js`
+- L'equip ha de reconèixer la web: menú de sis (Stats, Plantilla, Classificació, Calendari, Rivals, Tàctica) i els tres splits a la vista, l'actual en grana. No ho simplifiquis.
+- Marcadors amb `–` i decimals amb coma
 - Files amb `border-t border-ratlla`, no targetes dins de targetes. Sense emojis com a icones (només `lucide-react`)
 - `npm run prova` (port 5199): còpia local on l'Admin **no** escriu a GitHub
 - El que hi havia abans i les direccions descartades: `arxiu/2026-12-acabat/ARXIU.md`
@@ -149,7 +152,7 @@ real-tiesada/
 │       ├── Squad.jsx, plantilla/  ← Plantilla i fitxa de jugador a pàgina sencera
 │       ├── Compare.jsx            ← Cara a cara
 │       ├── MatchDetail.jsx, partit/ ← Partit: Crònica, Jugadors, Minuts, imatge per al grup
-│       ├── LligaTabs, Clasificacion, Calendari, Rivals
+│       ├── Clasificacion, Calendari, Rivals
 │       ├── Dades.jsx, dades/      ← Estadístiques per pestanyes (càlculs a src/junts.js)
 │       ├── GoalHeatmap, Galeria, MvpPage, MvpVoting ← S'hi entra pel peu de Dades
 │       ├── Pissarra.jsx           ← Tàctica: pestanyes Jugades / Pissarra
@@ -192,7 +195,7 @@ Per navegar des d'un component: `goTo('/tactica')` de `src/router.js`
 `#/partit/<id>` busca el partit a **totes** les temporades amb
 `findMatchById()` i canvia la temporada activa sola si cal.
 
-Nav (ordre): Inici, Equip, Lliga (taula, calendari, rivals), Dades, Tàctica.
+Nav (ordre): Stats, Plantilla, Classificació, Calendari, Rivals, Tàctica. Les dades (`Dades.jsx` amb `dins`) són al final de Stats; `#/dades` també va.
 Canviar de split et deixa a la mateixa pantalla si existeix al split nou; si no, a Inici.
 
 **Càrrega diferida**: `AdminPanel` i `xlsx` (dins `ExportExcel`) no entren al
@@ -421,8 +424,9 @@ Coro i Lluc del Split 1. Baixa: Andreu Cases. Lesionat: Oriol Tomas.
   resultat i gols/accions de gent que no era al camp. Amb errors demana confirmació
 - La **alineació dels gols surt sola** del canvi vigent (`lineupAt`); `_manual` marca
   els que es van desar diferents a mà (J1 41:13, J3 24:40) i no es toquen
+- **L'Arnau treballa només amb clics de ratolí**, de fons i sense les mans al teclat (24/12/2026). Tot s'ha de poder fer clicant, amb botons grans i sempre al mateix lloc; no ensenyis tecles. La crònica té frases d'un clic (`frases()`)
 - **Mode partit** (`admin/Apuntar.jsx`): apuntar mirant el vídeo de YouTube. Cada
-  botó agafa el minut del vídeo; tecles G gol, E en contra, Q W xut a porta o fora, P passa clau, R regat, A aturada, C canvi, K porter, T targeta, M crònica.
+  botó agafa el minut del vídeo; les tecles encara van, però són opcionals: tecles G gol, E en contra, Q W xut a porta o fora, P passa clau, R regat, A aturada, C canvi, K porter, T targeta, M crònica.
   Esborrany a `localStorage` (`rt:live:<id>`), s'esborra en pujar
   Clicar un canvi, un gol o el final de la llista l'edita **sobre si mateix** (no
   n'afegeix un altre): minut ("on és el vídeo"), golejador, assistència i alineació.

@@ -25,7 +25,7 @@ export default function MatchDetail({ match, onNavigate }) {
   return (
     <article>
       <div className="flex items-center justify-between gap-2">
-        <Tornar to="/">Inici</Tornar>
+        <Tornar to="/">Stats</Tornar>
         <div className="flex items-center">
           <button type="button" disabled={i <= 0} onClick={() => onNavigate(L[i - 1])} aria-label="Partit anterior" className="w-11 h-11 flex items-center justify-center disabled:opacity-25"><ChevronLeft className="w-5 h-5"/></button>
           <label className="relative flex items-center"><span className="sr-only">Quin partit</span><select value={match.id} onChange={e => onNavigate(L.find(m => m.id === e.target.value))} className="appearance-none bg-transparent min-h-[44px] pl-1 pr-6 font-semibold text-[16px]">{[...L].reverse().map(m => <option key={m.id} value={m.id} className="bg-ink-850">J{jn(m)}, {m.opponent}</option>)}</select><ChevronDown className="absolute right-0.5 w-4 h-4 text-pols pointer-events-none"/></label>

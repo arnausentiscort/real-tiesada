@@ -695,7 +695,7 @@ export default function GoalHeatmap() {
   const cap = 'min-h-[48px] w-full rounded-lg bg-ink-800 px-3 text-[16px] text-crema';
   return (
     <div>
-      <Tornar to="/dades">Dades</Tornar>
+      <Tornar to="/dades">Estadístiques</Tornar>
       <Capcalera sub={amb.length ? 'Des d\'on xutem i per on entra. Toca un gol per veure\'l sencer.' : null}>Mapa de gols</Capcalera>
       {!amb.length ? <p className="text-lg text-sorra max-w-prose">Hi ha {tots.length} gols, però cap no té la posició apuntada. Al Split 2 sí que hi són: canvia de temporada a dalt per veure'ls.</p> : <>
         <div className="grid grid-cols-2 md:flex gap-3 items-end mb-6">

@@ -83,7 +83,7 @@ export default function Compare({ a, b }) {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <Tornar to="/plantilla">L'equip</Tornar>
+      <Tornar to="/plantilla">La plantilla</Tornar>
       <h1 className="sr-only">Comparar jugadors</h1>
       <section className="relative isolate -mx-4 md:mx-0 mt-2 md:rounded-2xl overflow-hidden bg-black pb-2">
         <Ratlles className="absolute inset-0 opacity-60"/>
@@ -96,7 +96,7 @@ export default function Compare({ a, b }) {
       </section>
 
       <p className="text-lg mt-7 mb-8">{junts.secs > 0
-        ? <>Junts han jugat <b>{Math.round(junts.secs / 60)} minuts</b>: <b className="text-gold">{junts.gf} gols a favor</b> i <b className="text-garnet-clar">{junts.ga} en contra</b>.</>
+        ? <>Junts han jugat <b>{Math.round(junts.secs / 60)} minuts</b>: <b className="text-verd">{junts.gf} gols a favor</b> i <b className="text-garnet-clar">{junts.ga} en contra</b>.</>
         : 'No han coincidit mai al camp.'}</p>
 
       <section>

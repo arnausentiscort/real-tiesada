@@ -18,18 +18,18 @@ const min = (s) => Math.round(s / 60);
 const barra = (l) => l.filter(([, v]) => v > 0).map(([name, v]) => ({ name, v: [v] }));
 const Dos = ({ children }) => <div className="grid md:grid-cols-2 gap-x-14 gap-y-12 items-start">{children}</div>;
 
-let recordat = 'equip';
+let recordat = null;
 
 // `dins`: al final de Stats, sense el que la portada ja ensenya
 export default function Dades({ onSelectMatch, dins }) {
   const { db, format, season } = useSeason();
   const st = useMemo(() => calcGlobalStats(db, format), [db, format]);
-  const [tab, setTab] = useState(recordat);
+  const [tab, setTab] = useState(recordat || (dins ? 'gols' : 'equip'));
   const V = { equip: dins ? Millors : Equip, gols: Gols, perill: Perill, defensa: Defensa, impacte: Impacte, junts: Junts, minuts: Minuts, porter: Porters }[tab];
   return (
     <div>
       {dins ? <H2 dreta={<ExportExcelButton/>} className="items-center">Estadístiques</H2> : <Capcalera sub={`${season.label}, ${db.matches.length} partits`} dreta={<ExportExcelButton/>}>Estadístiques</Capcalera>}
-      <Pestanyes label="Quines dades" items={dins ? T.map(x => x[0] === 'equip' ? ['equip', 'Millors partits'] : x) : T} value={tab} onChange={t => { recordat = t; setTab(t); }} className="mb-8 -mx-4 px-4 md:mx-0 md:px-0"/>
+      <Pestanyes label="Quines dades" items={dins ? [...T.slice(1), ['equip', 'Millors partits']] : T} value={tab} onChange={t => { recordat = t; setTab(t); }} className="mb-8 -mx-4 px-4 md:mx-0 md:px-0"/>
       <V key={tab + season.id} db={db} st={st} format={format} onSelectMatch={onSelectMatch}/>
       <nav aria-label="Més dades" className="mt-16 border-t border-ratlla flex flex-wrap gap-x-8">{[['/mapa', 'Mapa de gols'], ['/galeria', 'Galeria'], ['/mvp', 'MVP']].map(([to, l]) => <button key={to} type="button" onClick={() => goTo(to)} className="min-h-[56px] font-display font-bold text-2xl hover:text-gold">{l}</button>)}</nav>
     </div>

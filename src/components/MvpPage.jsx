@@ -59,7 +59,7 @@ export default function MvpPage() {
   const nom = (n) => dorsal(roster, n), votats = matchesDesc.map(m => ({ m, rows: seasonRows.filter(r => r.match_id === m.id) })).filter(x => x.rows.length);
   return (
     <div>
-      <Tornar to="/dades">Dades</Tornar>
+      <Tornar to="/dades">Estadístiques</Tornar>
       <Capcalera sub={loading ? 'Carregant els vots.' : globalRanking.length ? `${seasonRows.length} ${seasonRows.length === 1 ? 'vot' : 'vots'}. El millor suma 3 punts, el segon 2 i el tercer 1.` : null}>MVP</Capcalera>
       {!loading && !globalRanking.length && <p className="text-lg text-sorra max-w-prose">Aquesta temporada encara no ha votat ningú. Es vota al final de la pàgina de cada partit.</p>}
       {globalRanking.length > 0 && <ol className="max-w-2xl">{globalRanking.map(([n, pts], i) => { const p = roster.find(r => r.name === n); return (
