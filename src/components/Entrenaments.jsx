@@ -98,11 +98,11 @@ export default function Entrenaments({ drillId = null }) {
 
   if (open) return (
     <div>
-      <div className="flex items-center justify-between gap-3">
-        <Tornar to="/tactica">Jugades</Tornar>
-        <button type="button" onClick={copyLink} className="min-h-[44px] inline-flex items-center gap-2 text-gold font-semibold"><Send className="w-[18px] h-[18px]"/><span role="status">{copied ? 'Enllaç copiat' : 'Enviar al grup'}</span></button>
+      <div className="flex flex-wrap items-center justify-between gap-x-1 md:gap-x-3 mb-2 md:mb-6">
+        <Tornar to="/tactica"><span className="mob:sr-only">Jugades</span></Tornar>
+        <h1 className="flex-1 md:order-last md:flex-none md:w-full font-display font-extrabold text-2xl md:text-6xl leading-[0.95] md:mt-1 text-balance">{titol(open.title)}</h1>
+        <button type="button" onClick={copyLink} aria-label="Enviar al grup" className="min-h-[44px] min-w-[44px] justify-center inline-flex items-center gap-2 text-gold font-semibold"><Send className="w-5 h-5 md:w-[18px] md:h-[18px]"/><span role="status" className={copied ? '' : 'mob:hidden'}>{copied ? 'Copiat' : 'Enviar al grup'}</span></button>
       </div>
-      <h1 className="font-display font-extrabold text-4xl md:text-6xl leading-[0.95] mt-1 mb-3 md:mb-6 text-balance">{titol(open.title)}</h1>
       <DrillPlayer key={open.id} drill={open} autoPlay={!window.matchMedia('(prefers-reduced-motion: reduce)').matches}/>
       {open.video?.youtubeId && <section className="mt-12 max-w-3xl"><H2>Al partit</H2>
         <div className="aspect-video bg-black rounded-lg overflow-hidden"><iframe className="w-full h-full" src={`https://www.youtube.com/embed/${open.video.youtubeId}${open.video.start ? `?start=${open.video.start}` : ''}`} title={open.title} loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/></div></section>}

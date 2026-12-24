@@ -3,7 +3,8 @@ import { useSeason } from '../SeasonContext.jsx';
 import { VB_W, VB_H, F, pct2svg, svg2pct, FieldLines } from './pitch/FieldLines.jsx';
 import { saveCustomDrill, slugify, drillToJson, withAutoArrows } from '../drillStore.js';
 import { DRILL_CATEGORIES } from '../drills.js';
-import { ArrowLeftRight, Camera, Download, MoreHorizontal, Plus, RotateCcw, Send, Trash2, Undo2, Users, Video, X } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, Camera, Download, MoreHorizontal, Plus, RotateCcw, Send, Trash2, Undo2, Users, Video, X } from 'lucide-react';
+import { goBack } from '../router.js';
 import { Boto, Cara } from './ui.jsx';
 import DrillPlayer from './DrillPlayer.jsx';
 
@@ -805,7 +806,7 @@ export default function TacticalBoard() {
 
   const nomCurt = (p, n = 9) => (p?.shirtName || p?.name?.split(' ')[0] || '').slice(0, n);
   const renderBench = p => (
-    <div key={p.name} className="flex flex-col items-center gap-1 w-14 shrink-0 cursor-grab select-none" style={{ touchAction:'none' }}
+    <div key={p.name} className="flex flex-col items-center gap-1 w-14 shrink-0 cursor-grab select-none" style={{ touchAction: isMobile ? 'pan-x' : 'none' }}
       onPointerDown={e => onBenchDown(p.name, e)} onPointerMove={onBenchMove} onPointerUp={onBenchUp} onPointerCancel={onBenchUp}>
       <span className="rounded-full p-[2px] border-2 pointer-events-none" style={{ borderStyle: p.extra ? 'dashed' : 'solid', borderColor: late.includes(p.name) ? LATE_COLOR : '#E5C07B' }}><Cara p={p} size={44} className="block"/></span>
       <span className="text-[13px] font-semibold leading-tight truncate max-w-full">{nomCurt(p, 8)}</span>
@@ -826,21 +827,24 @@ export default function TacticalBoard() {
 
   return (
     <div>
-      {teamMsg && <div role="status" className="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-lg bg-crema text-ink-950 font-semibold whitespace-nowrap">{teamMsg}</div>}
+      {teamMsg && <div role="status" className="fixed bottom-3 md:bottom-8 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-lg bg-crema text-ink-950 font-semibold whitespace-nowrap">{teamMsg}</div>}
       {canUndo && <button type="button" onClick={recoverMine} className="mb-3 min-h-[44px] inline-flex items-center gap-2 text-gold font-semibold"><Undo2 className="w-[18px] h-[18px]"/>Recuperar la meva pissarra d'abans</button>}
 
-      <div className="flex items-center gap-2 flex-wrap mb-3">
+      <div className="flex items-center gap-1.5 md:gap-2 md:flex-wrap mb-2 md:mb-3 mob:-mx-2">
+        <button type="button" onClick={() => goBack('/tactica')} aria-label="Tornar a les jugades" className="md:hidden w-11 h-11 shrink-0 flex items-center justify-center text-sorra"><ArrowLeft className="w-6 h-6"/></button>
         {mode === 'f7' && <div role="group" aria-label="Fase" className="flex rounded-lg bg-ink-800">{[['atac', 'Atac'], ['defensa', 'Defensa']].map(([k, l]) => <button key={k} type="button" aria-pressed={phase === k} onClick={() => switchPhase(k)} className={`${EINA} ${phase === k ? 'bg-crema text-ink-950' : 'text-sorra hover:text-crema'}`}>{l}</button>)}</div>}
-        {mode === 'f7' && <label><span className="sr-only">Sistema</span><select value={formation} onChange={e => switchFormation(e.target.value)} className="min-h-[44px] rounded-lg bg-ink-800 px-3 text-[16px] font-semibold tabular-nums">{Object.keys(FORMATIONS_F7).map(k => <option key={k} value={k}>{k}</option>)}</select></label>}
+        {mode === 'f7' && <label><span className="sr-only">Sistema</span><select value={formation} onChange={e => switchFormation(e.target.value)} className="min-h-[44px] rounded-lg bg-ink-800 px-2 md:px-3 text-[16px] font-semibold tabular-nums">{Object.keys(FORMATIONS_F7).map(k => <option key={k} value={k}>{k}</option>)}</select></label>}
         <div className="flex items-center gap-1 ml-auto">
-          {hasSubs && <button type="button" onClick={swapSubs} title="Els suplents entren i els titulars surten" className={`${EINA} text-blau hover:bg-ink-800`}><ArrowLeftRight className="w-5 h-5"/><span className="hidden sm:inline">Canviar</span><span className="sr-only sm:hidden">Canviar suplents i titulars</span></button>}
-          <button type="button" onClick={() => setShowConv(true)} className={`${EINA} hover:bg-ink-800`}><Users className="w-5 h-5"/><span className="sr-only sm:not-sr-only">Convocats</span></button>
-          <button type="button" aria-pressed={showRivals} onClick={() => setShowRivals(v => !v)} className={`${EINA} hover:bg-ink-800 ${showRivals ? '' : 'text-pols'}`}><span aria-hidden className={`w-4 h-4 rounded-full border-2 border-garnet-clar ${showRivals ? 'bg-garnet' : ''}`}/><span className="sr-only sm:not-sr-only">Rivals</span></button>
+          {hasSubs && <button type="button" onClick={swapSubs} title="Els suplents entren i els titulars surten" className={`${EINA} mob:hidden text-blau hover:bg-ink-800`}><ArrowLeftRight className="w-5 h-5"/><span className="hidden sm:inline">Canviar</span><span className="sr-only sm:hidden">Canviar suplents i titulars</span></button>}
+          <button type="button" onClick={() => setShowConv(true)} className={`${EINA} mob:hidden hover:bg-ink-800`}><Users className="w-5 h-5"/><span className="sr-only sm:not-sr-only">Convocats</span></button>
+          <button type="button" aria-pressed={showRivals} onClick={() => setShowRivals(v => !v)} className={`${EINA} mob:hidden hover:bg-ink-800 ${showRivals ? '' : 'text-pols'}`}><span aria-hidden className={`w-4 h-4 rounded-full border-2 border-garnet-clar ${showRivals ? 'bg-garnet' : ''}`}/><span className="sr-only sm:not-sr-only">Rivals</span></button>
           <div className="relative">
             <button type="button" aria-expanded={showMore} aria-label="Més opcions" onClick={() => setShowMore(v => !v)} className={`${EINA} hover:bg-ink-800`}><MoreHorizontal className="w-5 h-5"/></button>
             {showMore && <>
               <div className="fixed inset-0 z-30" onClick={() => setShowMore(false)}/>
               <div className="absolute right-0 top-full mt-1 z-40 w-72 bg-ink-800 rounded-xl py-2 shadow-2xl shadow-black/60" onClick={() => setShowMore(false)}>
+                <button type="button" onClick={() => setShowConv(true)} className={`${OPCIO} md:hidden`}><Users className="w-5 h-5"/>Convocats</button>
+                <button type="button" onClick={() => setShowRivals(v => !v)} className={`${OPCIO} md:hidden`}><span aria-hidden className={`w-5 h-5 rounded-full border-2 border-garnet-clar ${showRivals ? 'bg-garnet' : ''}`}/>{showRivals ? 'Amagar els rivals' : 'Ensenyar els rivals'}</button>
                 <button type="button" onClick={publishBoard} disabled={publishing} className={`${OPCIO} text-gold`}><Users className="w-5 h-5"/>Desar per a tot l'equip</button>
                 <button type="button" onClick={shareBoard} className={OPCIO}><Send className="w-5 h-5"/>Enviar enllaç</button>
                 <button type="button" onClick={() => setRecording(v => !v)} className={OPCIO}><Video className="w-5 h-5"/>{recording ? 'Parar de gravar' : 'Gravar una jugada'}</button>
@@ -853,8 +857,8 @@ export default function TacticalBoard() {
       </div>
 
       <div className="md:grid md:grid-cols-[minmax(0,1fr)_17rem] md:gap-10">
-        <div className="-mx-4 md:mx-0" style={{ touchAction:'none' }}>
-          <svg ref={svgRef} viewBox={`0 0 ${VB_W} ${VB_H}`} width="100%" className="select-none block md:rounded-xl" style={{ touchAction:'none', maxWidth:'100%', maxHeight: isMobile ? undefined : 'calc(100vh - 150px)' }}>
+        <div className="-mx-4 md:mx-0" style={{ touchAction: 'pan-y' }}>
+          <svg ref={svgRef} viewBox={`0 0 ${VB_W} ${VB_H}`} width="100%" className="select-none block mx-auto md:rounded-xl" style={{ touchAction: 'pan-y', maxWidth: isMobile ? `calc((100svh - 204px) * ${VB_W / VB_H})` : '100%', maxHeight: isMobile ? undefined : 'calc(100vh - 150px)' }}>
             <defs><filter id="ballGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="1.8" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
             <rect width={VB_W} height={VB_H} fill="#0D0B0B" rx={8}/>
             <rect x={F.x} y={F.y} width={F.w} height={F.h} fill="#1c3d1c"/>
@@ -874,15 +878,19 @@ export default function TacticalBoard() {
           </svg>
         </div>
 
-        <div className="mt-4 md:mt-0 space-y-6 min-w-0">
+        <div className="mt-1 md:mt-0 space-y-6 min-w-0">
           <section>
-            <h2 className="font-display font-bold text-2xl mb-3">{benchPlayers.length ? `Banqueta (${benchPlayers.length})` : 'Tots al camp'}</h2>
+            <div className="flex items-center justify-between gap-2 min-h-[44px] md:mb-1">
+              <h2 className="font-display font-bold text-xl md:text-2xl">{benchPlayers.length ? `Banqueta (${benchPlayers.length})` : 'Tots al camp'}</h2>
+              {recording ? <Boto className="md:hidden !min-h-[40px]" onClick={captureFrame}><Camera className="w-[18px] h-[18px]"/>Capturar ({frames.length})</Boto>
+                : hasSubs && <button type="button" onClick={swapSubs} className="md:hidden min-h-[44px] inline-flex items-center gap-2 font-semibold text-blau"><ArrowLeftRight className="w-[18px] h-[18px]"/>Entren els suplents</button>}
+            </div>
             <div className="flex md:flex-wrap gap-3 overflow-x-auto no-scrollbar pb-1">
-              {benchPlayers.map(renderBench)}
+              {benchPlayers.map(renderBench)}{isMobile && latePlayers.map(renderBench)}
               <button type="button" onClick={() => setShowConv(true)} className="flex flex-col items-center gap-1 w-14 shrink-0 text-sorra hover:text-gold"><span className="w-[52px] h-[52px] rounded-full border-2 border-dashed border-current flex items-center justify-center"><Plus className="w-5 h-5"/></span><span className="text-[13px] font-semibold">Extra</span></button>
             </div>
           </section>
-          {latePlayers.length > 0 && <section><h2 className="font-display font-bold text-2xl mb-3" style={{ color: LATE_COLOR }}>Arriben tard</h2><div className="flex md:flex-wrap gap-3 overflow-x-auto no-scrollbar pb-1">{latePlayers.map(renderBench)}</div></section>}
+          {!isMobile && latePlayers.length > 0 && <section><h2 className="font-display font-bold text-2xl mb-3" style={{ color: LATE_COLOR }}>Arriben tard</h2><div className="flex md:flex-wrap gap-3 overflow-x-auto no-scrollbar pb-1">{latePlayers.map(renderBench)}</div></section>}
           {unavailable.length > 0 && <p className="text-sorra"><b className="text-crema">No venen: </b>{unavailable.map(n => nomCurt(getInfo(n) || { name: n }, 14)).join(', ')}</p>}
           <p className="text-pols max-w-prose">Arrossega un jugador damunt d'un altre per canviar-los o fer-lo suplent. Doble toc per treure'l del camp.</p>
         </div>

@@ -1,6 +1,6 @@
 // La portada: què ve, què ha passat i qui destaca. Tot surt del que ja hi ha apuntat
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, ChevronRight } from 'lucide-react';
 import { useSeason } from '../../SeasonContext.jsx';
 import { calcGlobalStats } from '../../utils.js';
 import { goTo } from '../../router.js';
@@ -30,12 +30,12 @@ export default function Inici() {
       {last && <Ultim m={last} sn={sn} minuts={format.totalMinutes}/>}
       {db.matches.length > 1 && <section><H2>Forma per jornada</H2><TeamForm key={season.id} db={db} onSelectMatch={partit}/></section>}
       <Destacats st={st} by={by} db={db}/>
+      <div id="estadistiques" className="scroll-mt-20"><Suspense fallback={<div className="min-h-[900px]"/>}><Dades dins onSelectMatch={partit}/></Suspense></div>
       <div className="grid md:grid-cols-2 gap-14 md:gap-12 items-start">
         <Lliga db={db}/>
         {season.id === 's3' && <Fites F={F}/>}
       </div>
       <Partits db={db}/>
-      <Suspense fallback={<div className="min-h-[400px]"/>}><Dades dins onSelectMatch={partit}/></Suspense>
     </div>
   );
 }
@@ -100,6 +100,7 @@ function Cami({ db, season, T }) {
     <section>
       <H2 dreta={<span className="text-sorra">{season.period}</span>}>{season.id === 's3' ? <>{season.label}<span className="text-garnet-clar">, temporada actual</span></> : 'Com va anar'}</H2>
       <div className="mt-6"><Xifres T={T}/></div>
+      <Boto tone="quiet" className="mt-6 w-full sm:w-auto" onClick={() => document.getElementById('estadistiques')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>Totes les estadístiques <ArrowDown className="w-[18px] h-[18px]"/></Boto>
       <ol ref={ref} data-noswipe className="relative mt-8 -mx-4 px-4 md:mx-0 md:px-0 flex overflow-x-auto no-scrollbar">
         {jugats.map((m, i) => { const x = marcador(m); return (
           <li key={m.id} data-ultim={i === jugats.length - 1 || undefined} className="relative shrink-0 w-[78px] text-center">

@@ -24,7 +24,7 @@ export default function Jugadors({ match, db, onJump, totals }) {
       {rows.map(r => { const p = db.roster.find(x => x.name === r.n), on = r.xuts.filter(s => s.onTarget).length, pal = r.xuts.filter(s => s.post).length; return (
         <details key={r.n} className="group border-t border-ratlla">
           <summary className={`${COLS} min-h-[56px] cursor-pointer list-none`}>
-            <span className="flex items-center gap-2.5 min-w-0"><Cara p={p || { name: r.n }} size={34} className="hidden min-[380px]:block"/><b className="font-display text-xl truncate">{p?.shirtName || r.n}</b></span>
+            <span className="flex items-center gap-2.5 min-w-0"><Cara p={p || { name: r.n }} size={34} className="hidden tel:block"/><b className="font-display text-xl truncate">{p?.shirtName || r.n}</b></span>
             <span className={`text-right font-display text-2xl font-extrabold tabular-nums ${r.dif > 0 ? 'text-verd' : r.dif < 0 ? 'text-garnet-clar' : ''}`}>{r.camp ? `${r.dif > 0 ? '+' : r.dif < 0 ? '−' : ''}${Math.abs(r.dif)}` : '–'}</span>
             <span className={`text-right font-display text-2xl font-bold tabular-nums ${r.xuts.length ? '' : 'text-pols'}`}>{r.xuts.length ? `${on}/${r.xuts.length}` : hiHa('xuts') ? 0 : '–'}</span>
             <N v={hiHa('kp') ? r.kp.length : null}/><N v={hiHa('dr') ? r.dr.length : null} cls="hidden md:block"/><N v={hiHa('def') ? r.bones : null}/><ChevronDown className="w-4 h-4 text-pols justify-self-end transition-transform group-open:rotate-180"/></summary>

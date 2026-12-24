@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useSeason } from '../../SeasonContext.jsx';
 import { calcLineupStats } from '../../junts.js';
 import { coma } from '../../portada.js';
-import { Cara, H2, Pestanyes } from '../ui.jsx';
+import { Cara, Pestanyes } from '../ui.jsx';
 
 const ORD = {
   gols:    ['Més gols junts', (a, b) => b.goalsFor - a.goalsFor || a.goalsAgainst - b.goalsAgainst, 'total'],
@@ -25,7 +25,6 @@ export default function Junts() {
   const sn = (n) => db.roster.find(p => p.name === n)?.shirtName || n, tot = mode === 'total';
   return (
     <section>
-      <H2>Qui funciona junt</H2>
       <p className="text-sorra max-w-prose">{tot ? 'Gols de tota la temporada mentre coincidien al camp.' : `Gols per ${M} minuts junts. Només qui ha coincidit ${min} minuts o més.`}</p>
       <Pestanyes label="Quants junts" value={qui} onChange={setQui} items={[['parelles', 'Parelles'], ['trios', 'Trios']]} className="mt-4"/>
       <label className="flex items-center gap-3 my-4"><span className="text-sorra">Ordre</span>

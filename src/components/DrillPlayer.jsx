@@ -100,7 +100,7 @@ const OwnToken = memo(function OwnToken({ pos, role, hot, k = 1 }) {
       )}
       <circle cx={x} cy={y} r={TR} fill="#1E1E1E" stroke="#E5C07B" strokeWidth={2.4}/>
       <text x={x} y={y} textAnchor="middle" dominantBaseline="central"
-        fontSize={role.length > 4 ? 7.5 : 9} fontWeight="900" fill="#E5C07B">{role}</text>
+        fontSize={role.length > 4 ? 7.5 : role.length > 3 ? 9 : 10.5} fontWeight="900" fill="#E5C07B">{role}</text>
     </g>
   );
 });
@@ -178,7 +178,7 @@ export default function DrillPlayer({ drill, autoPlay = false, estret }) {
   const vy0 = drill.view ? Math.max(0, F.y + (drill.view.y[0] / 100) * F.h - 6) : 0;
   const vy1 = drill.view ? Math.min(VB_H, F.y + (drill.view.y[1] / 100) * F.h + 26) : VB_H;
   const vbH = vy1 - vy0;
-  const tk = drill.tokenScale || 1;
+  
   // Al mòbil, amb la frase a dalt i la barra de navegació a baix, el camp a
   // una alçada fixa quedava tallat per sota segons el telèfon: es mesura
   // l'espai que hi ha de debò entre el camp i la barra (64 px + marge)
@@ -188,24 +188,27 @@ export default function DrillPlayer({ drill, autoPlay = false, estret }) {
     const measure = () => {
       if (!pitchRef.current || window.innerWidth >= 768) { setFitH(null); return; }
       const top = pitchRef.current.getBoundingClientRect().top + window.scrollY;
-      setFitH(Math.max(260, window.innerHeight - top - 140));
+      setFitH(Math.max(260, window.innerHeight - top - (estret ? 140 : 108)));
     };
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
   }, [drill?.id]);
 
+  // Al telèfon les fitxes i els rols han de ser més grans per llegir-se
+  const tk = (drill.tokenScale || 1) * (fitH ? 1.25 : 1);
+
   return (
     <div className={`space-y-2.5 ${estret ? '' : 'lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-x-14 lg:grid-rows-[auto_auto_1fr]'}`} tabIndex={0} onKeyDown={onKey} style={{ outline: 'none' }}>
 
       {/* La frase de la fase, gran i DAMUNT del camp: sota no la llegia ningú. *així* = subratllat */}
-      {steps.some(x => x.note) && <p key={frame.display} aria-live={playing ? 'off' : 'polite'} className="min-h-[3.4em] lg:min-h-[5.2em] flex items-center font-semibold text-xl md:text-2xl lg:text-3xl leading-snug lg:col-start-2 lg:row-start-1"><span>{emphasize(step?.note)}</span></p>}
+      {steps.some(x => x.note) && <p key={frame.display} aria-live={playing ? 'off' : 'polite'} className="min-h-[3.2em] lg:min-h-[5.2em] flex items-center font-semibold text-lg md:text-2xl lg:text-3xl leading-snug lg:col-start-2 lg:row-start-1"><span>{emphasize(step?.note)}</span></p>}
 
       {/* Camp */}
       <div className="rounded-xl overflow-hidden bg-ink-950 mx-auto w-full lg:col-start-1 lg:row-start-1 lg:row-span-3"
         ref={pitchRef}
         style={{ maxWidth: fitH ? `${fitH * VB_W / vbH}px` : `calc(min(70vh, 640px) * ${VB_W / vbH})` }}>
-        <svg viewBox={`0 ${vy0} ${VB_W} ${vbH}`} width="100%" className="block select-none">
+        <svg viewBox={`0 ${vy0} ${VB_W} ${vbH}`} width="100%" className="block select-none cursor-pointer" onClick={() => setPlaying(p => !p)}>
           <defs>
             {Object.entries(ARROW_STYLE).map(([k, st]) => (
               <marker key={k} id={`ah-${k}`} viewBox="0 0 10 10" refX="8" refY="5"

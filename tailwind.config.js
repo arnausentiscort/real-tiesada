@@ -7,7 +7,8 @@ export default {
   theme: {
     extend: {
       // Portàtils baixos: l'Admin hi ha de cabre sense lliscar
-      screens: { baix: { raw: '(min-width: 1024px) and (max-height: 820px)' } },
+      // Amb un `raw`, Tailwind desactiva max-* i min-[…]: aquí van amb nom
+      screens: { baix: { raw: '(min-width: 1024px) and (max-height: 820px)' }, mob: { raw: '(max-width: 767px)' }, tel: { raw: '(min-width: 380px)' } },
       opacity: { 4: '0.04', 6: '0.06', 8: '0.08' },
       textColor: { gray: { 500: '#8b93a1', 600: '#7f8796', 700: '#717987' } },
       colors: {

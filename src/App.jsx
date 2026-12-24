@@ -160,6 +160,8 @@ export default function App() {
     if (getSeason(s)?.legacy || route.player || !['squad', 'clasificacion', 'calendari', 'dades', 'heatmap', 'galeria', 'mvp'].includes(route.view)) navTo('dashboard');
   };
 
+  // Una jugada oberta o la pissarra, al mòbil, es queden tota la pantalla: s'hi surt amb la fletxa
+  const ple = view === 'pissarra' && (route.drillId || route.tacticTab === 'pissarra');
   const activeNav = isMatch ? 'dashboard' : NAV.find(n => n.views.includes(view))?.id || 'dashboard';
   const legacy = getSeason(season)?.legacy;
 
@@ -210,12 +212,12 @@ export default function App() {
   if (loading) return <LoadingScreen onDone={introDone} />;
 
   return (
-    <div className={`min-h-screen text-crema font-sans ${legacy ? 'pb-10' : 'pb-28'} lg:pb-10`}>
+    <div className={`min-h-screen text-crema font-sans ${ple ? 'pb-2 md:pb-28' : legacy ? 'pb-10' : 'pb-28'} lg:pb-10`}>
       <a href="#contingut" onClick={e => { e.preventDefault(); document.getElementById('contingut')?.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-gold focus:text-ink-950 focus:px-4 focus:py-3 focus:rounded-lg">Anar al contingut</a>
       <Confetti active={confetti} delay={500} />
       <VictoryOverlay match={victory} first={firstWin} />
 
-      <nav aria-label="Principal" className="bg-ink-900/95 backdrop-blur-sm border-b border-ratlla px-3 md:px-6 sticky top-0 z-50"
+      <nav aria-label="Principal" className={`${ple ? 'hidden md:block' : ''} bg-ink-900/95 backdrop-blur-sm border-b border-ratlla px-3 md:px-6 sticky top-0 z-50`}
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
         <div className="max-w-6xl mx-auto flex items-center h-16 gap-2">
           {/* Triple clic: admin */}
@@ -237,8 +239,8 @@ export default function App() {
       </nav>
 
       {/* ── CONTINGUT ── */}
-      <main id="contingut" tabIndex={-1} className="max-w-6xl mx-auto px-4 md:px-6 py-5 md:py-10 outline-none">
-        {season !== CURRENT_SEASON_ID && <p className="-mt-1 mb-6 flex flex-wrap items-center gap-x-3 text-sorra">Mires l'{getSeason(season)?.label}, ja acabat. <button type="button" onClick={() => handleSeasonChange(CURRENT_SEASON_ID)} className="min-h-[44px] font-semibold text-gold">Tornar a l'actual</button></p>}
+      <main id="contingut" tabIndex={-1} className={`max-w-6xl mx-auto px-4 md:px-6 md:py-10 outline-none ${ple ? 'pt-[max(0.5rem,env(safe-area-inset-top))]' : 'py-5'}`}>
+        {season !== CURRENT_SEASON_ID && <p className={`${ple ? 'mob:hidden' : ''} -mt-1 mb-6 flex flex-wrap items-center gap-x-3 text-sorra`}>Mires l'{getSeason(season)?.label}, ja acabat. <button type="button" onClick={() => handleSeasonChange(CURRENT_SEASON_ID)} className="min-h-[44px] font-semibold text-gold">Tornar a l'actual</button></p>}
         <SeasonProvider seasonId={season}>
           {/* El panel admin viu dins del provider: escriu sobre la temporada activa */}
           {showAdmin && (
@@ -271,12 +273,12 @@ export default function App() {
         </SeasonProvider>
       </main>
 
-      <footer className="max-w-6xl mx-auto px-4 md:px-6 mt-16 pt-6 border-t border-ratlla flex flex-wrap items-center justify-between gap-3 text-pols">
+      <footer className={`${ple ? 'mob:hidden' : ''} max-w-6xl mx-auto px-4 md:px-6 mt-16 pt-6 border-t border-ratlla flex flex-wrap items-center justify-between gap-3 text-pols`}>
         <span>Estadístiques internes, no oficials</span><span>Patrocina Cal Sendra</span>
       </footer>
 
       {!legacy && (
-        <div className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-ink-900/95 backdrop-blur-sm border-t border-ratlla" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+        <div className={`${ple ? 'hidden md:block' : ''} lg:hidden fixed bottom-0 inset-x-0 z-50 bg-ink-900/95 backdrop-blur-sm border-t border-ratlla`} style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
           <nav aria-label="Seccions" className="flex items-stretch h-[60px]">
             {NAV.map(({ id, label, Icon }) => {
               const on = activeNav === id;

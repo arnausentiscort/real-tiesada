@@ -195,7 +195,9 @@ Per navegar des d'un component: `goTo('/tactica')` de `src/router.js`
 `#/partit/<id>` busca el partit a **totes** les temporades amb
 `findMatchById()` i canvia la temporada activa sola si cal.
 
-Nav (ordre): Stats, Plantilla, Classificació, Calendari, Rivals, Tàctica. Les dades (`Dades.jsx` amb `dins`) són al final de Stats; `#/dades` també va.
+Nav (ordre): Stats, Plantilla, Classificació, Calendari, Rivals, Tàctica. Les dades (`Dades.jsx` amb `dins`) són a Stats: tretze apartats plegables amb títol (`APARTATS`), un sota l'altre, i un botó «Totes les estadístiques» a dalt. L'Arnau no les trobava en pestanyes (24/12/2026): no les hi tornis. `#/dades` també va.
+Al mòbil, una jugada oberta i la pissarra ocupen tota la pantalla (`ple` a `App.jsx`): sense capçalera ni menú, se'n surt amb la fletxa. Han de cabre senceres en 360×600.
+A Tailwind no van `max-md:` ni `min-[…]:` (hi ha una pantalla `raw`): fes servir `mob:` (mòbil) i `tel:` (≥380 px).
 Canviar de split et deixa a la mateixa pantalla si existeix al split nou; si no, a Inici.
 
 **Càrrega diferida**: `AdminPanel` i `xlsx` (dins `ExportExcel`) no entren al
