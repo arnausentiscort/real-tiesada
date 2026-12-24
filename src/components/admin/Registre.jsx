@@ -55,7 +55,7 @@ export default function Registre({ items, current, onSeek, onEdit, onDelete }) {
       <ul>
         {list.map((it, i) => {
           const Icon = ICON[it.kind];
-          const col = it.kind === 'gol' ? 'text-gold' : it.kind === 'golC' ? 'text-garnet-clar' : it.kind === 'targeta' && it.ref.color === 'red' ? 'text-garnet-clar' : 'text-pols';
+          const col = it.kind === 'gol' ? 'text-verd' : it.kind === 'golC' ? 'text-garnet-clar' : it.kind === 'targeta' && it.ref.color === 'red' ? 'text-garnet-clar' : 'text-pols';
           return (
             <li key={i} className={`flex items-center border-b border-ratlla ${it.ref === current ? 'bg-ink-800' : 'hover:bg-ink-850'}`}>
               <button type="button" onClick={() => onSeek(it)} aria-label={`Anar al ${it.t}`}

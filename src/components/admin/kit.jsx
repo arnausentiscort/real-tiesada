@@ -1,15 +1,12 @@
-// Peces petites de l'admin: totes amb 44 px de toc i la tecla a la vista (només amb ratolí)
+// Peces petites de l'admin: tot es fa clicant, amb 44 px de toc com a mínim
 import React, { useEffect, useState } from 'react';
 import { Goal, Crosshair, Send, Shuffle, Shield, Hand, ArrowLeftRight, RectangleVertical, MessageSquareText, Flag, ClipboardList } from 'lucide-react';
 import { readTime, fmt } from './model.js';
 import { toSec } from './matchTime.js';
+import { Cara } from '../ui.jsx';
 
-export const ICON = { gol: Goal, golC: Goal, xut: Crosshair, pas: Send, regat: Shuffle, defensa: Shield, parada: Hand, canvi: ArrowLeftRight,
+export const ICON = { gol: Goal, golC: Goal, xut: Crosshair, pas: Send, regat: Shuffle, defensa: Shield, parada: Hand, porter: Hand, canvi: ArrowLeftRight,
   inici: ClipboardList, targeta: RectangleVertical, moment: MessageSquareText, final: Flag };
-
-export const Kbd = ({ children, className = '' }) => (
-  <kbd aria-hidden className={`hidden lg:inline font-sans text-[11px] font-semibold tabular-nums opacity-55 ${className}`}>{children}</kbd>
-);
 
 const TONE = {
   gold:  'bg-gold text-ink-950 hover:bg-[#f0d298] font-bold',
@@ -17,11 +14,11 @@ const TONE = {
   bare:  'text-sorra hover:text-crema hover:bg-ink-800 font-semibold',
   bad:   'bg-garnet/20 text-garnet-clar hover:bg-garnet/30 font-semibold',
 };
-export function Btn({ tone = 'quiet', k, className = '', children, ...p }) {
+export function Btn({ tone = 'quiet', className = '', children, ...p }) {
   return (
     <button type="button" {...p}
       className={`min-h-[44px] px-4 rounded-lg text-[15px] inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-35 disabled:pointer-events-none ${TONE[tone]} ${className}`}>
-      {children}{k && <Kbd>{k}</Kbd>}
+      {children}
     </button>
   );
 }
@@ -38,8 +35,8 @@ export const Field = ({ label, hint, children }) => (
   </label>
 );
 
-// Fitxa d'un jugador: la tecla, el dorsal i el nom de la samarreta
-export function Tile({ name, num, k, state, onClick, disabled, compact }) {
+// Fitxa d'un jugador: la cara (si hi cap), el nom de la samarreta i el dorsal
+export function Tile({ name, num, p, state, onClick, disabled, compact }) {
   const cls = {
     sel:  'bg-gold text-ink-950',
     from: 'bg-blau text-ink-950',
@@ -49,10 +46,12 @@ export function Tile({ name, num, k, state, onClick, disabled, compact }) {
   }[state] || 'bg-ink-800 text-crema hover:bg-ink-700';
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-pressed={state === 'sel' || state === 'from'}
-      className={`${compact ? 'min-h-[44px] px-3' : 'min-h-[46px] px-2.5 lg:min-h-[52px] lg:px-3'} rounded-lg flex items-center gap-2 text-left transition-colors active:scale-[0.98] disabled:opacity-30 ${cls}`}>
-      {k != null && <Kbd className="w-3">{k}</Kbd>}
-      <span className={`font-display font-bold uppercase leading-none truncate flex-1 ${compact ? 'text-lg' : 'text-lg lg:text-xl'}`}>{name}</span>
-      {num != null && <span className="font-display font-semibold text-base opacity-50 tabular-nums">{num}</span>}
+      className={`${compact ? 'min-h-[44px] px-3' : 'min-h-[52px] px-2.5 lg:min-h-[64px] lg:px-2'} rounded-lg flex items-center gap-2 text-left transition-colors active:scale-[0.98] disabled:opacity-30 ${cls}`}>
+      {p && <Cara p={p} size={44} className="hidden lg:block pointer-events-none"/>}
+      <span className={p ? 'flex-1 min-w-0 flex lg:block items-center gap-2' : 'contents'}>
+        <span className={`font-display font-bold uppercase leading-none truncate flex-1 block ${compact ? 'text-lg' : 'text-lg lg:text-[21px]'}`}>{name}</span>
+        {num != null && <span className="font-display font-semibold text-base leading-none opacity-60 tabular-nums">{num}</span>}
+      </span>
     </button>
   );
 }

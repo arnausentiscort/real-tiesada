@@ -18,7 +18,7 @@ export default function Partits({ db, season, published, onOpen, onNew, pendingC
   const main = rows.find(r => r.draft) || rows.slice(0, 3).find(r => r.falten.length);
   const heads = rows[0]?.parts || [];
   const nou = readDraft('nou');
-  const col = (r) => { const [a, b] = r.split('-').map(Number); return a > b ? 'text-gold' : a < b ? 'text-garnet-clar' : 'text-crema'; };
+  const col = (r) => { const [a, b] = r.split('-').map(Number); return a > b ? 'text-verd' : a < b ? 'text-garnet-clar' : 'text-gold'; };
   return (
     <div className="max-w-6xl mx-auto px-4 lg:px-8 py-6 lg:py-10">
       {main && (
