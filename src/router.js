@@ -25,7 +25,6 @@ const VIEW_FOR = {
   mvp:           'mvp',
   mapa:          'heatmap',
   galeria:       'galeria',
-  dades:         'dades',
 };
 
 export function parseHash() {
@@ -41,6 +40,7 @@ export function parseHash() {
   if (head === 'cara-a-cara') return { view: 'compare', a: rest[0] ? decodeURIComponent(rest[0]) : null, b: rest[1] ? decodeURIComponent(rest[1]) : null };
   if (head === 'jugades') return { view: 'jugades', player: rest[0] ? decodeURIComponent(rest[0]) : null };
   if (head === 'gala') return { view: 'gala', galaPage: rest[0] || 'home' };
+  if (head === 'dades') return { view: 'dades', taula: rest[0] === 'taula' };
   if (head === 'rivals') return { view: 'rivals', rival: rest[0] ? decodeURIComponent(rest[0]) : null };
   if (head === 'partit') return { view: 'match', matchId: rest[0] ? decodeURIComponent(rest[0]) : null };
   return { view: VIEW_FOR[head] || 'dashboard' };

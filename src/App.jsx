@@ -1,4 +1,4 @@
-import { P } from './proposta.js';
+import { useMobil } from './mobil.js';
 import IniciMobil from './components/mobil/Inici.jsx';
 import LligaMobil from './components/mobil/Lliga.jsx';
 import DadesMobil from './components/mobil/Dades.jsx';
@@ -160,6 +160,7 @@ export default function App() {
   const handleSelectMatch = (match) => goTo('/partit/' + encodeURIComponent(match.id));
   const handleSeasonChange = (s)    => { setSeason(s); navTo('dashboard'); };
 
+  const mobil = useMobil();
   const navCurrent = [
     { id: 'dashboard',     icon: '📊', label: 'Stats'         },
     { id: 'squad',         icon: '👥', label: 'Plantilla'     },
@@ -172,11 +173,11 @@ export default function App() {
     { id: 'pissarra',      icon: '🎬', label: 'Tàctica'       },
   ];
 
-  if (P.on) navCurrent.splice(0, navCurrent.length,
+  if (mobil) navCurrent.splice(0, navCurrent.length,
     { id: 'dashboard', icon: '🏠', label: 'Inici' }, { id: 'squad', icon: '👥', label: 'Plantilla' }, { id: 'clasificacion', icon: '🏆', label: 'Lliga' },
     { id: 'calendari', icon: '📅', label: 'Calendari' }, { id: 'dades', icon: '📊', label: 'Dades' }, { id: 'pissarra', icon: '🎬', label: 'Tàctica' });
 
-  const activeNavId = P.on && view === 'rivals' ? 'clasificacion' : isMatch ? 'dashboard' : view === 'compare' ? 'squad' : (typeof view === 'string' ? view : 'dashboard');
+  const activeNavId = mobil && view === 'rivals' ? 'clasificacion' : !mobil && view === 'dades' ? 'dashboard' : isMatch ? 'dashboard' : view === 'compare' ? 'squad' : (typeof view === 'string' ? view : 'dashboard');
 
   // Al mòbil, lliscar el dit d'un costat a l'altre canvia de pantalla com a una app.
   // No a la pissarra ni als partits, ni si el dit comença damunt d'alguna cosa que ja llisca
@@ -281,7 +282,7 @@ export default function App() {
         </div>
 
         {/* Breadcrumb match */}
-        {isMatch && !P.on && !getSeason(season)?.legacy && (
+        {isMatch && !mobil && !getSeason(season)?.legacy && (
           <div className="max-w-6xl mx-auto pb-2 flex items-center gap-2 text-xs text-gray-500 px-1">
             <button onClick={() => navTo('dashboard')} className="hover:text-[#E5C07B] transition-colors">
               Estadístiques
@@ -304,14 +305,14 @@ export default function App() {
           <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center text-sm text-gray-500">Carregant…</div>}>
           {!getSeason(season)?.legacy && (
             // La clau canvia amb la pantalla: el fos d'entrada es torna a fer a cada navegació
-            <div key={[route.view, route.matchId, route.tacticTab, route.drillId, route.rival].join('|')}
+            <div key={[mobil, route.taula, route.view, route.matchId, route.tacticTab, route.drillId, route.rival].join('|')}
               className={`animate-page${swipeDir ? ' animate-page-' + swipeDir : ''}`}
               onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-              {view === 'dashboard'     && (P.inici ? <IniciMobil/> : <GlobalDashboard onSelectMatch={handleSelectMatch} />)}
-              {view === 'dades'         && (P.dades ? <DadesMobil/> : <GlobalDashboard onSelectMatch={handleSelectMatch} nomesDades />)}
+              {view === 'dashboard'     && (mobil ? <IniciMobil/> : <GlobalDashboard onSelectMatch={handleSelectMatch} />)}
+              {view === 'dades'         && (mobil ? <DadesMobil taula={route.taula}/> : <GlobalDashboard onSelectMatch={handleSelectMatch} />)}
               {view === 'squad'         && <Squad openPlayer={route.player} />}
               {view === 'compare'       && <Compare a={route.a} b={route.b} />}
-              {view === 'clasificacion' && (P.lliga ? <LligaMobil/> : <Clasificacion />)}
+              {view === 'clasificacion' && (mobil ? <LligaMobil/> : <Clasificacion />)}
               {view === 'calendari'     && <Calendari />}
               {view === 'rivals'        && <Rivals slug={route.rival} />}
               {view === 'mvp'           && <MvpPage />}
@@ -339,7 +340,7 @@ export default function App() {
       </footer>
 
       {/* ── BOTTOM NAV mòbil ── */}
-      {!getSeason(season)?.legacy && (!isMatch || P.on) && (
+      {!getSeason(season)?.legacy && (!isMatch || mobil) && (
         <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#1a1a1a]/95 backdrop-blur-sm border-t border-white/10">
           <div className="flex items-stretch h-16">
             {navCurrent.map(n => (
@@ -363,7 +364,7 @@ export default function App() {
       )}
 
       {/* Bottom nav quan hi ha match obert — botó enrere */}
-      {!getSeason(season)?.legacy && isMatch && !P.on && (
+      {!getSeason(season)?.legacy && isMatch && !mobil && (
         <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#1a1a1a]/95 backdrop-blur-sm border-t border-white/10">
           <button onClick={() => navTo('dashboard')}
             className="w-full h-14 flex items-center justify-center gap-2 text-[#E5C07B] text-sm font-bold">

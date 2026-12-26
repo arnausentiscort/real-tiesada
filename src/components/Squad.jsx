@@ -7,7 +7,7 @@ import { calcRating, ratingStats } from './playerRating.js';
 import PlayerForm from './PlayerForm.jsx';
 import { buildRatings } from '../rating.js';
 import { defenseType } from '../defensa.js';
-import { P } from '../proposta.js';
+import { MOBIL } from '../mobil.js';
 import PlantillaMobil from './mobil/Plantilla.jsx';
 
 const BASE = import.meta.env.BASE_URL;
@@ -970,17 +970,17 @@ export default function Squad({ openPlayer }) {
   const positions = [...new Set(activeRoster.map(p=>p.position))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
 
   const de = (l, n) => l.find(([x]) => x === n)?.[1] || 0;
-  const rowsMobil = !P.plantilla ? [] : activeRoster.map(p => ({ p, nom: p.shirtName || p.name, pos: POS_CONFIG[p.position] || POS_CONFIG.Migcampista, gk: p.position === 'Porter', nota: calcRating(p, stats, DATABASE),
+  const rowsMobil = !MOBIL ? [] : activeRoster.map(p => ({ p, nom: p.shirtName || p.name, pos: POS_CONFIG[p.position] || POS_CONFIG.Migcampista, gk: p.position === 'Porter', nota: calcRating(p, stats, DATABASE),
     gols: de(stats.topScorers, p.name), ass: de(stats.topAssists, p.name), min: Math.floor(de(stats.totalMinutes, p.name) / 60), par: de(stats.saves, p.name) }));
   const botoMobil = 'flex-1 flex items-center justify-center gap-1.5 h-11 rounded-xl text-xs font-bold text-[#E5C07B] bg-[#E5C07B]/10 border border-[#E5C07B]/25';
 
   return (
     <div className="animate-fade-in">
-      {P.plantilla > 0 && <div className="space-y-3 mb-5">
+      {MOBIL && <div className="space-y-3 mb-5">
         <PlantillaMobil rows={rowsMobil} obre={setSelected}/>
         <div className="flex gap-2"><button onClick={() => goTo('/cara-a-cara')} className={botoMobil}><ArrowLeftRight size={15}/> Cara a cara</button><button onClick={() => goTo('/jugades/Equip')} className={botoMobil}><Play size={15}/> Jugades d'equip</button></div>
       </div>}
-      <div style={P.plantilla ? { display: 'none' } : undefined} className="mb-6">
+      <div style={MOBIL ? { display: 'none' } : undefined} className="mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 className="text-3xl font-black text-white mb-1">La Plantilla</h2>
           <div className="flex gap-2 flex-wrap">
@@ -1013,7 +1013,7 @@ export default function Squad({ openPlayer }) {
         </details>); })()}
 
       {/* Filtre per posició */}
-      <div style={P.plantilla ? { display: 'none' } : undefined} className="flex gap-1.5 mb-6 flex-wrap">
+      <div style={MOBIL ? { display: 'none' } : undefined} className="flex gap-1.5 mb-6 flex-wrap">
         {['all', ...positions].map(pos => {
           const cfg = POS_CONFIG[pos];
           return (
@@ -1039,7 +1039,7 @@ export default function Squad({ openPlayer }) {
       </div>
 
       {/* Mòbil carousel */}
-      <div style={P.plantilla ? { display: 'none' } : undefined} className="sm:hidden">
+      <div style={MOBIL ? { display: 'none' } : undefined} className="sm:hidden">
         <div className="flex gap-3 overflow-x-auto pb-4 snap-x snap-mandatory"
           style={{scrollbarWidth:'none', msOverflowStyle:'none'}}>
           {sorted.map(player => (

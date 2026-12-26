@@ -472,7 +472,7 @@ function Sec({ id, title, collapsed, onToggle, children }) {
 }
 
 // ── Dashboard principal ───────────────────────────────────────────
-export default function GlobalDashboard({ onSelectMatch, nomesDades }) {
+export default function GlobalDashboard({ onSelectMatch }) {
   const { db: DATABASE, format, season } = useSeason();
   const stats = useMemo(() => calcGlobalStats(DATABASE, format), [DATABASE, format]);
   const gfList = stats.goalsForAll;
@@ -485,7 +485,7 @@ export default function GlobalDashboard({ onSelectMatch, nomesDades }) {
     timeline: false, rankings: false,
     barres: typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches,
     tirs: true, defensa: true, chances: true, atacdef: true, lineup: true, impact: true,
-    minutsCamp: true, porter: true, targetes: !!nomesDades, matches: false, notes: false,
+    minutsCamp: true, porter: true, targetes: false, matches: false, notes: false,
   }));
   const toggle = k => setCollapsed(p => ({ ...p, [k]: !p[k] }));
 
@@ -513,7 +513,6 @@ export default function GlobalDashboard({ onSelectMatch, nomesDades }) {
   return (
     <div className="space-y-5 animate-fade-in">
 
-      {!nomesDades && <>
       {/* ── HERO — Countdown + últim resultat ── */}
       <CountdownHero onSelectMatch={handleMatchSelect} db={DATABASE}/>
 
@@ -555,18 +554,17 @@ export default function GlobalDashboard({ onSelectMatch, nomesDades }) {
         </div>
       )}
 
-      </>}
       {/* ── LAYOUT DUES COLUMNES: STATS + PARTITS ── */}
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_280px] gap-5 items-start">
 
         {/* Columna esquerra — Stats */}
-        <div className={nomesDades ? 'flex flex-col bg-[#1a1a1a] rounded-2xl border border-white/5 px-4 py-1 divide-y divide-white/5' : 'space-y-5'}>
+        <div className="space-y-5">
 
           {/* Botó exportar */}
-          <div className={nomesDades ? 'flex justify-center order-last py-3' : 'flex justify-end'}>
+          <div className="flex justify-end">
             <ExportExcelButton/>
           </div>
-          {!nomesDades && <Sec id="rankings" title="🏅 Golejadors i Assistències" collapsed={collapsed.rankings} onToggle={toggle}>
+          <Sec id="rankings" title="🏅 Golejadors i Assistències" collapsed={collapsed.rankings} onToggle={toggle}>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {stats.topScorers.length > 0 && (
               <section>
@@ -588,7 +586,7 @@ export default function GlobalDashboard({ onSelectMatch, nomesDades }) {
               </section>
             )}
           </div>
-        </Sec>}
+        </Sec>
 
           {/* Barres stats */}
           <Sec id="barres" title="📊 Estadístiques per jugador" collapsed={collapsed.barres} onToggle={toggle}>
@@ -973,7 +971,7 @@ export default function GlobalDashboard({ onSelectMatch, nomesDades }) {
         </div>
 
         {/* Columna dreta — Partits */}
-        <div className="xl:sticky xl:top-20" hidden={nomesDades}>
+        <div className="xl:sticky xl:top-20">
           <Sec id="notes" title="⭐ Millors partits" collapsed={collapsed.notes} onToggle={toggle}>
             <div className="rounded-xl border border-white/5 bg-[#1a1a1a] divide-y divide-white/5 overflow-hidden">
               {DATABASE.matches.map(m => ({ m, r: calcMatchRating(m) }))

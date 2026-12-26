@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Clock, Star, XCircle, AlertCircle } from 'lu
 import { parseTime, formatTime, pausedSecs, cutBonus, calcMatchStats, calcMatchRating } from '../utils.js';
 import { useSeason } from '../SeasonContext.jsx';
 import MvpVoting from './MvpVoting.jsx';
-import { P } from '../proposta.js';
+import { MOBIL } from '../mobil.js';
 import CronicaMobil from './mobil/Cronica.jsx';
 import { Res, curt, Tria } from './mobil/peces.jsx';
 import { Escut, equipPerNom } from './Rivals.jsx';
@@ -826,7 +826,7 @@ export default function MatchDetail({ match, onBack, onNavigate }) {
   const [videoStart, setVideoStart] = useState(0);
   const [videoOpen, setVideoOpen] = useState(true);
   const [tab, setTab] = useState('cronica');
-  const veu = k => !P.cronica || tab === k;
+  const veu = k => !MOBIL || tab === k;
 
   const allMatches = DATABASE.matches;
   const currentIdx = allMatches.findIndex(m => m.id === match.id);
@@ -863,9 +863,9 @@ export default function MatchDetail({ match, onBack, onNavigate }) {
   };
 
   return (
-    <div className={`${P.cronica ? 'space-y-3' : 'space-y-6'} animate-fade-in`}>
+    <div className={`${MOBIL ? 'space-y-3' : 'space-y-6'} animate-fade-in`}>
 
-      {P.cronica > 0 && (
+      {MOBIL && (
         <div className="bg-[#1E1E1E] rounded-2xl border border-[#E5C07B]/20 p-3">
           <div className="flex items-center justify-between -mt-1 text-xs font-bold text-gray-400">
             <button disabled={!prevMatch} onClick={() => onNavigate(prevMatch)} className="h-11 flex items-center gap-1 disabled:opacity-20"><ChevronLeft className="w-4 h-4"/>{prevMatch ? curt(prevMatch.jornada) : ''}</button>
@@ -881,7 +881,7 @@ export default function MatchDetail({ match, onBack, onNavigate }) {
         </div>
       )}
       {/* Navegació entre jornades */}
-      <div hidden={P.cronica > 0} style={P.cronica ? { display: 'none' } : undefined} className="flex items-center justify-between gap-3">
+      <div style={MOBIL ? { display: 'none' } : undefined} className="flex items-center justify-between gap-3">
         <button onClick={onBack}
           className="flex items-center gap-2 text-gray-400 hover:text-[#E5C07B] transition-colors text-sm font-medium">
           <ChevronLeft className="w-4 h-4"/> Tornar
@@ -922,7 +922,7 @@ export default function MatchDetail({ match, onBack, onNavigate }) {
       </div>
 
       {/* Capçalera amb marcador animat */}
-      <div style={P.cronica ? { display: 'none' } : undefined} className="bg-[#1E1E1E] rounded-xl p-5 md:p-7 border border-[#E5C07B]/20 shadow-2xl">
+      <div style={MOBIL ? { display: 'none' } : undefined} className="bg-[#1E1E1E] rounded-xl p-5 md:p-7 border border-[#E5C07B]/20 shadow-2xl">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <div className="text-[#E5C07B] text-xs font-semibold mb-1 uppercase tracking-wider">{match.jornada} · {match.date}</div>
@@ -986,7 +986,7 @@ export default function MatchDetail({ match, onBack, onNavigate }) {
         </div>
       )}
 
-      {P.cronica > 0 && <Tria val={tab} on={setTab} ops={[['cronica', 'Crònica'], ['jugadors', 'Jugadors'], ...(hasSubstitutions ? [['minuts', 'Minuts']] : [])]}/>}
+      {MOBIL && <Tria val={tab} on={setTab} ops={[['cronica', 'Crònica'], ['jugadors', 'Jugadors'], ...(hasSubstitutions || match.id === 'j4-touchlas' ? [['minuts', 'Minuts']] : [])]}/>}
 
       {/* Estadístiques per jugador */}
       {veu('jugadors') && <MatchPlayerStats match={match} onJumpToVideo={hasVideo ? jumpToGoal : null} db={DATABASE} />}
@@ -994,8 +994,8 @@ export default function MatchDetail({ match, onBack, onNavigate }) {
       {veu('jugadors') && <PlusMinus match={match} matchStats={matchStats} db={DATABASE} />}
 
       {/* Crònica — scroll natural de la pàgina, gran */}
-      {P.cronica > 0 && tab === 'cronica' && cronica.length > 0 && <CronicaMobil items={cronica} db={DATABASE} jump={jumpToGoal}/>}
-      {!P.cronica && cronica.length > 0 && (
+      {MOBIL && tab === 'cronica' && cronica.length > 0 && <CronicaMobil items={cronica} db={DATABASE} jump={jumpToGoal}/>}
+      {!MOBIL && cronica.length > 0 && (
         <div className="bg-[#1A1A1A] rounded-2xl border border-white/5 overflow-hidden">
           <div className="px-5 py-4 border-b border-white/5 flex items-center gap-2">
             <span className="text-base">📋</span>
@@ -1024,7 +1024,7 @@ export default function MatchDetail({ match, onBack, onNavigate }) {
       )}
 
       {/* Sense substitucions */}
-      {!P.cronica && !hasSubstitutions && match.id !== 'j4-touchlas' && (
+      {!MOBIL && !hasSubstitutions && match.id !== 'j4-touchlas' && (
         <div className="bg-[#1E1E1E] rounded-xl p-5 border border-white/5 flex items-center justify-center">
           <div className="text-center text-gray-600">
             <AlertCircle className="w-8 h-8 mx-auto mb-2 opacity-40"/>

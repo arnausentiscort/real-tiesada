@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useSeason } from '../SeasonContext.jsx';
 import { Escut, equipPerNom } from './Rivals.jsx';
 import { goTo } from '../router.js';
-import { P } from '../proposta.js';
+import { MOBIL } from '../mobil.js';
 import { Res, Tria, nota, curt } from './mobil/peces.jsx';
 
 const MONTH_NAMES = ['Gener','Febrer','Març','Abril','Maig','Juny','Juliol','Agost','Setembre','Octubre','Novembre','Desembre'];
@@ -150,18 +150,19 @@ export default function Calendari() {
     });
     return months;
   };
-  const [llista, setLlista] = useState('queden');
-  if (P.on) {
+  const [llista, setLlista] = useState(proper ? 'queden' : 'jugats');
+  if (MOBIL && totes.length) {
+    const fets = [...DATABASE.matches].reverse().map(m => ({ data: totes.find(it => it.type === 'match' && jugat(it.data)?.id === m.id)?.data || { opponent: m.opponent, jornada: m.jornada, dateLabel: m.date } }));
     const files = llista === 'queden' ? totes.filter(it => it.type === 'match' && !passat(it))
-      : llista === 'jugats' ? jugats.filter(it => jugat(it.data)) : jugats.filter(it => jugat(it.data)).sort((a, b) => nota(jugat(b.data)).nota - nota(jugat(a.data)).nota);
+      : llista === 'jugats' ? fets : [...fets].sort((a, b) => nota(jugat(b.data)).nota - nota(jugat(a.data)).nota);
     return (
       <div className="space-y-3 animate-fade-in">
-        <Tria val={llista} on={setLlista} ops={[['queden', 'Per jugar'], ['jugats', 'Jugats'], ['millors', 'Per nota']]}/>
+        <Tria val={llista} on={setLlista} ops={[...(proper ? [['queden', 'Per jugar']] : []), ['jugats', 'Jugats'], ['millors', 'Per nota']]}/>
         <div className="bg-[#1a1a1a] rounded-2xl border border-white/5 divide-y divide-white/5">
           {files.map(({ data: c }) => { const m = jugat(c), riv = equipPerNom(R, c.opponent), n = m && nota(m); return (
             <button key={c.jornada} onClick={() => (m ? goTo('/partit/' + m.id) : riv && goTo('/rivals/' + riv.slug))} className="w-full flex items-center gap-3 px-3 h-[58px] text-left">
               <Escut equip={riv} size={30}/>
-              <span className="flex-1 min-w-0"><b className="block text-sm font-bold text-white truncate">{c.opponent}</b><span className="block text-[11px] text-gray-400">{curt(c.jornada)} · {m ? c.dateLabel.split(' · ')[0] : c.dateLabel} · {c.isHome ? 'Local' : 'Visitant'}</span></span>
+              <span className="flex-1 min-w-0"><b className="block text-sm font-bold text-white truncate">{c.opponent}</b><span className="block text-[11px] text-gray-400">{curt(c.jornada)} · {m ? c.dateLabel.split(' · ')[0] : c.dateLabel}{c.isHome == null ? '' : c.isHome ? ' · Local' : ' · Visitant'}</span></span>
               {m ? <><b className="font-mono text-sm" style={{ color: n.color }}>{n.nota.toFixed(1)}</b><Res m={m}/></> : riv && <span className="text-xs text-gray-400">{riv.pos}è · {riv.pts} pts</span>}
             </button>); })}
         </div>

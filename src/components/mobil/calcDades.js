@@ -26,7 +26,7 @@ export function dadesEquip(db, format) {
   });
   const L = calcLineupStats(db.matches);
   const junts = l => l.map(x => ({ ...x, min: Math.round(x.secs / 60), net: x.secs >= MIN_JUNTS ? (x.goalsFor - x.goalsAgainst) / x.secs * T : null, gf: x.goalsFor, ga: x.goalsAgainst })).filter(x => x.net != null);
-  return { jug, parelles: junts(L.allPairs), trios: junts(L.allTrios), meta: R._meta };
+  return { T: format.totalMinutes, jug, parelles: junts(L.allPairs), trios: junts(L.allTrios), meta: R._meta };
 }
 export const signe = v => (v == null ? '—' : (v > 0.049 ? '+' : v < -0.049 ? '−' : '') + Math.abs(v).toFixed(1));
 export const colorNet = v => (v == null ? '#6b7280' : v > 0.049 ? '#34d399' : v < -0.049 ? '#f0796d' : '#E5C07B');

@@ -189,6 +189,8 @@ Per navegar des d'un component: `goTo('/tactica')` de `src/router.js`
 `findMatchById()` i canvia la temporada activa sola si cal.
 
 Nav items (ordre): Stats · Plantilla · Classificació · Calendari · Tàctica
+
+**Mòbil** (`src/mobil.js`): pantalles pròpies a `components/mobil/`, amb nav Inici · Plantilla · Lliga · Calendari · Dades · Tàctica. L'ordinador fa servir els components de sempre. Un canvi de dades o de textos s'ha de mirar a totes dues.
 Amagats al nav però la vista segueix funcionant: `mvp`, `heatmap` (Mapa de Gols), `galeria`
 
 **Càrrega diferida**: `AdminPanel` i `xlsx` (dins `ExportExcel`) no entren al
