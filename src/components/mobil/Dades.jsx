@@ -134,9 +134,9 @@ const MAPES = {
   gols: ['Gols al camp', j => (j.ga50 == null ? null : -j.ga50), j => j.gf50, 'encaixem menys', 'marquem més', 'Què passa quan ell juga, per 50 minuts. Les ratlles són la mitjana.'],
   perill: ['Perill', j => (j.min ? j.kp + j.reg : null), j => j.gols + j.ass, 'passades clau i regats', 'gols i assistències', 'Totals de la temporada. Les ratlles són la mitjana.'],
 };
-function Mapa({ D }) {
+function Mapa({ D, tria, dins }) {
   const camp = D.jug.filter(j => !j.porter && j.min > 0), [m, setM] = useState('joc');
-  const [sel, setSel] = useState([...camp].sort((a, b) => b.min - a.min)[0]?.n);
+  const propi = useState([...camp].sort((a, b) => b.min - a.min)[0]?.n), [sel, setSel] = tria || propi;
   const [, fx, fy, ex, ey, txt] = MAPES[m], W = 342, H = 262, M = 24;
   const punts = useMemo(() => {
     const l = camp.map(j => ({ j, vx: fx(j), vy: fy(j) })).filter(d => d.vx != null && d.vy != null);
@@ -167,13 +167,52 @@ function Mapa({ D }) {
         </div>
         <p className="text-[11px] text-gray-500 mt-2 leading-snug">{txt}</p>
       </div>
-      {s && <div className={`${CARD} p-3`}>
+      {s && <div id="fitxa-dades" className={`${CARD} p-3 scroll-mt-20`}>
         <button onClick={() => obre(s.p)} className="w-full flex items-center gap-3 text-left mb-1"><Cara p={s.p} size={44}/><span className="flex-1"><b className="block text-lg font-black text-white leading-tight">{s.nom}<Groc n={s.groc}/></b><span className="text-xs text-gray-400">{s.min} minuts · <b style={{ color: colorNet(s.net) }}>{signe(s.net)}</b> gols per 50′ amb ell</span></span><ChevronRight className="w-4 h-4 text-gray-500"/></button>
         <div className="grid grid-cols-2 gap-x-5">{FILES.map((c, i) => <div key={i}>{c.map(([k, l]) => <Dada key={k} k={k} l={l}/>)}</div>)}</div>
         {socis[0] && <p className="text-xs text-gray-400 mt-2 pt-2 border-t border-white/5">Amb qui va millor: <b className="text-white">{socis.slice(0, 2).map(x => per[x.players.find(n => n !== sel)]?.nom + ' ' + signe(x.net)).join(' · ')}</b></p>}
       </div>}
-      <div className="flex gap-2">{[['junts', 'Parelles i trios'], ['porter', 'Porter']].map(([k, l]) => <button key={k} onClick={() => setMes(mes === k ? null : k)} aria-expanded={mes === k} className="flex-1 h-11 rounded-xl text-xs font-bold text-[#E5C07B] bg-[#E5C07B]/10 border border-[#E5C07B]/25">{l}</button>)}</div>
+      {!dins && <><div className="flex gap-2">{[['junts', 'Parelles i trios'], ['porter', 'Porter']].map(([k, l]) => <button key={k} onClick={() => setMes(mes === k ? null : k)} aria-expanded={mes === k} className="flex-1 h-11 rounded-xl text-xs font-bold text-[#E5C07B] bg-[#E5C07B]/10 border border-[#E5C07B]/25">{l}</button>)}</div>
       {mes === 'junts' && <Junts D={D}/>}{mes === 'porter' && <Porters D={D}/>}
+      <Excel/></>}
+    </div>
+  );
+}
+
+// ── 4 · Barreja: cada estadística amb nom i els tres millors; a sota, el mapa i la fitxa de cadascú ──
+const TEMES = {
+  atac: [['gols', 'Gols'], ['ass', 'Assistències'], ['porta', 'Xuts a porta'], ['kp', 'Passades clau'], ['pal', 'Xuts al pal']],
+  def: [['recAccio', 'Robatoris'], ['recPos', 'Recuperacions'], ['despeig', 'Talls'], ['presio', 'Pressió'], ['salvada', 'Salvades'], ['salvadaGol', 'Salvades de gol']],
+  equip: [['net', 'Diferència de gols amb ell al camp', 'per 50′'], ['min', 'Minuts jugats']],
+};
+function Barreja({ D }) {
+  const camp = D.jug.filter(j => !j.porter && j.min > 0), per = Object.fromEntries(D.jug.map(j => [j.n, j]));
+  const [t, setT] = useState('atac'), [ob, setOb] = useState(null), [taula, setTaula] = useState(false);
+  const tria = useState([...camp].sort((a, b) => b.min - a.min)[0]?.n);
+  const veure = n => { tria[1](n); setTimeout(() => document.getElementById('fitxa-dades')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); };
+  if (taula) return <div className="space-y-3"><button onClick={() => { setTaula(false); scrollTo(0, 0); }} className="h-9 text-xs font-bold text-[#E5C07B]">‹ Tornar a Dades</button><Taula D={D}/></div>;
+  const f = (k, v) => (k === 'net' ? signe(v) : k === 'min' ? v + "'" : v);
+  const Cap = ({ k, nom, nota }) => <button onClick={() => setOb(ob === k ? null : k)} aria-expanded={ob === k} className="w-full flex items-center gap-1.5 h-8 -mt-1 text-left"><b className="text-[13px] font-black text-white">{nom}</b>{nota && <span className="text-[11px] text-gray-500">{nota}</span>}<ChevronRight className={`w-4 h-4 ml-auto text-gray-500 transition-transform ${ob === k ? 'rotate-90' : ''}`}/></button>;
+  const Lloc = ({ cares, v, col, nom, i, on }) => <button onClick={on} className="flex items-center gap-2 min-w-0 min-h-[40px] text-left"><span className="flex -space-x-3 shrink-0">{cares.map(p => <Cara key={p.name} p={p} size={cares.length > 1 ? 28 : 36} className={`!rounded-full ring-2 ${i ? 'ring-white/10' : 'ring-[#E5C07B]'}`}/>)}</span>
+    <span className="min-w-0"><b className="block font-mono text-lg font-black leading-5" style={{ color: col || (i ? '#fff' : OR) }}>{v}</b><span className="block text-[10px] font-semibold text-gray-300 leading-3">{[].concat(nom).map(x => <span key={x} className="block truncate">{x}</span>)}</span></span></button>;
+  const parelles = [...D.parelles].sort((a, b) => b.net - a.net).slice(0, 3), pr = D.jug.filter(j => j.minP > 0).sort((a, b) => b.minP - a.minP)[0];
+  return (
+    <div className="space-y-3">
+      <Tria val={t} on={k => { setT(k); setOb(null); }} ops={[['atac', 'Atac'], ['def', 'Defensa'], ['equip', 'Equip']]}/>
+      <div className={`${CARD} divide-y divide-white/5`}>
+        {TEMES[t].map(([k, nom, nota]) => { const o = camp.filter(j => j[k]).sort((a, b) => b[k] - a[k]), mx = Math.max(...o.map(j => Math.abs(j[k])), .01); if (!o.length) return null; return (
+          <section key={k} className="px-3 pt-2 pb-2">
+            <Cap k={k} nom={nom} nota={nota}/>
+            {ob !== k ? <div className="grid grid-cols-3 gap-2">{o.slice(0, 3).map((j, i) => <Lloc key={j.n} i={i} cares={[j.p]} v={f(k, j[k])} col={k === 'net' ? colorNet(j[k]) : null} nom={j.nom} on={() => veure(j.n)}/>)}</div>
+              : o.map((j, i) => <button key={j.n} onClick={() => veure(j.n)} className="w-full flex items-center gap-2 h-9"><span className="w-4 text-[11px] font-mono text-gray-500">{i + 1}</span><Cara p={j.p} size={26} className="!rounded-full"/><b className="w-[84px] text-left text-xs text-gray-200 truncate">{j.nom}</b><span className="flex-1 h-1.5 rounded-full bg-white/5"><span className="block h-full rounded-full" style={{ width: `${Math.abs(j[k]) / mx * 100}%`, background: k === 'net' ? colorNet(j[k]) : OR }}/></span><b className="w-10 text-right font-mono text-sm" style={{ color: k === 'net' ? colorNet(j[k]) : '#fff' }}>{f(k, j[k])}</b></button>)}
+          </section>); })}
+        {t === 'equip' && parelles.length > 0 && <section className="px-3 pt-2 pb-2"><Cap k="junts" nom="Millors parelles" nota="per 50′ junts"/>{ob === 'junts' ? <Junts D={D}/> : <div className="grid grid-cols-3 gap-2">{parelles.map((x, i) => <Lloc key={x.players.join()} i={i} cares={x.players.map(n => per[n]?.p || { name: n })} v={signe(x.net)} col={colorNet(x.net)} nom={x.players.map(n => (per[n]?.nom || n).split(' ')[0])} on={() => setOb('junts')}/>)}</div>}</section>}
+        {t === 'equip' && pr && <section className="px-3 pt-2 pb-2"><Cap k="porter" nom="Porter" nota={pr.nom}/>{ob === 'porter' ? <Porters D={D}/> : <div className="grid grid-cols-3 gap-2 pb-1">{[[pr.atur, 'aturades', '#61AFEF'], [pr.gaP, 'encaixats', '#f0796d'], [pr.pct == null ? '—' : pr.pct + '%', 'dels xuts atura', OR]].map(([v, l, c]) => <span key={l}><b className="block font-mono text-lg font-black leading-5" style={{ color: c }}>{v}</b><span className="text-[11px] text-gray-400">{l}</span></span>)}</div>}</section>}
+      </div>
+      {t === 'def' && <Peu>Defensa apuntada a {D.meta.partitsDefensa} de {D.meta.partits} partits.</Peu>}
+      <h3 className="text-sm font-black text-white px-1 pt-2">Jugador a jugador <span className="font-normal text-xs text-gray-500">· toca una cara</span></h3>
+      <Mapa D={D} tria={tria} dins/>
+      <button onClick={() => { setTaula(true); scrollTo(0, 0); }} className="w-full h-11 rounded-xl text-xs font-bold text-[#E5C07B] bg-[#E5C07B]/10 border border-[#E5C07B]/25">Tots els números en una taula</button>
       <Excel/>
     </div>
   );
@@ -183,6 +222,6 @@ export default function DadesMobil() {
   const { db, format } = useSeason();
   const D = useMemo(() => dadesEquip(db, format), [db, format]);
   if (!db.matches.length) return <p className="text-gray-400 text-center py-24">Encara no hi ha partits.</p>;
-  const C = { 1: Taula, 2: Liders, 3: Mapa }[P.dades] || Taula;
+  const C = { 1: Taula, 2: Liders, 3: Mapa, 4: Barreja }[P.dades] || Taula;
   return <C D={D}/>;
 }
