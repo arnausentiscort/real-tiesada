@@ -16,8 +16,8 @@ import TeamForm from './TeamForm.jsx';
 const perill = (r) => r.gols * 3 + r.post * 1.5 + r.porta;
 const min = (s) => Math.round(s / 60);
 const barra = (l) => (l || []).filter(([, v]) => v > 0).map(([name, v]) => ({ name, v: [v] }));
-const Dos = ({ children }) => <div className="grid md:grid-cols-2 gap-x-14 gap-y-10 items-start">{children}</div>;
-const H3 = ({ children }) => <h3 className="font-semibold text-lg mb-2">{children}</h3>;
+const Dos = ({ children }) => <div className="grid md:grid-cols-2 gap-x-14 gap-y-5 items-start">{children}</div>;
+const H3 = ({ children }) => <h3 className="font-semibold text-[15px] mb-2">{children}</h3>;
 
 // Els apartats de sempre, tots a la vista. Es queden oberts en anar i tornar
 const oberts = new Set(['golejadors']);
@@ -49,17 +49,17 @@ export default function Dades({ onSelectMatch, dins }) {
     <div>
       {dins ? <H2 dreta={<ExportExcelButton/>} className="items-center">Totes les estadístiques</H2> : <>
         <Capcalera sub={`${season.label}, ${db.matches.length} partits`} dreta={<ExportExcelButton/>}>Estadístiques</Capcalera>
-        <Xifres T={temporada(db)}/>
-        {db.matches.length > 1 && <section className="my-12"><H2>Forma per jornada</H2><TeamForm key={season.id} db={db} onSelectMatch={onSelectMatch}/></section>}</>}
-      <div className="flex justify-end"><button type="button" onClick={totes} className="min-h-[44px] text-gold font-semibold">{tots ? 'Tancar-les totes' : 'Obrir-les totes'}</button></div>
+        <div className="targeta"><Xifres T={temporada(db)}/></div>
+        {db.matches.length > 1 && <section className="targeta my-2.5"><H2>Forma per jornada</H2><TeamForm key={season.id} db={db} onSelectMatch={onSelectMatch}/></section>}</>}
+      <div className={dins ? '' : 'targeta'}><div className="flex justify-end"><button type="button" onClick={totes} className="min-h-[44px] text-gold font-semibold">{tots ? 'Tancar-les totes' : 'Obrir-les totes'}</button></div>
       <div className="border-b border-ratlla">{llista.map(([k, t, sub, V]) => { const on = oberts.has(k); return (
         <section key={k} className="border-t border-ratlla">
-          <h2><button type="button" aria-expanded={on} onClick={() => toca(k)} className="group w-full min-h-[64px] py-3 flex items-center gap-4 text-left">
-            <span className="flex-1 min-w-0"><span className="block font-display font-bold text-[1.6rem] md:text-3xl leading-none group-hover:text-gold transition-colors">{t}</span>{sub && <span className="block text-pols mt-1.5 leading-tight">{sub}</span>}</span>
+          <h2><button type="button" aria-expanded={on} onClick={() => toca(k)} className="group w-full min-h-[46px] py-3 flex items-center gap-4 text-left">
+            <span className="flex-1 min-w-0"><span className="block font-display font-bold text-xl md:text-3xl leading-none group-hover:text-gold transition-colors">{t}</span>{sub && <span className="block text-pols mt-1.5 leading-tight">{sub}</span>}</span>
             <ChevronDown aria-hidden className={`w-6 h-6 shrink-0 text-gold transition-transform duration-200 ${on ? 'rotate-180' : ''}`}/></button></h2>
-          {on && <div className="pt-2 pb-10"><V key={season.id} db={db} st={st} format={format} onSelectMatch={onSelectMatch}/></div>}
-        </section>); })}</div>
-      <nav aria-label="Més dades" className="mt-6 flex flex-wrap gap-x-8">{[['/mapa', 'Mapa de gols'], ['/galeria', 'Galeria'], ['/mvp', 'MVP']].map(([to, l]) => <button key={to} type="button" onClick={() => goTo(to)} className="min-h-[56px] font-display font-bold text-2xl hover:text-gold">{l}</button>)}</nav>
+          {on && <div className="pt-2 pb-5"><V key={season.id} db={db} st={st} format={format} onSelectMatch={onSelectMatch}/></div>}
+        </section>); })}</div></div>
+      <nav aria-label="Més dades" className="mt-6 flex flex-wrap gap-x-8">{[['/mapa', 'Mapa de gols'], ['/galeria', 'Galeria'], ['/mvp', 'MVP']].map(([to, l]) => <button key={to} type="button" onClick={() => goTo(to)} className="min-h-[44px] font-display font-bold text-xl hover:text-gold">{l}</button>)}</nav>
     </div>
   );
 }
@@ -75,7 +75,7 @@ function PerJugador({ st, db }) {
   return (
     <section><p className="text-sorra max-w-prose">Gols que hem fet (verd) i rebut (vermell) mentre jugaven, també de porter.</p>
       <Pestanyes label="Quins gols" value={que} onChange={setQue} items={Object.entries(PJ)} className="my-4"/>
-      {que === 'tot' ? <Barres rows={dos} tons={['verd', 'garnet']} quants={20} dret={r => <span className="text-2xl"><span className="text-verd">{r.v[0]}</span><span className="text-pols">–</span><span className="text-garnet-clar">{r.v[1]}</span></span>}/>
+      {que === 'tot' ? <Barres rows={dos} tons={['verd', 'garnet']} quants={20} dret={r => <span className="text-xl"><span className="text-verd">{r.v[0]}</span><span className="text-pols">–</span><span className="text-garnet-clar">{r.v[1]}</span></span>}/>
         : <Barres key={que} rows={barra(Object.entries(que === 'favor' ? gf : ga).sort((a, b) => b[1] - a[1]))} tons={[que === 'favor' ? 'verd' : 'garnet']} quants={20}/>}</section>
   );
 }
@@ -121,7 +121,7 @@ function Impacte({ st, db, format }) {
   return (
     <section><p className="text-sorra max-w-prose">Gols per {M} minuts amb ells al camp. Verd, els que fem; vermell, els que rebem. Amb {gk ? 10 : 30} minuts o més.</p>
       <Pestanyes label="On jugaven" value={mode} onChange={setMode} items={[['camp', 'De camp'], ['porter', 'De porter'], ['tot', 'Tot']]} className="my-4"/>
-      <Barres key={mode} rows={rows} tons={['verd', 'garnet']} quants={20} dret={r => { const d = r.v[0] - r.v[1]; return <><span className={`block text-3xl ${d > 0.05 ? 'text-verd' : d < -0.05 ? 'text-garnet-clar' : ''}`}>{d > 0 ? '+' : ''}{coma(d)}</span><span className="font-sans font-normal text-sm text-pols">{coma(r.v[0])} a {coma(r.v[1])}</span></>; }}/></section>
+      <Barres key={mode} rows={rows} tons={['verd', 'garnet']} quants={20} dret={r => { const d = r.v[0] - r.v[1]; return <><span className={`block text-[1.45rem] ${d > 0.05 ? 'text-verd' : d < -0.05 ? 'text-garnet-clar' : ''}`}>{d > 0 ? '+' : ''}{coma(d)}</span><span className="font-sans font-normal text-sm text-pols">{coma(r.v[0])} a {coma(r.v[1])}</span></>; }}/></section>
   );
 }
 
@@ -133,9 +133,9 @@ function Millors({ db, onSelectMatch }) {
   return (
       <section><p className="text-sorra max-w-prose mb-4">Compta el resultat, atac, defensa (gols i xuts seus a porta) i porter.</p>
         <ol className="md:columns-2 md:gap-14">{notes.map(({ m, r }) => { const x = marcador(m); return (
-          <li key={m.id} className="break-inside-avoid"><button type="button" onClick={() => onSelectMatch(m)} className="group w-full min-h-[60px] border-t border-ratlla grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-3 text-left">
-            <b className="font-display font-extrabold text-3xl tabular-nums">{coma(r.nota)}</b><span className="min-w-0 leading-tight"><span className="block font-semibold text-[17px] truncate group-hover:text-gold transition-colors">{m.opponent}</span><span className="text-pols">J{jn(m)}, {r.label.toLowerCase()}</span></span>
-            <span className={`font-display font-bold text-3xl tabular-nums ${COLOR_R[x.r]}`}>{x.gf}–{x.ga}</span></button></li>); })}</ol></section>
+          <li key={m.id} className="break-inside-avoid"><button type="button" onClick={() => onSelectMatch(m)} className="group w-full min-h-[46px] border-t border-ratlla grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-3 text-left">
+            <b className="font-display font-extrabold text-[1.45rem] tabular-nums">{coma(r.nota)}</b><span className="min-w-0 leading-tight"><span className="block font-semibold text-[15px] truncate group-hover:text-gold transition-colors">{m.opponent}</span><span className="text-pols">J{jn(m)}, {r.label.toLowerCase()}</span></span>
+            <span className={`font-display font-bold text-[1.45rem] tabular-nums ${COLOR_R[x.r]}`}>{x.gf}–{x.ga}</span></button></li>); })}</ol></section>
   );
 }
 

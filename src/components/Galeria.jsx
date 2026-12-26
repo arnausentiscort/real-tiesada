@@ -175,7 +175,7 @@ function Lightbox({ items, idx, onClose, onPrev, onNext, onJump, roster }) {
         <div className="px-4 pt-4 pb-2">
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
-              <p className="text-[17px] leading-snug">{item.caption}</p>
+              <p className="text-[15px] leading-snug">{item.caption}</p>
               <p className="text-sorra mt-1">
                 {item.jornada}, contra {item.opponent}. Minut {item.time}
               </p>
@@ -239,11 +239,11 @@ export default function Galeria() {
   const matchesWithContent = DATABASE.matches.filter(m => allItems.some(i => i.matchId === m.id));
 
   const cap = <><Tornar to="/dades">Estadístiques</Tornar><Capcalera sub={allItems.length ? `${allItems.length} moments de la temporada.` : null}>Galeria</Capcalera></>;
-  if (!allItems.length) return <div>{cap}<p className="text-lg text-sorra max-w-prose">Aquesta temporada encara no hi ha fotos. Les del Split 2 hi són: canvia de temporada a dalt.</p></div>;
+  if (!allItems.length) return <div>{cap}<p className="text-[15px] text-sorra max-w-prose">Aquesta temporada encara no hi ha fotos. Les del Split 2 hi són: canvia de temporada a dalt.</p></div>;
   return (
     <div>
       {cap}
-      {matchesWithContent.length > 1 && <Pestanyes label="Quin partit" value={filter} onChange={setFilter} items={[['all', 'Tots'], ...matchesWithContent.map(m => [m.id, m.opponent])]} className="mb-6"/>}
+      {matchesWithContent.length > 1 && <Pestanyes label="Quin partit" value={filter} onChange={setFilter} items={[['all', 'Tots'], ...matchesWithContent.map(m => [m.id, m.opponent])]} className="mb-3"/>}
       <div className="grid items-start grid-cols-2 md:grid-cols-3 gap-x-3 gap-y-6 md:gap-x-6 md:gap-y-9">{filtered.map((item, i) => <Foto key={i} item={item} onClick={() => openLightbox(i)}/>)}</div>
       {lightboxIdx !== null && <Lightbox items={filtered} idx={lightboxIdx} onClose={closeLightbox} onPrev={prevItem} onNext={nextItem} onJump={jumpItem} roster={DATABASE.roster}/>}
     </div>

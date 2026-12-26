@@ -1,4 +1,5 @@
 /** @type {import('tailwindcss').Config} */
+const v = (n) => `rgb(var(--${n}) / <alpha-value>)`;
 export default {
   content: [
     "./index.html",
@@ -14,16 +15,11 @@ export default {
       colors: {
         carbon: '#121212',
         surface: '#1E1E1E',
-        gold: '#E5C07B',
-        verd: '#4CC38A',
-        garnet: { DEFAULT: '#C0392B', clar: '#EE6C56' },
-        // Negre càlid de l'escut, no gris: les superfícies pugen de to, no de vora
-        ink: { 950: '#0D0B0B', 900: '#131010', 850: '#1A1616', 800: '#231D1C', 700: '#302827', 600: '#403634' },
-        crema: '#F4EDE3',
-        sorra: '#B5AB9F',
-        pols: '#91877D',
-        blau: '#8FB8DE',
-        ratlla: 'rgba(244,237,227,0.10)',
+        // Els noms venen de la web fosca; els valors són a index.css: clars, i foscos dins de .fosc
+        gold: v('gold'), empat: v('empat'), verd: v('verd'), garnet: { DEFAULT: '#C0392B', clar: v('garnet-clar') },
+        ink: { 950: v('ink-950'), 900: v('ink-900'), 850: v('ink-850'), 800: v('ink-800'), 700: v('ink-700'), 600: v('ink-600') },
+        crema: v('crema'), sorra: v('sorra'), pols: v('pols'), blau: v('blau'),
+        ratlla: 'rgb(var(--ratlla))',
       },
       fontFamily: {
         sans: ['"Sofia Sans"', 'system-ui', 'sans-serif'],

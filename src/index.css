@@ -3,20 +3,48 @@
 @tailwind utilities;
 
 @layer base {
+  /* Pàgina negra, fitxes blanques (.targeta) */
+  :root {
+    --gold: 255 122 104; --empat: 240 190 90; --verd: 86 208 146; --garnet-clar: 255 122 104; --blau: 143 184 222;
+    --ink-950: 13 10 10; --ink-900: 13 10 10; --ink-850: 30 23 22; --ink-800: 48 37 36; --ink-700: 64 50 48; --ink-600: 92 74 72;
+    --crema: 250 244 242; --sorra: 204 192 189; --pols: 172 158 154; --ratlla: 255 235 230 / 0.13;
+    color-scheme: dark;
+  }
+  .targeta {
+    --gold: 176 28 22; --empat: 150 98 0; --verd: 18 112 66; --garnet-clar: 190 36 26; --blau: 38 88 140;
+    --ink-950: 255 255 255; --ink-900: 243 242 242; --ink-850: 255 255 255; --ink-800: 235 232 232; --ink-700: 222 218 218; --ink-600: 184 178 178;
+    --crema: 18 14 14; --sorra: 78 71 71; --pols: 106 98 98; --ratlla: 20 8 8 / 0.13;
+    color: rgb(var(--crema)); color-scheme: light;
+  }
+  /* El que ha de ser fosc: vídeo, gala, Admin i les fotos sobre negre */
+  .fosc {
+    --gold: 229 192 123; --empat: 229 192 123; --verd: 76 195 138; --garnet-clar: 238 108 86; --blau: 143 184 222;
+    --ink-950: 13 11 11; --ink-900: 19 16 16; --ink-850: 26 22 22; --ink-800: 35 29 28; --ink-700: 48 40 39; --ink-600: 64 54 52;
+    --crema: 244 237 227; --sorra: 181 171 159; --pols: 145 135 125; --ratlla: 244 237 227 / 0.10;
+    color: rgb(var(--crema)); color-scheme: dark;
+  }
+  /* La franja de dalt, com la samarreta: negre que passa a vermell */
+  .franja { --gold: 255 255 255; --garnet-clar: 255 255 255; --verd: 255 255 255; --empat: 255 255 255; background: repeating-linear-gradient(90deg, rgb(0 0 0 / .16) 0 26px, transparent 26px 52px), linear-gradient(100deg, #2A1412 10%, #6A1510 62%, #A81C16); }
+  html { background: #0D0A0A; }
   body {
-    @apply bg-ink-900 text-crema antialiased;
+    @apply text-crema antialiased;
     font-family: 'Sofia Sans', system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
 
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: #121212; }
-  ::-webkit-scrollbar-thumb { background: #E5C07B33; border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: #E5C07B66; }
+  ::-webkit-scrollbar-thumb { background: #C0392B66; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #C0392B; }
   ::selection { background: #C0392B; color: white; }
 }
 
+@layer components {
+  .targeta { @apply bg-ink-850 rounded-2xl px-3 py-3 md:px-5 md:py-4; }
+}
+
 @layer utilities {
+  @media (max-width: 359px) { .nom-club { display: none; } }
   /* Les ratlles de la samarreta */
   .ratlles {
     --w: 26px;

@@ -4,7 +4,7 @@ import { calcGlobalStats, parseTime } from './utils.js';
 import { getFormat } from './formats.js';
 
 export const marcador = (m) => { const [gf, ga] = m.result.split('-').map(s => parseInt(s, 10)); return { gf, ga, r: gf > ga ? 'V' : gf < ga ? 'D' : 'E' }; };
-export const COLOR_R = { V: 'text-verd', E: 'text-gold', D: 'text-garnet-clar' };
+export const COLOR_R = { V: 'text-verd', E: 'text-empat', D: 'text-garnet-clar' };
 export const PARAULA = { V: 'Victòria', E: 'Empat', D: 'Derrota' };
 export const jn = (m) => parseInt((m.jornada || '').replace(/\D/g, ''), 10) || 0;
 

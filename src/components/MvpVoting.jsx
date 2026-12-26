@@ -116,14 +116,14 @@ export default function MvpVoting({ match }) {
   const triats = step === 4 && alreadyVoted ? [alreadyVoted.gold, alreadyVoted.silver, alreadyVoted.bronze] : [gold, silver].slice(0, Math.max(0, step - 1));
 
   return (
-    <details className="group border-y border-ratlla">
-      <summary className="min-h-[64px] flex items-center gap-3 cursor-pointer list-none"><b className="flex-1 font-display text-2xl">Votar l'MVP</b><span className="text-pols">{step === 4 ? 'Ja has votat' : rows.length ? `${rows.length} ${rows.length === 1 ? 'vot' : 'vots'}` : ''}</span><ChevronDown className="w-5 h-5 text-pols transition-transform group-open:rotate-180"/></summary>
+    <details className="group">
+      <summary className="min-h-[46px] flex items-center gap-3 cursor-pointer list-none"><b className="flex-1 font-display text-xl">Votar l'MVP</b><span className="text-pols">{step === 4 ? 'Ja has votat' : rows.length ? `${rows.length} ${rows.length === 1 ? 'vot' : 'vots'}` : ''}</span><ChevronDown className="w-5 h-5 text-pols transition-transform group-open:rotate-180"/></summary>
       <div className="pb-6">
-        {triats.length > 0 && <ol className="flex flex-wrap gap-x-7 gap-y-2 mb-4">{triats.map((n, i) => <li key={i} className="font-display text-2xl font-bold"><span className="text-pols mr-1.5">{i + 1}</span><span className={i ? '' : 'text-gold'}>{dorsal(roster, n)}</span></li>)}</ol>}
+        {triats.length > 0 && <ol className="flex flex-wrap gap-x-7 gap-y-2 mb-4">{triats.map((n, i) => <li key={i} className="font-display text-xl font-bold"><span className="text-pols mr-1.5">{i + 1}</span><span className={i ? '' : 'text-gold'}>{dorsal(roster, n)}</span></li>)}</ol>}
         {PAS && <>
-          <div className="flex items-center justify-between min-h-[44px]"><p className="text-lg font-semibold">{PAS[0]}</p>
+          <div className="flex items-center justify-between min-h-[44px]"><p className="text-[15px] font-semibold">{PAS[0]}</p>
             {step > 0 && <button type="button" onClick={() => { if (step === 1) { setVoterName(null); localStorage.removeItem(voterKey); setStep(0); } else setStep(step - 1); }} className="min-h-[44px] text-gold font-semibold">{step === 1 ? `No soc ${dorsal(roster, voterName)}` : 'Enrere'}</button>}</div>
-          <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">{PAS[1].map(n => <button key={n} type="button" onClick={() => PAS[2](n)} className="min-h-[48px] px-2 rounded-lg bg-ink-800 hover:bg-ink-700 font-display font-bold text-lg truncate">{dorsal(roster, n)}</button>)}</div></>}
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">{PAS[1].map(n => <button key={n} type="button" onClick={() => PAS[2](n)} className="min-h-[44px] px-2 rounded-lg bg-ink-800 hover:bg-ink-700 font-display font-bold text-[15px] truncate">{dorsal(roster, n)}</button>)}</div></>}
         <p role="status" className="text-gold font-semibold">{message}</p>
       </div>
     </details>

@@ -57,7 +57,7 @@ export default function AdminPanel({ onClose }) {
   }, []);
 
   return (
-    <div className="fixed inset-0 z-[300] bg-ink-900 text-crema flex flex-col" role="dialog" aria-label="Admin">
+    <div className="fosc fixed inset-0 z-[300] bg-ink-900 text-crema flex flex-col" role="dialog" aria-label="Admin">
       {open ? <Partit key={open.base._id || 'nou'} {...open} {...{ db, format, season, pendingCal, fromCalendar }} onList={() => setOpen(null)}
           onReload={(form) => { published.set(form._id, form); setOpen(null); setTimeout(() => setOpen({ base: form }), 0); }}/>
         : <>

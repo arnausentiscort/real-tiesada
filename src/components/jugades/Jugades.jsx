@@ -942,7 +942,7 @@ export default function Jugades({ db, playerName, onClose }) {
   return (
     <div
       ref={rootRef}
-      className="fixed inset-0 z-50 bg-black text-white select-none overflow-hidden"
+      className="fosc fixed inset-0 z-50 bg-black text-white select-none overflow-hidden"
       onPointerDownCapture={poke}
       onKeyDownCapture={poke}
       style={{

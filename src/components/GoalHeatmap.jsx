@@ -662,7 +662,7 @@ function Detall({ goal, matches, roster }) {
   return (
     <div aria-live="polite">
       <p className="text-sorra">{goal.jornada}, contra {goal.opponent}. Minut {goal.time}</p>
-      <p className="font-display font-extrabold text-5xl leading-none mt-1" style={{ color }}>{getShirt(roster, goal.scorer)}</p>
+      <p className="font-display font-extrabold text-[2rem] leading-none mt-1" style={{ color }}>{getShirt(roster, goal.scorer)}</p>
       {goal.assist && <p className="mt-1">Assistència de {getShirt(roster, goal.assist)}</p>}
       {goal.notes && <p className="text-sorra mt-2 max-w-prose">{goal.notes}</p>}
       {goal.localVideoUrl ? <video src={`${BASE}${goal.localVideoUrl}`} controls className="w-full rounded-lg mt-4"/>
@@ -692,24 +692,24 @@ export default function GoalHeatmap() {
   }, [auto, gols]);
 
   const tria = (i) => { setAuto(false); setActiu(i); }, filtra = (f) => (e) => { f(e.target.value); setActiu(null); setAuto(false); };
-  const cap = 'min-h-[48px] w-full rounded-lg bg-ink-800 px-3 text-[16px] text-crema';
+  const cap = 'min-h-[44px] w-full rounded-lg bg-ink-800 px-3 text-[16px] text-crema';
   return (
     <div>
       <Tornar to="/dades">Estadístiques</Tornar>
       <Capcalera sub={amb.length ? 'Des d\'on xutem i per on entra. Toca un gol per veure\'l sencer.' : null}>Mapa de gols</Capcalera>
-      {!amb.length ? <p className="text-lg text-sorra max-w-prose">Hi ha {tots.length} gols, però cap no té la posició apuntada. Al Split 2 sí que hi són: canvia de temporada a dalt per veure'ls.</p> : <>
-        <div className="grid grid-cols-2 md:flex gap-3 items-end mb-6">
+      {!amb.length ? <p className="text-[15px] text-sorra max-w-prose">Hi ha {tots.length} gols, però cap no té la posició apuntada. Al Split 2 sí que hi són: canvia de temporada a dalt per veure'ls.</p> : <>
+        <div className="grid grid-cols-2 md:flex gap-3 items-end mb-3">
           <label className="block md:w-56"><span className="block text-sorra mb-1">Partit</span><select className={cap} value={partit} onChange={filtra(setPartit)}><option value="all">Tots</option>{partits.map(m => <option key={m.id} value={m.id}>{m.jornada}, {m.opponent}</option>)}</select></label>
           <label className="block md:w-56"><span className="block text-sorra mb-1">Jugador</span><select className={cap} value={jugador} onChange={filtra(setJugador)}><option value="all">Tots</option>{golejadors.map(n => <option key={n} value={n}>{getShirt(db.roster, n)}</option>)}</select></label>
           <Boto tone="quiet" className="col-span-2" disabled={!gols.length} onClick={() => { if (auto) setActiu(null); setAuto(!auto); }}>{auto ? <Pause className="w-[18px] h-[18px]"/> : <Play className="w-[18px] h-[18px]"/>}{auto ? 'Parar' : `Veure'ls tots seguits (${gols.length})`}</Boto>
         </div>
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] gap-10">
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] gap-5">
           <div className="space-y-6 min-w-0">
             <div className="-mx-4 md:mx-0 bg-[#0f1a0f] md:rounded-xl p-2 md:p-4"><PitchSVG goals={gols} activeGoal={actiu} format={format} roster={db.roster} setActiveGoal={tria}/></div>
             {actiu !== null && gols[actiu] && <div className="lg:hidden"><Detall goal={gols[actiu]} matches={db.matches} roster={db.roster}/></div>}
             <div className="max-w-xl"><H2>Per on entra</H2><div className="mt-3 rounded-xl bg-black p-2"><GoalSVG goals={gols} activeGoal={actiu} format={format} roster={db.roster} setActiveGoal={tria}/></div></div>
           </div>
-          <div className="hidden lg:block sticky top-24 self-start">{actiu !== null && gols[actiu] ? <Detall goal={gols[actiu]} matches={db.matches} roster={db.roster}/> : <p className="text-sorra text-lg">Tria un gol del camp o de la porteria.</p>}</div>
+          <div className="hidden lg:block sticky top-24 self-start">{actiu !== null && gols[actiu] ? <Detall goal={gols[actiu]} matches={db.matches} roster={db.roster}/> : <p className="text-sorra text-[15px]">Tria un gol del camp o de la porteria.</p>}</div>
         </div>
         <p className="text-pols mt-6">El número és el dorsal i cada color és un jugador. La línia blava és la passada; la de punts, la conducció.{tots.length > amb.length && ` Falten ${tots.length - amb.length} gols que no tenen la posició apuntada.`}</p>
       </>}

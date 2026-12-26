@@ -20,19 +20,19 @@ export default function FormChart({ rows, max, line, detail, refValue, refLabel,
             <button key={row.match.id} type="button"
               onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => setActive(i)}
               aria-label={`${curt(row.match)}: ${row.valor == null ? 'sense dada' : row.label}`}
-              className={`flex-1 min-w-0 h-full flex items-end justify-center rounded-t ${i === active ? 'bg-white/5' : ''}`}>
+              className={`flex-1 min-w-0 h-full flex items-end justify-center rounded-t ${i === active ? 'bg-ink-800' : ''}`}>
               {row.valor == null
-                ? <span className="w-2 h-px bg-white/20"/>
+                ? <span className="w-2 h-px bg-ink-600"/>
                 : <span className="w-[62%] max-w-[28px] rounded-t transition-[height] duration-500"
                     style={{ height: `${Math.max(2, (row.valor / top) * 100)}%`, background: row.color, opacity: i === active ? 1 : 0.72 }}/>}
             </button>
           ))}
         </div>
         <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <line x1="0" x2="100" y1="100" y2="100" stroke="rgba(255,255,255,0.15)" vectorEffect="non-scaling-stroke"/>
-          {refValue != null && <line x1="0" x2="100" y1={y(refValue)} y2={y(refValue)} stroke="rgba(255,255,255,0.35)" strokeDasharray="3 3" vectorEffect="non-scaling-stroke"/>}
-          {pts.length > 1 && <polyline points={pts.join(' ')} fill="none" stroke="#131010" strokeWidth="5" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>}
-          {pts.length > 1 && <polyline points={pts.join(' ')} fill="none" stroke="#F4EDE3" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>}
+          <line x1="0" x2="100" y1="100" y2="100" stroke="rgb(var(--ratlla))" vectorEffect="non-scaling-stroke"/>
+          {refValue != null && <line x1="0" x2="100" y1={y(refValue)} y2={y(refValue)} stroke="rgb(var(--pols))" strokeDasharray="3 3" vectorEffect="non-scaling-stroke"/>}
+          {pts.length > 1 && <polyline points={pts.join(' ')} fill="none" stroke="rgb(var(--ink-850))" strokeWidth="5" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>}
+          {pts.length > 1 && <polyline points={pts.join(' ')} fill="none" stroke="rgb(var(--crema))" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>}
         </svg>
       </div>
       <div className="flex mt-1">

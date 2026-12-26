@@ -22,9 +22,10 @@ App d'estadístiques internes per a l'equip amateur **Real Tiesada FC**.
 
 ## Disseny (desembre 2026)
 - Peces comunes a `src/components/ui.jsx` (`Capcalera`, `H2`, `Pestanyes`, `Boto`, `Cara`, `Foto`, `Resultat`, `Ratlles`…): fes-les servir abans d'inventar-ne
+- **Aspecte (triat per l'Arnau, 26/12/2026): pàgina negra, dades en fitxes blanques (`.targeta`) i franja vermella del partit (`.franja`).** Els valors són variables a `src/index.css`; `.fosc` és per a Gala, Jugades, Admin i cromos. Tot bloc de dades nou va dins d'una `.targeta`, mai una dins d'una altra. Al mòbil, dens: molta informació a la vista i lletra continguda
 - Colors a `tailwind.config.js` (`ink`, `crema`, `sorra`, `pols`, `ratlla`, `gold`, `garnet`, `garnet-clar`). Res de hex solts. `ratlla` ja porta transparència: mai `ratlla/70`
 - Lletra: `font-sans` per llegir, `font-display` per a títols, noms i xifres
-- **Verd (`verd`) = victòria o a favor, vermell (`garnet-clar`) = derrota o en contra, daurat = empat** (demanat per l'Arnau, 24/12/2026: el primer redisseny ho tenia en daurat i es perdien). El daurat també és l'accent.
+- **Verd (`verd`) = victòria o a favor, vermell (`garnet-clar`) = derrota o en contra, ambre (`empat`) = empat** (demanat per l'Arnau, 24/12/2026: el primer redisseny ho tenia en daurat i es perdien). L'accent és el vermell: `gold` és el nom antic i ara val vermell, menys dins de `.fosc`.
 - Cromos de la plantilla: marc i nota d'or (≥85), plata (≥75) o bronze (≥65) amb `nivell()`; nom del color de la posició (`POS`), tots dos a `plantilla/dades.js`
 - L'equip ha de reconèixer la web: menú de sis (Stats, Plantilla, Classificació, Calendari, Rivals, Tàctica) i els tres splits a la vista, l'actual en grana. No ho simplifiquis.
 - Marcadors amb `–` i decimals amb coma
@@ -35,15 +36,14 @@ App d'estadístiques internes per a l'equip amateur **Real Tiesada FC**.
 ---
 
 ## Colors del projecte
-| Nom       | Valor       | Ús                        |
-|-----------|-------------|---------------------------|
-| Daurat    | `#E5C07B`   | Accent principal, actiu   |
-| Grana     | `#C0392B`   | Segon accent (botons)     |
-| Fons      | `#121212`   | Fons de l'app             |
-| Superfície| `#1E1E1E`   | Cards i panells           |
-| Nav       | `#1A1A1A`   | Navbar i footer           |
 
----
+| Nom | Pàgina negra | Fitxa blanca | Per a què |
+|---|---|---|---|
+| `gold` | `#FF7A68` | `#B01C16` | Accent, enllaços, actiu |
+| `verd` | `#56D092` | `#127042` | Victòria, a favor |
+| `garnet-clar` | `#FF7A68` | `#BE241A` | Derrota, en contra |
+| `empat` | `#F0BE5A` | `#966200` | Empat |
+| `garnet` | `#C0392B` | `#C0392B` | Botó principal |
 
 ## Stack tècnic
 - **React 18** + **Vite** + **Tailwind CSS 3**

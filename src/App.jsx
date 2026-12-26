@@ -49,11 +49,11 @@ const BASE = import.meta.env.BASE_URL;
 // Els tres splits sempre a la vista; el que es mira, en grana
 function SeasonToggle({ season, onChange }) {
   return (
-    <div role="group" aria-label="Temporada" className="flex rounded-xl bg-ink-950 p-1 ring-1 ring-ratlla">
+    <div role="group" aria-label="Temporada" className="flex rounded-xl bg-ink-800 p-0.5">
       {SEASONS.map(s => (
         <button key={s.id} type="button" aria-pressed={season === s.id} disabled={s.disabled} onClick={() => onChange(s.id)}
-          className={`min-h-[44px] px-2 sm:px-3 rounded-lg leading-tight whitespace-nowrap transition-colors ${season === s.id ? 'bg-garnet text-white' : 'text-sorra hover:text-crema hover:bg-ink-800'}`}>
-          <b className="block text-[15px]">{s.label}</b><span className={`block text-[12px] ${season === s.id ? 'text-white/85' : 'text-pols'}`}>{s.period}</span></button>))}
+          className={`min-h-[40px] px-2.5 sm:px-3 rounded-[10px] leading-tight whitespace-nowrap transition-colors ${season === s.id ? 'bg-garnet text-white' : 'text-sorra hover:text-crema hover:bg-ink-800'}`}>
+          <b className="block text-[14px]">{s.label}</b><span className={`hidden md:block text-[12px] ${season === s.id ? 'text-white/85' : 'text-pols'}`}>{s.period}</span></button>))}
     </div>
   );
 }
@@ -204,8 +204,8 @@ export default function App() {
   );
 
   if (route.view === 'gala') return (
-    <Suspense fallback={<div className="min-h-screen bg-ink-900" />}>
-      <Gala page={route.galaPage} />
+    <Suspense fallback={<div className="fosc min-h-screen bg-ink-900" />}>
+      <div className="fosc min-h-screen bg-ink-900"><Gala page={route.galaPage} /></div>
     </Suspense>
   );
 
@@ -217,19 +217,19 @@ export default function App() {
       <Confetti active={confetti} delay={500} />
       <VictoryOverlay match={victory} first={firstWin} />
 
-      <nav aria-label="Principal" className={`${ple ? 'hidden md:block' : ''} bg-ink-900/95 backdrop-blur-sm border-b border-ratlla px-3 md:px-6 sticky top-0 z-50`}
+      <nav aria-label="Principal" className={`${ple ? 'hidden md:block' : ''} fosc bg-ink-950 border-b border-ratlla px-3 md:px-6 sticky top-0 z-50`}
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
-        <div className="max-w-6xl mx-auto flex items-center h-16 gap-2">
+        <div className="max-w-6xl mx-auto flex items-center h-[52px] md:h-16 gap-2">
           {/* Triple clic: admin */}
           <button onClick={handleLogoClick} className="flex items-center gap-3 shrink-0 min-h-[44px] pr-2" aria-label="Real Tiesada, inici">
-            <img src={`${BASE}escut.svg`} alt="" className="w-9 h-10 object-contain" />
-            <span className="font-display font-extrabold text-2xl leading-none hidden sm:inline lg:hidden xl:inline">{DATABASE.teamName}</span>
+            <img src={`${BASE}escut.svg`} alt="" className="w-8 h-9 object-contain" />
+            <span className="font-display font-extrabold text-xl md:text-2xl leading-none nom-club inline lg:hidden xl:inline">{DATABASE.teamName}</span>
           </button>
           {!legacy && (
             <div className="hidden lg:flex items-stretch h-full xl:ml-3">
               {NAV.map(n => (
                 <button key={n.id} onClick={() => navTo(n.id)} aria-current={activeNav === n.id ? 'page' : undefined}
-                  className={`px-3 font-semibold border-b-2 transition-colors ${activeNav === n.id ? 'text-crema border-gold' : 'text-sorra border-transparent hover:text-crema'}`}>{n.label}</button>
+                  className={`px-3 font-semibold border-b-2 transition-colors ${activeNav === n.id ? 'text-crema border-garnet' : 'text-sorra border-transparent hover:text-crema'}`}>{n.label}</button>
               ))}
             </div>
           )}
@@ -239,7 +239,7 @@ export default function App() {
       </nav>
 
       {/* ── CONTINGUT ── */}
-      <main id="contingut" tabIndex={-1} className={`max-w-6xl mx-auto px-4 md:px-6 md:py-10 outline-none ${ple ? 'pt-[max(0.5rem,env(safe-area-inset-top))]' : 'py-5'}`}>
+      <main id="contingut" tabIndex={-1} className={`max-w-6xl mx-auto px-4 md:px-6 md:py-10 outline-none ${ple ? 'pt-[max(0.5rem,env(safe-area-inset-top))]' : 'py-3'}`}>
         {season !== CURRENT_SEASON_ID && <p className={`${ple ? 'mob:hidden' : ''} -mt-1 mb-6 flex flex-wrap items-center gap-x-3 text-sorra`}>Mires l'{getSeason(season)?.label}, ja acabat. <button type="button" onClick={() => handleSeasonChange(CURRENT_SEASON_ID)} className="min-h-[44px] font-semibold text-gold">Tornar a l'actual</button></p>}
         <SeasonProvider seasonId={season}>
           {/* El panel admin viu dins del provider: escriu sobre la temporada activa */}
@@ -273,17 +273,17 @@ export default function App() {
         </SeasonProvider>
       </main>
 
-      <footer className={`${ple ? 'mob:hidden' : ''} max-w-6xl mx-auto px-4 md:px-6 mt-16 pt-6 border-t border-ratlla flex flex-wrap items-center justify-between gap-3 text-pols`}>
+      <footer className={`${ple ? 'mob:hidden' : ''} max-w-6xl mx-auto px-4 md:px-6 mt-8 pt-4 border-t border-ratlla flex flex-wrap items-center justify-between gap-3 text-pols`}>
         <span>Estadístiques internes, no oficials</span><span>Patrocina Cal Sendra</span>
       </footer>
 
       {!legacy && (
-        <div className={`${ple ? 'hidden md:block' : ''} lg:hidden fixed bottom-0 inset-x-0 z-50 bg-ink-900/95 backdrop-blur-sm border-t border-ratlla`} style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+        <div className={`${ple ? 'hidden md:block' : ''} fosc lg:hidden fixed bottom-0 inset-x-0 z-50 bg-ink-950 border-t border-ratlla`} style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
           <nav aria-label="Seccions" className="flex items-stretch h-[60px]">
             {NAV.map(({ id, label, Icon }) => {
               const on = activeNav === id;
               return <button key={id} onClick={() => navTo(id)} aria-current={on ? 'page' : undefined}
-                className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-1 transition-colors ${on ? 'text-gold' : 'text-pols'}`}>
+                className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-1 transition-colors ${on ? 'text-garnet-clar' : 'text-sorra'}`}>
                 <Icon className="w-[22px] h-[22px]" strokeWidth={on ? 2.25 : 1.75}/><span className="text-[12px] font-semibold leading-none tracking-[-0.01em]">{label}</span></button>;
             })}
           </nav>

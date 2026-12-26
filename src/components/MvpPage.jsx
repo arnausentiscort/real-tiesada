@@ -61,14 +61,14 @@ export default function MvpPage() {
     <div>
       <Tornar to="/dades">Estadístiques</Tornar>
       <Capcalera sub={loading ? 'Carregant els vots.' : globalRanking.length ? `${seasonRows.length} ${seasonRows.length === 1 ? 'vot' : 'vots'}. El millor suma 3 punts, el segon 2 i el tercer 1.` : null}>MVP</Capcalera>
-      {!loading && !globalRanking.length && <p className="text-lg text-sorra max-w-prose">Aquesta temporada encara no ha votat ningú. Es vota al final de la pàgina de cada partit.</p>}
-      {globalRanking.length > 0 && <ol className="max-w-2xl">{globalRanking.map(([n, pts], i) => { const p = roster.find(r => r.name === n); return (
-        <li key={n} className="relative border-t border-ratlla first:border-t-0 flex items-center gap-4 min-h-[60px] py-2">
-          <span className={`w-9 font-display font-extrabold tabular-nums ${i ? 'text-2xl text-pols' : 'text-5xl text-gold'}`}>{i + 1}</span><Cara p={p || { name: n }} size={i ? 40 : 72}/>
-          <b className={`flex-1 font-display truncate ${i ? 'text-2xl' : 'text-4xl'}`}>{nom(n)}</b><span className="font-display font-bold text-2xl tabular-nums">{pts}</span>
+      {!loading && !globalRanking.length && <p className="text-[15px] text-sorra max-w-prose">Aquesta temporada encara no ha votat ningú. Es vota al final de la pàgina de cada partit.</p>}
+      {globalRanking.length > 0 && <ol className="targeta max-w-2xl">{globalRanking.map(([n, pts], i) => { const p = roster.find(r => r.name === n); return (
+        <li key={n} className="relative border-t border-ratlla first:border-t-0 flex items-center gap-4 min-h-[46px] py-2">
+          <span className={`w-9 font-display font-extrabold tabular-nums ${i ? 'text-xl text-pols' : 'text-[2rem] text-gold'}`}>{i + 1}</span><Cara p={p || { name: n }} size={i ? 40 : 72}/>
+          <b className={`flex-1 font-display truncate ${i ? 'text-xl' : 'text-[1.7rem]'}`}>{nom(n)}</b><span className="font-display font-bold text-xl tabular-nums">{pts}</span>
         </li>); })}</ol>}
-      {votats.length > 0 && <section className="mt-12 max-w-2xl"><H2>Partit a partit</H2>{votats.map(({ m, rows }) => { const top = calcRanking(rows).slice(0, 3); return (
-        <details key={m.id} className="group border-t border-ratlla"><summary className="min-h-[64px] py-2 flex items-center gap-4 cursor-pointer list-none"><Resultat m={m} className="text-3xl w-16"/><span className="flex-1 min-w-0"><b className="block truncate">{m.opponent}</b><span className="text-sorra">{top.map(([n, p]) => `${nom(n)} ${p}`).join(', ')}</span></span><ChevronDown className="w-5 h-5 text-pols transition-transform group-open:rotate-180"/></summary>
+      {votats.length > 0 && <section className="targeta mt-2.5 max-w-2xl"><H2>Partit a partit</H2>{votats.map(({ m, rows }) => { const top = calcRanking(rows).slice(0, 3); return (
+        <details key={m.id} className="group border-t border-ratlla"><summary className="min-h-[46px] py-2 flex items-center gap-4 cursor-pointer list-none"><Resultat m={m} className="text-[1.45rem] w-16"/><span className="flex-1 min-w-0"><b className="block truncate">{m.opponent}</b><span className="text-sorra">{top.map(([n, p]) => `${nom(n)} ${p}`).join(', ')}</span></span><ChevronDown className="w-5 h-5 text-pols transition-transform group-open:rotate-180"/></summary>
           <ul className="pb-4 text-sorra">{rows.map((r, i) => <li key={i} className="py-1"><b className="text-crema">{nom(r.voter_name)}</b> vota {[r.gold, r.silver, r.bronze].filter(Boolean).map(nom).join(', ')}</li>)}</ul></details>); })}</section>}
     </div>
   );

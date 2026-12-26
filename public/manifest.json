@@ -6,8 +6,8 @@
   "scope": "/real-tiesada/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#121212",
-  "theme_color": "#121212",
+  "background_color": "#0D0A0A",
+  "theme_color": "#0D0B0B",
   "icons": [
     {
       "src": "/real-tiesada/icons/icon-192.png",

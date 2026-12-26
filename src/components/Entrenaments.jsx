@@ -40,7 +40,7 @@ function DrillCard({ drill, onOpen, onDelete }) {
     <li className="relative border-t border-ratlla">
       <button type="button" onClick={() => onOpen(drill)} className="group w-full py-4 grid grid-cols-[6.5rem_minmax(0,1fr)] md:grid-cols-[9rem_minmax(0,1fr)] gap-4 text-left items-center">
         <span className="block aspect-square rounded-lg overflow-hidden"><Dibuix drill={drill}/></span>
-        <span className={`min-w-0 ${drill.custom ? 'pr-11' : ''}`}><b className="block font-display text-2xl md:text-3xl leading-[1.05] group-hover:text-gold transition-colors text-balance">{titol(drill.title)}</b>
+        <span className={`min-w-0 ${drill.custom ? 'pr-11' : ''}`}><b className="block font-display text-xl md:text-3xl leading-[1.05] group-hover:text-gold transition-colors text-balance">{titol(drill.title)}</b>
           {drill.summary && <span className="block text-sorra leading-snug mt-1.5 line-clamp-3">{drill.summary}</span>}
           <span className="block text-sm text-pols mt-1.5">{[drill.featured && 'Clau', drill.custom && 'Gravada aquí', MODE_LABEL[drill.mode], `${drill.steps.length} fases`, drill.video?.youtubeId && 'amb vídeo'].filter(Boolean).join(', ')}</span></span>
       </button>
@@ -94,26 +94,26 @@ export default function Entrenaments({ drillId = null }) {
   };
 
   // Enllaç a una jugada que ja no existeix: tornem al catàleg
-  if (drillId && !open) return <div><Tornar to="/tactica">Totes les jugades</Tornar><p className="text-lg text-sorra mt-4">Aquesta jugada ja no existeix.</p></div>;
+  if (drillId && !open) return <div><Tornar to="/tactica">Totes les jugades</Tornar><p className="text-[15px] text-sorra mt-4">Aquesta jugada ja no existeix.</p></div>;
 
   if (open) return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-x-1 md:gap-x-3 mb-2 md:mb-6">
         <Tornar to="/tactica"><span className="mob:sr-only">Jugades</span></Tornar>
-        <h1 className="flex-1 md:order-last md:flex-none md:w-full font-display font-extrabold text-2xl md:text-6xl leading-[0.95] md:mt-1 text-balance">{titol(open.title)}</h1>
+        <h1 className="flex-1 md:order-last md:flex-none md:w-full font-display font-extrabold text-xl md:text-6xl leading-[0.95] md:mt-1 text-balance">{titol(open.title)}</h1>
         <button type="button" onClick={copyLink} aria-label="Enviar al grup" className="min-h-[44px] min-w-[44px] justify-center inline-flex items-center gap-2 text-gold font-semibold"><Send className="w-5 h-5 md:w-[18px] md:h-[18px]"/><span role="status" className={copied ? '' : 'mob:hidden'}>{copied ? 'Copiat' : 'Enviar al grup'}</span></button>
       </div>
       <DrillPlayer key={open.id} drill={open} autoPlay={!window.matchMedia('(prefers-reduced-motion: reduce)').matches}/>
-      {open.video?.youtubeId && <section className="mt-12 max-w-3xl"><H2>Al partit</H2>
+      {open.video?.youtubeId && <section className="mt-6 max-w-3xl"><H2>Al partit</H2>
         <div className="aspect-video bg-black rounded-lg overflow-hidden"><iframe className="w-full h-full" src={`https://www.youtube.com/embed/${open.video.youtubeId}${open.video.start ? `?start=${open.video.start}` : ''}`} title={open.title} loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen/></div></section>}
     </div>
   );
 
   return (
     <div>
-      <Pestanyes label="Quines jugades" value={cat} onChange={setCat} items={[['all', 'Totes'], ...SECTIONS.map(x => [x.id, x.label])]} className="mb-8"/>
-      <div className="space-y-12">{bySection.map(sec => <section key={sec.id}><H2>{sec.label}</H2><ul className="md:grid md:grid-cols-2 md:gap-x-12">{sec.items.map(d => <DrillCard key={d.id} drill={d} onOpen={openDrill} onDelete={handleDelete}/>)}</ul></section>)}</div>
-      {!bySection.length && <p className="text-lg text-sorra">Encara no n'hi ha cap d'aquestes.</p>}
+      <Pestanyes label="Quines jugades" value={cat} onChange={setCat} items={[['all', 'Totes'], ...SECTIONS.map(x => [x.id, x.label])]} className="mb-4"/>
+      <div className="space-y-2.5 md:space-y-4">{bySection.map(sec => <section key={sec.id} className="targeta"><H2>{sec.label}</H2><ul className="md:grid md:grid-cols-2 md:gap-x-12">{sec.items.map(d => <DrillCard key={d.id} drill={d} onOpen={openDrill} onDelete={handleDelete}/>)}</ul></section>)}</div>
+      {!bySection.length && <p className="text-[15px] text-sorra">Encara no n'hi ha cap d'aquestes.</p>}
     </div>
   );
 }

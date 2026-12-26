@@ -13,20 +13,20 @@ export default function Jugadors({ match, db, onJump, totals }) {
     for (const [k, src] of [['xuts', match.shots], ['kp', match.keyPasses], ['dr', match.dribbles], ['def', match.defense]]) Object.entries(src || {}).forEach(([n, l]) => { r(n)[k] = l; });
     return Object.values(R).map(x => ({ ...x, dif: x.gf - x.ga, bones: x.def.filter(e => e.type !== 'perdua').length })).sort((a, b) => b.dif - a.dif || b.gf - a.gf);
   }, [match]);
-  if (!rows.length) return <p className="text-sorra text-lg">Encara no hi ha accions apuntades d'aquest partit.</p>;
+  if (!rows.length) return <p className="text-sorra text-[15px]">Encara no hi ha accions apuntades d'aquest partit.</p>;
   const defTot = DEFENSE_TYPES.map(t => [t.short.toLowerCase(), rows.reduce((a, r) => a + r.def.filter(e => e.type === t.key).length, 0)]).filter(([, n]) => n);
   const hiHa = (k) => rows.some(r => r[k].length);
-  const N = ({ v, c = '', cls = '' }) => <span className={`text-right font-display text-2xl font-bold tabular-nums ${v ? c : 'text-pols'} ${cls}`}>{v ?? '–'}</span>;
+  const N = ({ v, c = '', cls = '' }) => <span className={`text-right font-display text-xl font-bold tabular-nums ${v ? c : 'text-pols'} ${cls}`}>{v ?? '–'}</span>;
   return (
     <div>
       <p className="text-sorra max-w-prose mb-4">«Dif.» són els gols a favor menys els gols en contra amb ell al camp. Toca un jugador per veure cada acció{onJump ? ' i saltar al vídeo' : ''}.</p>
       <div className={`${COLS} text-sm text-pols pb-1`}><span>Jugador</span><span className="text-right">Dif.</span><span className="text-right">Xuts</span><span className="text-right">Clau</span><span className="hidden md:block text-right">Regats</span><span className="text-right">Def.</span></div>
       {rows.map(r => { const p = db.roster.find(x => x.name === r.n), on = r.xuts.filter(s => s.onTarget).length, pal = r.xuts.filter(s => s.post).length; return (
         <details key={r.n} className="group border-t border-ratlla">
-          <summary className={`${COLS} min-h-[56px] cursor-pointer list-none`}>
-            <span className="flex items-center gap-2.5 min-w-0"><Cara p={p || { name: r.n }} size={34} className="hidden tel:block"/><b className="font-display text-xl truncate">{p?.shirtName || r.n}</b></span>
-            <span className={`text-right font-display text-2xl font-extrabold tabular-nums ${r.dif > 0 ? 'text-verd' : r.dif < 0 ? 'text-garnet-clar' : ''}`}>{r.camp ? `${r.dif > 0 ? '+' : r.dif < 0 ? '−' : ''}${Math.abs(r.dif)}` : '–'}</span>
-            <span className={`text-right font-display text-2xl font-bold tabular-nums ${r.xuts.length ? '' : 'text-pols'}`}>{r.xuts.length ? `${on}/${r.xuts.length}` : hiHa('xuts') ? 0 : '–'}</span>
+          <summary className={`${COLS} min-h-[44px] cursor-pointer list-none`}>
+            <span className="flex items-center gap-2.5 min-w-0"><Cara p={p || { name: r.n }} size={34} className="hidden tel:block"/><b className="font-display text-[1.1rem] truncate">{p?.shirtName || r.n}</b></span>
+            <span className={`text-right font-display text-xl font-extrabold tabular-nums ${r.dif > 0 ? 'text-verd' : r.dif < 0 ? 'text-garnet-clar' : ''}`}>{r.camp ? `${r.dif > 0 ? '+' : r.dif < 0 ? '−' : ''}${Math.abs(r.dif)}` : '–'}</span>
+            <span className={`text-right font-display text-xl font-bold tabular-nums ${r.xuts.length ? '' : 'text-pols'}`}>{r.xuts.length ? `${on}/${r.xuts.length}` : hiHa('xuts') ? 0 : '–'}</span>
             <N v={hiHa('kp') ? r.kp.length : null}/><N v={hiHa('dr') ? r.dr.length : null} cls="hidden md:block"/><N v={hiHa('def') ? r.bones : null}/><ChevronDown className="w-4 h-4 text-pols justify-self-end transition-transform group-open:rotate-180"/></summary>
           <div className="pb-5 space-y-3">
             {r.camp && <p className="text-sorra">{r.gf} gols a favor i {r.ga} en contra amb ell al camp{totals?.[r.n] ? `, en ${Math.round(totals[r.n] / 60)} minuts` : ''}.</p>}

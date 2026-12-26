@@ -9,7 +9,7 @@ import PlayerForm from './PlayerForm.jsx';
 import { Foto, H2, Ratlles, Tornar } from './ui.jsx';
 import { calcRating, ratingStats } from './playerRating.js';
 
-const COLORS = ['#E5C07B', '#8FB8DE'];
+const COLORS = ['#C0261C', '#26588C'];
 const val = (list, name) => list.find(([n]) => n === name)?.[1] || 0;
 export const comparePath = (a, b) => `/cara-a-cara/${encodeURIComponent(a)}/${encodeURIComponent(b)}`;
 
@@ -21,11 +21,11 @@ function PlayerHead({ player, rating, options, onPick, side }) {
         className="relative w-full h-72 md:h-[420px] overflow-hidden block">
         <Foto p={player} eager pos="50% 0%" className="absolute inset-0 w-full h-full"/>
         <span className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"/>
-        <b className={`absolute bottom-1 ${b ? 'right-4 md:right-8 text-blau' : 'left-4 md:left-8 text-gold'} font-display font-black text-7xl md:text-9xl leading-none tabular-nums`}>{rating ?? '–'}</b>
+        <b className={`absolute bottom-1 ${b ? 'right-4 md:right-8 text-blau' : 'left-4 md:left-8 text-garnet-clar'} font-display font-black text-5xl md:text-9xl leading-none tabular-nums`}>{rating ?? '–'}</b>
       </button>
       <label className="sr-only" htmlFor={`cara-${side}`}>{b ? 'Segon jugador' : 'Primer jugador'}</label>
       <select id={`cara-${side}`} value={player.name} onChange={e => onPick(e.target.value)}
-        className={`relative w-full min-h-[52px] bg-transparent px-3 md:px-7 font-display font-bold text-2xl md:text-4xl text-crema ${b ? '[text-align-last:right]' : ''}`}>
+        className={`relative w-full min-h-[44px] bg-transparent px-3 md:px-7 font-display font-bold text-xl md:text-4xl text-crema ${b ? '[text-align-last:right]' : ''}`}>
         {options.map(p => <option key={p.name} value={p.name} className="bg-ink-850 text-base">{p.shirtName || p.name}</option>)}
       </select>
     </div>
@@ -36,7 +36,7 @@ function Row({ label, a, b, show = v => v, lower }) {
   const has = a != null && b != null, top = Math.max(Math.abs(a || 0), Math.abs(b || 0), 0.0001);
   const win = !has || show(a) === show(b) ? null : (a > b) !== !!lower ? 0 : 1;
   const bar = (v, i) => <span className={`flex h-[5px] bg-ink-800 ${i ? 'rounded-r-full' : 'justify-end rounded-l-full'} overflow-hidden`}><span className={`${i ? 'bg-blau' : 'bg-gold'} ${win === 1 - i ? 'opacity-45' : ''}`} style={{ width: `${(Math.max(0, v || 0) / top) * 100}%` }}/></span>;
-  const num = (v, i) => <b className={`font-display text-3xl leading-none tabular-nums ${i ? 'text-right' : ''} ${win === i ? (i ? 'text-blau' : 'text-gold') : win == null ? '' : 'text-pols'}`}>{v == null ? '–' : show(v)}</b>;
+  const num = (v, i) => <b className={`font-display text-[1.45rem] leading-none tabular-nums ${i ? 'text-right' : ''} ${win === i ? (i ? 'text-blau' : 'text-gold') : win == null ? '' : 'text-pols'}`}>{v == null ? '–' : show(v)}</b>;
   return (
     <div className="py-3 border-t border-ratlla">
       <div className="grid grid-cols-[4rem_1fr_4rem] items-end gap-2">{num(a, 0)}<span className="text-center text-sorra leading-tight">{label}</span>{num(b, 1)}</div>
@@ -56,7 +56,7 @@ export default function Compare({ a, b }) {
   const junts = useMemo(() => (pa && pb ? together(db, pa.name, pb.name) : null), [db, pa?.name, pb?.name]);
   const maxForm = useMemo(() => (!pa || !pb ? 1 : Math.max(0.1, ...[pa, pb].filter(p => p.position !== 'Porter')
     .flatMap(p => playerForm(db, p.name, format, false).map(r => r.valor || 0))) * 1.1), [db, format, pa?.name, pb?.name]);
-  if (!pa || !pb) return <p className="text-sorra text-lg py-10">En aquest Split no hi ha prou jugadors amb minuts per comparar.</p>;
+  if (!pa || !pb) return <p className="text-sorra text-[15px] py-10">En aquest Split no hi ha prou jugadors amb minuts per comparar.</p>;
 
   const pick = (x, y) => goTo(comparePath(x, y));
   const anyGK = [pa, pb].some(p => p.position === 'Porter');
@@ -85,7 +85,7 @@ export default function Compare({ a, b }) {
     <div className="max-w-4xl mx-auto">
       <Tornar to="/plantilla">La plantilla</Tornar>
       <h1 className="sr-only">Comparar jugadors</h1>
-      <section className="relative isolate -mx-4 md:mx-0 mt-2 md:rounded-2xl overflow-hidden bg-black pb-2">
+      <section className="relative isolate mt-1 rounded-2xl overflow-hidden fosc bg-black pb-2">
         <Ratlles className="absolute inset-0 opacity-60"/>
         <div className="relative grid grid-cols-2">
           <PlayerHead side="a" player={pa} rating={A.nota} options={players.filter(p => p.name !== pb.name)} onPick={n => pick(n, pb.name)}/>
@@ -95,11 +95,11 @@ export default function Compare({ a, b }) {
           className="absolute left-1/2 -translate-x-1/2 bottom-[76px] w-11 h-11 rounded-full bg-ink-800 flex items-center justify-center hover:bg-ink-700"><ArrowLeftRight className="w-[18px] h-[18px]"/></button>
       </section>
 
-      <p className="text-lg mt-7 mb-8">{junts.secs > 0
+      <p className="text-[15px] my-3">{junts.secs > 0
         ? <>Junts han jugat <b>{Math.round(junts.secs / 60)} minuts</b>: <b className="text-verd">{junts.gf} gols a favor</b> i <b className="text-garnet-clar">{junts.ga} en contra</b>.</>
         : 'No han coincidit mai al camp.'}</p>
 
-      <section>
+      <section className="targeta">
         <Row label="Minuts" a={A.min} b={B.min} show={v => `${Math.round(v)}'`}/>
         {!bothGK && <>
           <Row label="Gols" a={A.g} b={B.g}/>
@@ -120,11 +120,11 @@ export default function Compare({ a, b }) {
         </>}
       </section>
 
-      <section className="mt-12">
+      <section className="targeta mt-2.5">
         <H2>Forma per jornada</H2>
         <p className="text-sorra max-w-prose">{anyGK ? "Del porter, el percentatge d'aturades. De la resta, el que fa en atac." : 'El que fa cadascú en atac, amb la mateixa escala.'}</p>
-        <div className="grid md:grid-cols-2 gap-10 mt-6">{[pa, pb].map((p, i) => (
-          <div key={p.name}><p className={`font-display font-bold text-2xl mb-3 ${i ? 'text-blau' : 'text-gold'}`}>{p.shirtName || p.name}</p>
+        <div className="grid md:grid-cols-2 gap-5 mt-6">{[pa, pb].map((p, i) => (
+          <div key={p.name}><p className={`font-display font-bold text-xl mb-3 ${i ? 'text-blau' : 'text-gold'}`}>{p.shirtName || p.name}</p>
             <PlayerForm player={p} db={db} format={format} color={COLORS[i]} max={maxForm} compact/></div>))}</div>
       </section>
     </div>

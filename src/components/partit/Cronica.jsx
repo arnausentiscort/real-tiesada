@@ -19,7 +19,7 @@ const items = (match) => {
 export default function Cronica({ match, db, onJump }) {
   const tot = useMemo(() => items(match), [match]), gols = tot.filter(x => x.k === 'gol'), moments = tot.filter(x => x.k !== 'pausa').length;
   const [que, setQue] = useState('tot');
-  if (!tot.length) return <p className="text-sorra text-lg">Encara no hi ha crònica d'aquest partit.</p>;
+  if (!tot.length) return <p className="text-sorra text-[15px]">Encara no hi ha crònica d'aquest partit.</p>;
   return (
     <div>
       {gols.length > 0 && moments > gols.length && <Pestanyes label="Què es veu" value={que} onChange={setQue} items={[['tot', `Tot (${moments})`], ['gols', `Gols (${gols.length})`]]} className="mb-2"/>}
@@ -35,10 +35,10 @@ const Veure = ({ time, onJump }) => onJump && <button type="button" onClick={() 
 function Gol({ g, db, onJump }) {
   const nostre = g.type === 'favor', p = db.roster.find(r => r.name === g.scorer), as = db.roster.find(r => r.name === g.assist), [clip, setClip] = useState(false);
   return (
-    <li className={`relative overflow-hidden border-t border-ratlla min-h-[104px] py-4 grid grid-cols-[5.5rem_minmax(0,1fr)_auto] md:grid-cols-[8rem_minmax(0,1fr)_auto] gap-3 items-center ${nostre && p?.photo ? 'pr-24 md:pr-36' : ''}`}>
+    <li className={`relative overflow-hidden border-t border-ratlla min-h-[62px] md:min-h-[104px] py-2 md:py-4 grid grid-cols-[5.5rem_minmax(0,1fr)_auto] md:grid-cols-[8rem_minmax(0,1fr)_auto] gap-3 items-center ${nostre && p?.photo ? 'pr-24 md:pr-36' : ''}`}>
       {nostre && p?.photo && <img src={BASE + (p.photoCel || p.photo)} alt="" loading="lazy" className="absolute right-6 md:right-8 inset-y-0 h-full w-28 md:w-36 object-cover object-top mix-blend-lighten pointer-events-none"/>}
-      <span className="leading-none"><b className={`block font-display font-black text-5xl md:text-6xl leading-[0.85] tabular-nums whitespace-nowrap ${nostre ? 'text-verd' : 'text-garnet-clar'}`}>{g.a}–{g.b}</b><span className="block text-pols mt-2 tabular-nums">{g.time}</span></span>
-      <div className="min-w-0"><b className="font-display text-2xl md:text-3xl leading-none">{nostre ? p?.shirtName || g.scorer || 'Gol' : 'Gol seu'}</b>
+      <span className="leading-none"><b className={`block font-display font-black text-[2rem] md:text-6xl leading-[0.85] tabular-nums whitespace-nowrap ${nostre ? 'text-verd' : 'text-garnet-clar'}`}>{g.a}–{g.b}</b><span className="block text-pols mt-2 tabular-nums">{g.time}</span></span>
+      <div className="min-w-0"><b className="font-display text-xl md:text-3xl leading-none">{nostre ? p?.shirtName || g.scorer || 'Gol' : 'Gol seu'}</b>
         {g.assist && <span className="block text-sorra">Assistència de {as?.shirtName || g.assist}</span>}{g.notes && <p className="text-sorra leading-snug mt-1">{g.notes}</p>}
         {g.localVideoUrl && <button type="button" onClick={() => setClip(!clip)} className="min-h-[44px] text-gold font-semibold">{clip ? 'Tancar el clip' : 'Veure el clip'}</button>}
         {clip && <video src={BASE + g.localVideoUrl} controls autoPlay className="w-full rounded-lg"/>}</div>
@@ -50,9 +50,9 @@ function Gol({ g, db, onJump }) {
 function Moment({ x, db, onJump }) {
   const [hover, setHover] = useState(false);
   return (
-    <li className="border-t border-ratlla py-3 grid grid-cols-[3.25rem_minmax(0,1fr)_auto] md:grid-cols-[8rem_minmax(0,1fr)_auto] gap-3 items-start">
-      <span className="text-pols tabular-nums leading-7">{x.time}</span>
-      <div className="min-w-0 max-w-prose"><p className="text-[17px] leading-7">{esAturada(x.text) && <span className="text-garnet-clar font-semibold">Ocasió seva. </span>}{x.text}</p>
+    <li className="border-t border-ratlla py-2 grid grid-cols-[3.25rem_minmax(0,1fr)_auto] md:grid-cols-[8rem_minmax(0,1fr)_auto] gap-3 items-start">
+      <span className="text-pols tabular-nums leading-snug">{x.time}</span>
+      <div className="min-w-0 max-w-prose"><p className="text-[15px] leading-snug">{esAturada(x.text) && <span className="text-garnet-clar font-semibold">Ocasió seva. </span>}{x.text}</p>
         {x.players?.length > 0 && <p className="text-sm text-pols mt-0.5">{x.players.map(n => db.roster.find(r => r.name === n)?.shirtName || n).join(', ')}</p>}
         {x.photo && <img src={BASE + (hover && x.photoHover ? x.photoHover : x.photo)} alt={x.text} loading="lazy" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onClick={() => setHover(!hover)} className="mt-2 rounded-lg w-full aspect-video object-cover"/>}</div>
       <Veure time={x.time} onJump={onJump}/>

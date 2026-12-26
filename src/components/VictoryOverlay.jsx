@@ -21,7 +21,7 @@ export default function VictoryOverlay({ match, first }) {
   const { gf, ga } = marcador(match);
   return (
     <button type="button" onClick={() => setEstat(null)} aria-label="Tancar la celebració"
-      className={`fixed inset-0 z-[9990] w-full overflow-hidden bg-ink-950 text-left transition-opacity duration-300 ${estat === 'surt' ? 'opacity-0 pointer-events-none' : ''}`}>
+      className={`fosc fixed inset-0 z-[9990] w-full overflow-hidden bg-ink-950 text-left transition-opacity duration-300 ${estat === 'surt' ? 'opacity-0 pointer-events-none' : ''}`}>
       <span className="ratlles animate-ratlles absolute inset-0 [--w:12.5vw] md:[--w:6.25vw]"/>
       <span className="absolute inset-0 flex flex-col justify-center px-5 md:px-[12vw]">
         <img src={`${BASE}escut.svg`} alt="" className="animate-puja w-16 h-20 object-contain object-left"/>

@@ -28,17 +28,17 @@ export default function Junts() {
       <p className="text-sorra max-w-prose">{tot ? 'Gols de tota la temporada mentre coincidien al camp.' : `Gols per ${M} minuts junts. Només qui ha coincidit ${min} minuts o més.`}</p>
       <Pestanyes label="Quants junts" value={qui} onChange={setQui} items={[['parelles', 'Parelles'], ['trios', 'Trios']]} className="mt-4"/>
       <label className="flex items-center gap-3 my-4"><span className="text-sorra">Ordre</span>
-        <select value={ord} onChange={e => setOrd(e.target.value)} className="flex-1 sm:flex-none min-h-[48px] bg-ink-800 rounded-lg px-3 text-[16px] font-semibold">
+        <select value={ord} onChange={e => setOrd(e.target.value)} className="flex-1 sm:flex-none min-h-[44px] bg-ink-800 rounded-lg px-3 text-[16px] font-semibold">
           <optgroup label={`Per ${M} minuts`}>{Object.entries(ORD).filter(([, o]) => !o[2]).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</optgroup>
           <optgroup label="Tota la temporada">{Object.entries(ORD).filter(([, o]) => o[2]).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</optgroup></select></label>
       {!rows.length && <p className="text-sorra py-3">Encara no hi ha prou minuts junts.</p>}
       <ol className="lg:columns-2 lg:gap-14">{rows.map(r => (
         <li key={r.players.join()} className="break-inside-avoid min-h-[76px] py-2 border-t border-ratlla grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
           <span className="flex">{r.players.map((n, j) => <Cara key={n} p={db.roster.find(p => p.name === n)} size={qui === 'parelles' ? 44 : 38} className={`ring-2 ring-ink-900 ${j ? '-ml-3' : ''}`}/>)}</span>
-          <span className="min-w-0 leading-tight"><span className="block font-display font-bold text-xl">{r.players.map(sn).join(', ')}</span><span className="text-sm text-pols">{Math.round(r.secs / 60)} minuts junts</span></span>
+          <span className="min-w-0 leading-tight"><span className="block font-display font-bold text-[1.1rem]">{r.players.map(sn).join(', ')}</span><span className="text-sm text-pols">{Math.round(r.secs / 60)} minuts junts</span></span>
           <span className="text-right leading-none">{tot
-            ? <><b className={`font-display text-4xl tabular-nums ${ord === 'gols' ? 'text-verd' : 'text-garnet-clar'}`}>{ord === 'gols' ? r.goalsFor : r.goalsAgainst}</b><span className="block text-sm text-pols mt-1">{ord === 'gols' ? `${r.goalsAgainst} en contra` : `${r.goalsFor} a favor`}</span></>
-            : <><b className={`font-display text-4xl tabular-nums ${r.net > 0.05 ? 'text-verd' : r.net < -0.05 ? 'text-garnet-clar' : ''}`}>{r.net > 0 ? '+' : ''}{coma(r.net)}</b><span className="block text-sm text-pols mt-1 tabular-nums">{coma(r.gf)} a {coma(r.gc)}</span></>}</span>
+            ? <><b className={`font-display text-[1.7rem] tabular-nums ${ord === 'gols' ? 'text-verd' : 'text-garnet-clar'}`}>{ord === 'gols' ? r.goalsFor : r.goalsAgainst}</b><span className="block text-sm text-pols mt-1">{ord === 'gols' ? `${r.goalsAgainst} en contra` : `${r.goalsFor} a favor`}</span></>
+            : <><b className={`font-display text-[1.7rem] tabular-nums ${r.net > 0.05 ? 'text-verd' : r.net < -0.05 ? 'text-garnet-clar' : ''}`}>{r.net > 0 ? '+' : ''}{coma(r.net)}</b><span className="block text-sm text-pols mt-1 tabular-nums">{coma(r.gf)} a {coma(r.gc)}</span></>}</span>
         </li>))}</ol>
     </section>
   );

@@ -10,7 +10,7 @@ export default function LoadingScreen({ onDone }) {
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
   return (
-    <div onClick={onDone} className={`fixed inset-0 z-[9999] overflow-hidden bg-ink-950 cursor-pointer transition-opacity duration-200 ${surt ? 'opacity-0' : ''}`}>
+    <div onClick={onDone} className={`fosc fixed inset-0 z-[9999] overflow-hidden bg-ink-950 cursor-pointer transition-opacity duration-200 ${surt ? 'opacity-0' : ''}`}>
       <div className="ratlles animate-ratlles absolute inset-0 [--w:12.5vw] md:[--w:6.25vw]"/>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <img src={`${BASE}escut.svg`} alt="" className="animate-puja w-32 h-40 object-contain"/>

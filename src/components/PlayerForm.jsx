@@ -13,7 +13,7 @@ export const formDetail = (r, isGK) => {
     ...(r.parcial ? ['xuts per apuntar'] : [plural(r.xuts, 'xut', 'xuts'), plural(r.kp, 'passe clau', 'passes clau')])].join(', ');
 };
 
-export default function PlayerForm({ player, db, format, color = '#E5C07B', max, compact }) {
+export default function PlayerForm({ player, db, format, color = '#C0261C', max, compact }) {
   const isGK = player.position === 'Porter';
   const rows = useMemo(() => playerForm(db, player.name, format, isGK)
     .map(r => ({ ...r, color, label: isGK ? `${Math.round(r.valor || 0)} %` : (r.valor || 0).toFixed(1) })), [db, player.name, format, isGK, color]);
