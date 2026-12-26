@@ -14,6 +14,7 @@ export const HASH_FOR = {
   heatmap:       '/mapa',
   galeria:       '/galeria',
   pissarra:      '/tactica/pissarra',
+  dades:         '/dades',
 };
 
 const VIEW_FOR = {
@@ -24,6 +25,7 @@ const VIEW_FOR = {
   mvp:           'mvp',
   mapa:          'heatmap',
   galeria:       'galeria',
+  dades:         'dades',
 };
 
 export function parseHash() {

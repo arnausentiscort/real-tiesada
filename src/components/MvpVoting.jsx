@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Star } from 'lucide-react';
 import { supabase } from '../supabase.js';
+import { P } from '../proposta.js';
 import { useSeason } from '../SeasonContext.jsx';
 
 
@@ -86,6 +87,7 @@ export default function MvpVoting({ match }) {
   }
 
   async function handleVote(bronzeVal) {
+    if (P.on) return;
     const b = bronzeVal ?? bronze;
     if (!gold || !silver || !b) { flashMessage('Selecciona els 3 jugadors'); return; }
 

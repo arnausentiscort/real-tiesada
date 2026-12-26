@@ -1,3 +1,6 @@
+import { P } from './proposta.js';
+import IniciMobil from './components/mobil/Inici.jsx';
+import LligaMobil from './components/mobil/Lliga.jsx';
 import React, { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import GlobalDashboard  from './components/GlobalDashboard.jsx';
 import LoadingScreen    from './components/LoadingScreen.jsx';
@@ -168,7 +171,11 @@ export default function App() {
     { id: 'pissarra',      icon: '🎬', label: 'Tàctica'       },
   ];
 
-  const activeNavId = isMatch ? 'dashboard' : view === 'compare' ? 'squad' : (typeof view === 'string' ? view : 'dashboard');
+  if (P.on) navCurrent.splice(0, navCurrent.length,
+    { id: 'dashboard', icon: '🏠', label: 'Inici' }, { id: 'squad', icon: '👥', label: 'Plantilla' }, { id: 'clasificacion', icon: '🏆', label: 'Lliga' },
+    { id: 'calendari', icon: '📅', label: 'Calendari' }, { id: 'dades', icon: '📊', label: 'Dades' }, { id: 'pissarra', icon: '🎬', label: 'Tàctica' });
+
+  const activeNavId = P.on && view === 'rivals' ? 'clasificacion' : isMatch ? 'dashboard' : view === 'compare' ? 'squad' : (typeof view === 'string' ? view : 'dashboard');
 
   // Al mòbil, lliscar el dit d'un costat a l'altre canvia de pantalla com a una app.
   // No a la pissarra ni als partits, ni si el dit comença damunt d'alguna cosa que ja llisca
@@ -273,7 +280,7 @@ export default function App() {
         </div>
 
         {/* Breadcrumb match */}
-        {isMatch && !getSeason(season)?.legacy && (
+        {isMatch && !P.on && !getSeason(season)?.legacy && (
           <div className="max-w-6xl mx-auto pb-2 flex items-center gap-2 text-xs text-gray-500 px-1">
             <button onClick={() => navTo('dashboard')} className="hover:text-[#E5C07B] transition-colors">
               Estadístiques
@@ -299,10 +306,11 @@ export default function App() {
             <div key={[route.view, route.matchId, route.tacticTab, route.drillId, route.rival].join('|')}
               className={`animate-page${swipeDir ? ' animate-page-' + swipeDir : ''}`}
               onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-              {view === 'dashboard'     && <GlobalDashboard onSelectMatch={handleSelectMatch} />}
+              {view === 'dashboard'     && (P.inici ? <IniciMobil/> : <GlobalDashboard onSelectMatch={handleSelectMatch} />)}
+              {view === 'dades'         && <GlobalDashboard onSelectMatch={handleSelectMatch} nomesDades />}
               {view === 'squad'         && <Squad openPlayer={route.player} />}
               {view === 'compare'       && <Compare a={route.a} b={route.b} />}
-              {view === 'clasificacion' && <Clasificacion />}
+              {view === 'clasificacion' && (P.lliga ? <LligaMobil/> : <Clasificacion />)}
               {view === 'calendari'     && <Calendari />}
               {view === 'rivals'        && <Rivals slug={route.rival} />}
               {view === 'mvp'           && <MvpPage />}
@@ -330,7 +338,7 @@ export default function App() {
       </footer>
 
       {/* ── BOTTOM NAV mòbil ── */}
-      {!getSeason(season)?.legacy && !isMatch && (
+      {!getSeason(season)?.legacy && (!isMatch || P.on) && (
         <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#1a1a1a]/95 backdrop-blur-sm border-t border-white/10">
           <div className="flex items-stretch h-16">
             {navCurrent.map(n => (
@@ -354,7 +362,7 @@ export default function App() {
       )}
 
       {/* Bottom nav quan hi ha match obert — botó enrere */}
-      {!getSeason(season)?.legacy && isMatch && (
+      {!getSeason(season)?.legacy && isMatch && !P.on && (
         <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#1a1a1a]/95 backdrop-blur-sm border-t border-white/10">
           <button onClick={() => navTo('dashboard')}
             className="w-full h-14 flex items-center justify-center gap-2 text-[#E5C07B] text-sm font-bold">
