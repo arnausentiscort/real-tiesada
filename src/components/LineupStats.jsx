@@ -42,7 +42,7 @@ function parseSeconds(timeStr) {
   return m * 60 + (s || 0);
 }
 
-function calcLineupStats(matches) {
+export function calcLineupStats(matches) {
   const pairData = {};
   const trioData = {};
 

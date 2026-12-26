@@ -1,6 +1,7 @@
 import { P } from './proposta.js';
 import IniciMobil from './components/mobil/Inici.jsx';
 import LligaMobil from './components/mobil/Lliga.jsx';
+import DadesMobil from './components/mobil/Dades.jsx';
 import React, { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import GlobalDashboard  from './components/GlobalDashboard.jsx';
 import LoadingScreen    from './components/LoadingScreen.jsx';
@@ -307,7 +308,7 @@ export default function App() {
               className={`animate-page${swipeDir ? ' animate-page-' + swipeDir : ''}`}
               onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
               {view === 'dashboard'     && (P.inici ? <IniciMobil/> : <GlobalDashboard onSelectMatch={handleSelectMatch} />)}
-              {view === 'dades'         && <GlobalDashboard onSelectMatch={handleSelectMatch} nomesDades />}
+              {view === 'dades'         && (P.dades ? <DadesMobil/> : <GlobalDashboard onSelectMatch={handleSelectMatch} nomesDades />)}
               {view === 'squad'         && <Squad openPlayer={route.player} />}
               {view === 'compare'       && <Compare a={route.a} b={route.b} />}
               {view === 'clasificacion' && (P.lliga ? <LligaMobil/> : <Clasificacion />)}
