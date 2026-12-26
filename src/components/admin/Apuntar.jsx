@@ -1,17 +1,17 @@
 // ── Apuntar el partit ─────────────────────────────────────────────
-// Una sola gramàtica, amb el dit o amb el teclat: qui (i de qui) i què.
-//   jugador → acció            3 Q       xut a porta del 3
-//   jugador → jugador → acció  3 5 G     gol del 3 a passi del 5
-//   del camp → banqueta        tocar i tocar: canvi fet
-// També al revés, com abans: X 3 Q. El minut es queda al primer toc.
+// Tot amb clics: l'Arnau ho fa de fons, sense les mans al teclat.
+//   jugador → acció, o acció → jugador
+//   jugador → jugador → acció: el segon és qui passa
+//   del camp → banqueta: canvi fet
+// El minut es queda al primer clic. Les tecles encara van, però no cal cap ni es veuen.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeftRight, Pause, Play, Rewind, FastForward, SkipForward, TriangleAlert } from 'lucide-react';
+import { ArrowLeftRight, Minus, Pause, Play, Plus, SkipForward, TriangleAlert, Undo2 } from 'lucide-react';
 import { DEFENSE_TYPES, DEFENSE_GUIDE, DEFENSE_WITH_PRESS, defenseType } from '../../defensa.js';
 import { lineupAt, normTime, toSec } from './matchTime.js';
 import { addEvent, bySec, emptyGoal, fmt, pendingGoals, playersInText, scoreOf } from './model.js';
 import { ytIdOf, useRellotge } from './rellotge.js';
 import { draftKey } from './usePartit.js';
-import { Btn, IconBtn, Kbd, Tile, TimeField, inputCls, Chips } from './kit.jsx';
+import { Btn, ICON, Tile, TimeField, inputCls, Chips } from './kit.jsx';
 import Registre, { buildItems } from './Registre.jsx';
 import Editor, { Alineacio, MOMENTS, PlayersToggle, removeItem } from './Editor.jsx';
 import Pauses from './Pauses.jsx';
@@ -20,17 +20,27 @@ const typing = (e) => !!e.target.closest?.('input, textarea, select');
 const A_PROP = 5;  // la crònica s'enganxa a l'última cosa si el vídeo encara hi és a prop
 const JUNTS = 6;   // dos canvis en menys d'això són el mateix
 
-// Botons sempre al mateix lloc: la mà se'ls aprèn. `key2` és la tecla quan ja hi ha un jugador triat
+// Botons sempre al mateix lloc: la mà se'ls aprèn
 const GRUPS = [
   { nom: 'Pilota', accions: [
-    { id: 'gol', label: 'Gol', k: 'g', tone: 'text-gold' }, { id: 'golC', label: 'En contra', title: 'Gol en contra', k: 'e', tone: 'text-garnet-clar' },
-    { id: 'xut', opt: 'porta', label: 'A porta', k: 'q' }, { id: 'xut', opt: 'fora', label: 'Fora', k: 'w' }, { id: 'xut', opt: 'pal', label: 'Al pal', key2: 'e' },
-    { id: 'pas', label: 'Passi clau', k: 'p' }, { id: 'regat', label: 'Regat', k: 'r' }, { id: 'parada', label: 'Aturada', k: 'a' }] },
-  { nom: 'Defensa', accions: DEFENSE_TYPES.map((t, i) => ({ id: 'defensa', opt: t.key, label: t.short === 'Salv. gol' ? 'Salva gol' : t.short, k: `d${i + 1}`, title: t.hint, tone: t.fora ? 'text-garnet-clar' : '' })) },
+    { id: 'gol', label: 'Gol', to: 'gol' }, { id: 'golC', label: 'En contra', title: 'Gol en contra', to: 'contra' },
+    { id: 'xut', opt: 'porta', label: 'A porta', title: 'Xut a porta' }, { id: 'xut', opt: 'fora', label: 'Fora', title: 'Xut fora' }, { id: 'xut', opt: 'pal', label: 'Al pal', title: 'Xut al pal' },
+    { id: 'pas', label: 'Passa clau' }, { id: 'regat', label: 'Regat' }, { id: 'parada', label: 'Aturada' }] },
+  { nom: 'Defensa', accions: DEFENSE_TYPES.map(t => ({ id: 'defensa', opt: t.key, label: t.short === 'Salv. gol' ? 'Salva gol' : t.short, title: t.hint, to: t.fora ? 'mal' : '' })) },
   { nom: 'Partit', accions: [
-    { id: 'canvi', label: 'Canvi', k: 'c' }, { id: 'porter', label: 'A porteria', k: 'k' }, { id: 'targeta', label: 'Targeta', k: 't' },
-    { id: 'moment', label: 'Crònica', k: 'm' }] },
+    { id: 'canvi', label: 'Canvi' }, { id: 'porter', label: 'A porteria' }, { id: 'targeta', label: 'Targeta' }, { id: 'moment', label: 'Crònica' }] },
 ];
+const TO = { gol: 'bg-verd/20 text-verd hover:bg-verd/30', contra: 'bg-garnet/25 text-garnet-clar hover:bg-garnet/40', mal: 'bg-ink-800 text-garnet-clar hover:bg-ink-700', '': 'bg-ink-800 text-crema hover:bg-ink-700' };
+
+// La crònica sense escriure: una frase, un clic. Amb jugadors triats, parlen d'ells
+const de = (n) => (/^[aeiouhàèéíòóú]/i.test(n) ? "d'" : 'de ') + n;
+const frases = (noms, gol, porter) => {
+  if (gol) return ['De jugada.', 'De contraatac.', 'De falta.', 'De córner.', 'De penal.', 'De cap.', 'De rebot.', "Des de fora de l'àrea.", 'Des del mig del camp.'].map(text => ({ text }));
+  const [x, y] = noms;
+  if (x && y) return [[`Bona combinació entre ${x} i ${y}.`, 'bona'], [`Gran passada ${de(x)} a ${y}.`, 'bona'], [`Gran passada ${de(y)} a ${x}.`, 'bona'], [`${x} i ${y} no s'entenen.`, 'dolenta']].map(([text, type]) => ({ text, type }));
+  if (x) return [[`Gran jugada ${de(x)}.`, 'bona'], [`Ocasió clara ${de(x)}.`, 'bona'], [`Gran passada ${de(x)}.`, 'bona'], [`Bona recuperació ${de(x)}.`, 'bona'], [`${porter ? 'Gran aturada' : 'Gran xut'} ${de(x)}.`, 'bona'], [`Falta a ${x}.`, 'tactica'], [`Falta ${de(x)}.`, 'dolenta'], [`Pèrdua ${de(x)}.`, 'dolenta']].map(([text, type]) => ({ text, type }));
+  return [["Bona jugada d'equip.", 'bona'], ["Bona pressió de l'equip.", 'bona'], ['Contraatac nostre.', 'bona'], ['Córner a favor.', 'tactica'], ['Falta a favor.', 'tactica'], ['Falta en contra.', 'dolenta'], ['Ocasió clara del rival.', 'dolenta'], ['Contraatac del rival.', 'dolenta']].map(([text, type]) => ({ text, type }));
+};
 const LLETRES = { g: ['gol'], x: ['xut'], q: ['xut', 'porta'], w: ['xut', 'fora'], p: ['pas'], r: ['regat'], d: ['defensa'], e: ['golC'], a: ['parada'],
   c: ['canvi'], k: ['porter'], t: ['targeta'], m: ['moment'], f: ['final'] };
 
@@ -87,7 +97,7 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
       const n = addEvent(m, 'shots', p, opt === 'pal' ? { time: t, onTarget: false, post: true } : { time: t, onTarget: opt === 'porta' });
       return from ? addEvent(n, 'keyPasses', from, { time: t }) : n;
     }, `Xut ${opt === 'pal' ? 'al pal' : opt === 'porta' ? 'a porta' : 'fora'}: ${sn(p)}${from ? `, de ${sn(from)}` : ''}`, { players: [p, from], plus: from ? null : { label: 'Passi de…', key: 'keyPasses', not: p } });
-    if (kind === 'pas') return done(cur, m => addEvent(m, 'keyPasses', p, { time: t }), `Passi clau: ${sn(p)}`, { players: [p] });
+    if (kind === 'pas') return done(cur, m => addEvent(m, 'keyPasses', p, { time: t }), `Passa clau: ${sn(p)}`, { players: [p] });
     if (kind === 'regat') return done(cur, m => addEvent(m, 'dribbles', p, { time: t }), `Regat: ${sn(p)}`, { players: [p] });
     if (kind === 'defensa') {
       const press = DEFENSE_WITH_PRESS.includes(opt);
@@ -136,7 +146,7 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
   const onPlayer = (n) => {
     if (!a) return begin({ p: n });
     if (a.step === 'assist') return n !== a.p && commit({ ...a, from: n });
-    if (a.step === 'plus') return done(a, m => addEvent(m, a.plus.key, n, { time: a.t, ...a.plus.ev }), `${a.plus.key === 'defense' ? 'Pressió' : 'Passi clau'}: ${sn(n)}`, { players: [n] });
+    if (a.step === 'plus') return done(a, m => addEvent(m, a.plus.key, n, { time: a.t, ...a.plus.ev }), `${a.plus.key === 'defense' ? 'Pressió' : 'Passa clau'}: ${sn(n)}`, { players: [n] });
     if (['moment', 'targeta', 'final'].includes(a.step)) return;
     if (a.kind === 'canvi') return !a.p ? setA({ ...a, p: n, step: 'canvi' }) : n === a.p ? setA({ ...a, p: null }) : lu && onIt(n) !== onIt(a.p) ? swap(a, a.p, n) : setA({ ...a, p: n });
     if (a.kind && !a.p) return resolve({ ...a, p: n });
@@ -216,6 +226,7 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
   // Al mòbil, el que es toca queda sempre sota el vídeo
   const costat = useRef(null), banc = useRef(null);
   useEffect(() => { if (window.innerWidth < 1024) costat.current?.closest('main')?.scrollTo({ top: 0 }); }, [!a, open]);
+  const mou = (d) => setA({ ...a, t: fmt(Math.max(0, toSec(a.t) + d)) });
   const plus = () => begin({ t: last.t, step: 'plus', plus: last.plus });
 
   // ── Què toca fer ara ──
@@ -234,28 +245,28 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
 
   const tile = (n, compact) => {
     const st = a?.p === n ? (a.kind === 'canvi' ? (onIt(n) ? 'out' : 'sel') : 'sel') : a?.from === n ? 'from' : n === gk ? 'gk' : compact && !(a?.p) ? 'dim' : null;
-    return <Tile key={n} name={sn(n)} num={num(n)} k={lu ? keyOf(n) : null} state={st} compact={compact} onClick={() => onPlayer(n)}/>;
+    return <Tile key={n} name={sn(n)} num={num(n)} p={compact ? null : roster.find(p => p.name === n)} state={st} compact={compact} onClick={() => onPlayer(n)}/>;
   };
   const cand = a?.step === 'situar' ? near(a.kind === 'gol' ? 'favor' : 'contra') : [];
   const sc = scoreOf(match);
 
   return (
-    <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(420px,480px)] lg:h-full lg:min-h-0">
+    <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_clamp(480px,42vw,640px)] lg:h-full lg:min-h-0">
       {/* Vídeo, rellotge i registre */}
       <div className="lg:min-h-0 lg:overflow-y-auto contents lg:block">
         <div className="sticky top-0 z-20 bg-ink-900 lg:static order-1">
           {ytId && <div ref={wrap} className="w-full aspect-video max-h-[58vh] bg-black [&>*]:w-full [&>*]:h-full"/>}
-          <div className="px-3 lg:px-5 flex items-center gap-1 h-14 border-b border-ratlla lg:border-0">
-            <IconBtn label="5 segons enrere" onClick={() => R.seek(-5)}><Rewind className="w-5 h-5"/></IconBtn>
-            <button type="button" onClick={R.toggle} aria-label={R.playing ? 'Pausa' : ytId ? 'Reproduir' : 'Engegar el cronòmetre'} className="w-12 h-11 rounded-lg bg-gold text-ink-950 flex items-center justify-center hover:bg-[#f0d298]">
-              {R.playing ? <Pause className="w-5 h-5 fill-current"/> : <Play className="w-5 h-5 fill-current"/>}</button>
-            <IconBtn label="5 segons endavant" onClick={() => R.seek(5)}><FastForward className="w-5 h-5"/></IconBtn>
-            {ytId ? <span className="font-display font-bold text-4xl leading-none tabular-nums ml-2 w-[86px]">{now}</span>
+          <div className="px-3 lg:px-5 flex flex-wrap items-center gap-1 lg:gap-1.5 py-2 lg:py-3 border-b border-ratlla lg:border-0">
+            <Salt s={-15} R={R} className="hidden sm:flex"/><Salt s={-5} R={R}/>
+            <button type="button" onClick={R.toggle} aria-label={R.playing ? 'Pausa' : ytId ? 'Reproduir' : 'Engegar el cronòmetre'} className="w-12 sm:w-16 lg:w-24 baix:w-14 h-12 lg:h-14 rounded-lg bg-gold text-ink-950 flex items-center justify-center hover:bg-[#f0d298] active:scale-[0.98]">
+              {R.playing ? <Pause className="w-6 h-6 fill-current"/> : <Play className="w-6 h-6 fill-current"/>}</button>
+            <Salt s={5} R={R}/><Salt s={15} R={R} className="hidden sm:flex"/>
+            {ytId ? <span className="font-display font-bold text-4xl leading-none tabular-nums ml-2 w-[92px]">{now}</span>
               : <span className="ml-1"><TimeField value={now} onChange={v => R.seekTo(toSec(v) + offset)}/></span>}
             {ytId && <button type="button" onClick={() => R.setRate(R.rate >= 2 ? 1 : R.rate + 0.5)} aria-label={`Velocitat ${R.rate}`} className="min-w-[44px] h-11 px-2 rounded-lg text-[15px] font-semibold text-sorra hover:bg-ink-800 tabular-nums">{String(R.rate).replace('.', ',')}×</button>}
             <span className="flex-1"/>
-            {pend.length > 0 && hasLineup && <button type="button" onClick={nextPending} className="min-h-[44px] px-3 rounded-lg text-[15px] font-semibold text-gold hover:bg-ink-800 flex items-center gap-2"><SkipForward className="w-4 h-4"/><span className="hidden sm:inline">{pend.length} gols per situar</span><span className="sm:hidden">{pend.length}</span><Kbd>N</Kbd></button>}
-            {ytId && <Btn tone="bare" className="px-3 hidden md:inline-flex" title="Prem-ho quan la pilota es posa en joc. El que ja tens apuntat no es mou"
+            {pend.length > 0 && hasLineup && <button type="button" onClick={nextPending} className="min-h-[44px] px-3 rounded-lg text-[15px] font-semibold text-gold hover:bg-ink-800 flex items-center gap-2"><SkipForward className="w-4 h-4"/><span className="hidden sm:inline">{pend.length} gols per situar</span><span className="sm:hidden">{pend.length}</span></button>}
+            {ytId && <Btn tone="bare" className="!px-2 hidden md:inline-flex" title="Prem-ho quan la pilota es posa en joc. El que ja tens apuntat no es mou"
               onClick={() => { const s = Math.floor(R.time()); edit(m => ({ ...m, videoOffset: s }), `Inici del partit al ${fmt(s)} del vídeo`); P.say(`El partit comença al ${fmt(s)} del vídeo`); }}>Comença ara</Btn>}
           </div>
           <Franja match={match} dur={R.dur} vt={R.vt} offset={offset} onSeek={R.seekTo} onEdit={g => startEdit(items.find(i => i.ref === g))} sn={sn}/>
@@ -272,70 +283,69 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
       </div>
 
       {/* Qui i què */}
-      <aside ref={costat} className="order-2 lg:min-h-0 lg:overflow-y-auto lg:border-l border-ratlla px-3 lg:px-5 py-3 lg:py-4 bg-ink-900">
+      <aside ref={costat} className="order-2 lg:min-h-0 lg:overflow-y-auto lg:border-l border-ratlla px-3 lg:px-5 py-3 lg:py-4 baix:py-2 bg-ink-900">
         {open ? <Editor key={`${open.kind}${open.ref.time}`} item={open} match={match} roster={roster} fieldN={fieldN} format={format} now={now}
             onSave={(fn, text) => { edit(fn, text); setOpen(null); setLast({ text: `Desat: ${text}`, t: open.t, gone: true }); }}
             onDelete={() => { edit(removeItem(open), 'Esborrar'); setLast({ text: `Esborrat: ${open.text}`, t: open.t, gone: true }); setOpen(null); }} onClose={() => setOpen(null)}/>
           : !hasLineup ? <Titulars roster={available} fieldN={fieldN} suggested={suggested} onSave={(l, time) => { edit(m => ({ ...m, subs: [...(m.subs || []), { time, ...l, _isBreak: false }].sort(bySec) }), 'Alineació inicial'); setLast({ text: 'Titulars desats', t: time, gone: true }); }}/>
-          : <div className="space-y-2 lg:space-y-4">
+          : <div className="space-y-2 lg:space-y-4 baix:space-y-2">
             {/* La línia que ho diu tot: què passa ara o què s'acaba de desar */}
             <div className="min-h-[44px] lg:min-h-[52px] flex items-center gap-2" aria-live="polite">
               {a ? <>
-                <span className="font-display font-bold text-2xl tabular-nums text-gold leading-none">{a.t}</span>
-                <span className="flex-1 text-lg font-semibold leading-tight">{guia}</span>
-                <Btn tone="bare" className="px-3" onClick={() => end()}>Deixar-ho</Btn>
+                <span className="flex items-center shrink-0 rounded-lg bg-ink-800">
+                  <button type="button" aria-label="Un segon abans" onClick={() => mou(-1)} className="w-11 h-12 flex items-center justify-center text-sorra hover:text-crema"><Minus className="w-4 h-4"/></button>
+                  <span className="font-display font-bold text-2xl tabular-nums text-gold leading-none w-[52px] text-center">{a.t}</span>
+                  <button type="button" aria-label="Un segon després" onClick={() => mou(1)} className="w-11 h-12 flex items-center justify-center text-sorra hover:text-crema"><Plus className="w-4 h-4"/></button></span>
+                <span className="flex-1 text-lg font-semibold leading-tight pl-1">{guia}</span>
+                <Btn className="min-h-[48px] shrink-0" onClick={() => end()}>Deixar-ho</Btn>
               </> : last ? <>
                 <span className="font-display font-semibold text-xl tabular-nums text-pols leading-none">{last.t}</span>
-                <span className="flex-1 text-[16px] font-semibold leading-tight text-gold line-clamp-2">{last.text}</span>
-                <Btn tone="bare" className="px-2.5" k="Z" onClick={() => { P.undo(); setLast(null); }}>Desfer</Btn>
+                <span className="flex-1 text-[16px] font-semibold leading-tight text-crema line-clamp-2">{last.text}</span>
+                {last.after && <Btn className="min-h-[48px] shrink-0" onClick={() => { edit(last.after.fn, 'Passar el canvi als següents'); setLast({ ...last, text: `${last.text}, també als ${last.after.n} següents`, after: null }); }}>També als {last.after.n} següents</Btn>}
+                <Btn className="min-h-[48px] shrink-0" onClick={() => { P.undo(); setLast(null); }}><Undo2 className="w-[18px] h-[18px]"/>Desfer</Btn>
               </> : <span className="text-[16px] text-sorra leading-snug">Toca qui ha estat i després què ha fet. Per un canvi, qui surt i qui entra.</span>}
             </div>
             {!a && !last && lu && lu.onPitch.length !== fieldN && <p className="flex items-center gap-2 text-[15px] text-garnet-clar"><TriangleAlert className="w-4 h-4"/>Al camp n'hi ha {lu.onPitch.length}, i n'haurien de ser {fieldN}</p>}
 
-            {a?.step === 'moment' ? <Moment a={a} roster={roster} onSave={(text, type, players) => a.goal
+            {a?.step === 'moment' ? <Moment a={a} roster={roster} gk={gk} aprop={[...field, gk].filter(Boolean)} sn={sn} onSave={(text, type, players) => a.goal
                 ? done(a, m => ({ ...m, goals: m.goals.map(g => (g.time === a.goal && g.type === a.type ? { ...g, notes: text } : g)) }), 'Nota del gol')
                 : done(a, m => ({ ...m, moments: [...(m.moments || []), { time: a.t, type, text, players }].sort(bySec) }), 'A la crònica')}/>
             : <>
               {cand.length > 0 && <div className="space-y-1.5">
-                {cand.map((g, i) => <button key={i} type="button" onClick={() => locate(g)} className={`w-full min-h-[48px] px-3 rounded-lg flex items-center gap-3 text-left ${i ? 'bg-ink-800 hover:bg-ink-700' : 'bg-gold text-ink-950'}`}>
+                {cand.map((g, i) => <button key={i} type="button" onClick={() => locate(g)} className={`w-full min-h-[56px] px-3 rounded-lg flex items-center gap-3 text-left text-[17px] ${i ? 'bg-ink-800 hover:bg-ink-700' : 'bg-gold text-ink-950'}`}>
                   <span className="font-display font-bold text-2xl tabular-nums w-9">{parseInt(g.time, 10)}'</span>
-                  <span className="flex-1 font-semibold truncate">{g.type === 'favor' ? `${sn(g.scorer)}${g.assist ? `, de ${sn(g.assist)}` : ''}` : g.notes || 'En contra'}</span>
-                  <Kbd>{!i ? (a.kind === 'gol' ? 'G' : 'E') : a.kind === 'golC' ? i + 1 : ''}</Kbd></button>)}
-                {a.kind === 'golC' && <Btn className="w-full" k="N" onClick={() => commit({ ...a, p: null, from: null })}>Cap d'aquests: és nou</Btn>}
+                  <span className="flex-1 font-semibold truncate">{g.type === 'favor' ? `${sn(g.scorer)}${g.assist ? `, de ${sn(g.assist)}` : ''}` : g.notes || 'En contra'}</span></button>)}
+                {a.kind === 'golC' && <Btn className="w-full min-h-[56px]" onClick={() => commit({ ...a, p: null, from: null })}>Cap d'aquests: és nou</Btn>}
               </div>}
-              {a?.step === 'assist' && <Btn className="w-full" k="↵" onClick={() => commit({ ...a, from: null })}>Sense assistència</Btn>}
-              {a?.step === 'final' && <Btn tone="gold" className="w-full" k="↵" onClick={() => commit(a)}>Sí, final al {a.t}</Btn>}
-              {a?.step === 'targeta' && <div className="flex gap-2"><Btn className="flex-1" k="1" onClick={() => commit({ ...a, opt: 'yellow' })}>Groga</Btn><Btn tone="bad" className="flex-1" k="2" onClick={() => commit({ ...a, opt: 'red' })}>Vermella</Btn></div>}
+              {a?.step === 'assist' && <Btn className="w-full min-h-[56px]" onClick={() => commit({ ...a, from: null })}>Sense assistència</Btn>}
+              {a?.step === 'final' && <Btn tone="gold" className="w-full min-h-[56px]" onClick={() => commit(a)}>Sí, final al {a.t}</Btn>}
+              {a?.step === 'targeta' && <div className="flex gap-2"><Btn className="flex-1 min-h-[56px]" onClick={() => commit({ ...a, opt: 'yellow' })}>Groga</Btn><Btn tone="bad" className="flex-1 min-h-[56px]" onClick={() => commit({ ...a, opt: 'red' })}>Vermella</Btn></div>}
 
               {lu ? <div className="space-y-1.5">
-                <div className="grid grid-cols-3 lg:grid-cols-2 gap-1.5">{field.map(n => tile(n))}</div>
-                <div className="flex flex-wrap gap-1.5 min-h-[46px] lg:min-h-[52px]">
-                  {gk && tile(gk)}
-                  {!a && last && !last.gone && <>
-                    {last.plus && <Btn k="V" className="min-h-[52px]" onClick={plus}>{last.plus.label}</Btn>}
-                    {last.after && <Btn className="min-h-[52px] flex-1 text-left leading-tight" onClick={() => { edit(last.after.fn, 'Passar el canvi als següents'); setLast({ ...last, text: `${last.text}, també als ${last.after.n} següents`, after: null }); }}>També als {last.after.n} canvis següents</Btn>}
-                    {(last.players?.length > 0 || last.goal) && <Btn tone="bare" className="min-h-[52px] px-3" onClick={() => act('moment', null, true)}>Explicar-ho</Btn>}
-                  </>}
+                <div className="grid grid-cols-3 lg:grid-cols-4 gap-1.5">
+                  {field.map(n => tile(n))}{gk && tile(gk)}
+                  {!a && last && !last.gone && (last.plus ? <Btn className="!px-2 leading-tight" onClick={plus}>{last.plus.label}</Btn>
+                    : (last.players?.length > 0 || last.goal) && <Btn className="!px-2 leading-tight" onClick={() => act('moment', null, true)}>Explicar-ho</Btn>)}
                 </div>
-                <div ref={banc} className="flex overflow-x-auto no-scrollbar -mx-3 px-3 lg:mx-0 lg:px-0 lg:grid lg:grid-cols-3 gap-1.5 lg:pt-1.5 [&>*]:shrink-0">{bench.map(n => tile(n, true))}</div>
+                <div ref={banc} className="flex overflow-x-auto no-scrollbar -mx-3 px-3 lg:mx-0 lg:px-0 lg:grid lg:grid-cols-4 gap-1.5 lg:pt-1 [&>*]:shrink-0">{bench.map(n => tile(n, true))}</div>
               </div> : <div className="space-y-2">
                 {!a && subs.some(s => s._isBreak && toSec(s.time) <= toSec(t)) ? <div className="flex items-center gap-3 pb-2"><p className="flex-1 text-[15px] text-sorra">El partit ja s'ha acabat.</p><Btn tone="gold" onClick={onFi}>Revisar i pujar</Btn></div>
                   : <p className="text-[15px] text-garnet-clar">En aquest minut no hi ha ningú al camp: surten tots.</p>}
                 <div className="grid grid-cols-3 gap-1.5">{available.map(p => tile(p.name, true))}</div>
               </div>}
 
-              {a?.step !== 'assist' && a?.step !== 'plus' && <div className="space-y-3">
+              {a?.step !== 'assist' && a?.step !== 'plus' && <div className="space-y-2.5 lg:pt-1 baix:space-y-1.5">
                 {GRUPS.map(g => <div key={g.nom}>
-                  <p className="text-sm text-pols mb-1.5 flex justify-between"><span>{g.nom}</span>{g.nom === 'Defensa' && <button type="button" className="hover:text-crema underline underline-offset-4 -my-3 py-3" onClick={() => setGuide(x => !x)}>{guide ? 'Amagar' : 'Com es decideix?'}</button>}
-                    {g.nom === 'Partit' && !a?.p && <button type="button" className="hover:text-crema font-semibold text-sorra -my-3 py-3" onClick={() => act('final')}>Final del partit <Kbd>F</Kbd></button>}</p>
+                  <p className={`text-sm text-pols mb-1.5 flex justify-between baix:mb-1 ${g.nom === 'Pilota' ? 'baix:hidden' : ''}`}><span>{g.nom}</span>{g.nom === 'Defensa' && <button type="button" className="hover:text-crema underline underline-offset-4 -my-3 py-3" onClick={() => setGuide(x => !x)}>{guide ? 'Amagar' : 'Com es decideix?'}</button>}
+                    {g.nom === 'Partit' && !a?.p && <button type="button" className="hover:text-crema font-semibold text-sorra -my-3 py-3" onClick={() => act('final')}>Final del partit</button>}</p>
                   {g.nom === 'Defensa' && guide && <ol className="text-[15px] text-sorra space-y-1.5 mb-3 list-decimal pl-5">{DEFENSE_GUIDE.map(x => <li key={x}>{x}</li>)}</ol>}
-                  <div className="grid grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-1.5">
+                  <div className="grid grid-cols-4 gap-1.5">
                     {g.accions.map(b => {
                       const on = a?.kind === b.id && (!a.opt || a.opt === b.opt) && (b.opt ? a.step === b.id || a.opt : true);
-                      const off = a?.p && b.id === 'golC';
+                      const off = a?.p && b.id === 'golC', I = ICON[b.id];
                       return <button key={b.label} type="button" title={b.title} disabled={off} onClick={() => act(b.id, b.opt)}
-                        className={`min-h-[46px] px-1.5 lg:px-2.5 rounded-lg flex items-center justify-center lg:justify-between gap-1 text-center lg:text-left text-[14px] leading-tight font-semibold transition-colors active:scale-[0.98] disabled:opacity-25 ${on ? 'bg-gold text-ink-950' : `bg-ink-850 hover:bg-ink-700 ${b.tone || 'text-crema'}`}`}>
-                        {b.label}<Kbd>{(b.k || (a?.p ? b.key2 : '') || '').toUpperCase()}</Kbd></button>;
+                        className={`min-h-[50px] lg:min-h-[54px] baix:min-h-[44px] px-1.5 lg:px-2.5 rounded-lg flex items-center justify-center lg:justify-start gap-2 text-center lg:text-left text-[14px] lg:text-[15px] leading-tight font-semibold transition-colors active:scale-[0.98] disabled:opacity-25 ${on ? 'bg-gold text-ink-950' : TO[b.to || '']}`}>
+                        <I aria-hidden className="hidden lg:block w-[18px] h-[18px] shrink-0 opacity-70"/>{b.label}</button>;
                     })}
                   </div>
                 </div>)}
@@ -348,23 +358,36 @@ export default function Apuntar({ P, roster, fieldN, format, suggested, target, 
   );
 }
 
-function Moment({ a, roster, onSave }) {
+const Salt = ({ s, R, className = '' }) => (
+  <button type="button" onClick={() => R.seek(s)} aria-label={`${Math.abs(s)} segons ${s < 0 ? 'enrere' : 'endavant'}`}
+    className={`w-11 lg:w-14 h-12 lg:h-14 rounded-lg bg-ink-800 hover:bg-ink-700 active:scale-[0.98] flex items-center justify-center font-display font-bold text-xl tabular-nums ${className}`}>{s < 0 ? '−' : '+'}{Math.abs(s)}</button>
+);
+
+function Moment({ a, roster, aprop, gk, sn, onSave }) {
   const [text, setText] = useState('');
   const [type, setType] = useState('bona');
   const [touched, setTouched] = useState(null);
   const auto = useMemo(() => [...new Set([...(a.players || []), ...playersInText(text, roster)])], [text]);
   const players = touched ? [...new Set([...auto.filter(n => !touched.off.includes(n)), ...touched.on])] : auto;
   const save = () => text.trim() && onSave(text.trim(), type, players);
+  const nom = (n) => sn(n).toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
   return (
-    <div className="space-y-3">
-      <textarea autoFocus rows={4} value={text} onChange={e => setText(e.target.value)} aria-label="Què ha passat"
+    <div className="space-y-4">
+      {!a.goal && <div><p className="text-sm text-pols mb-1.5">De qui parles? Si és de tot l'equip, no en triïs cap</p>
+        <PlayersToggle value={players} roster={roster} suggest={[...new Set([...auto, ...aprop])]} onChange={l => setTouched({ on: l.filter(n => !auto.includes(n)), off: auto.filter(n => !l.includes(n)) })}/></div>}
+      <div className="grid grid-cols-2 gap-1.5">
+        {frases(players.map(nom), a.goal, players[0] === gk).map(f => <button key={f.text} type="button" onClick={() => onSave(f.text, f.type, players)}
+          className={`min-h-[56px] px-3.5 rounded-lg bg-ink-800 hover:bg-ink-700 active:scale-[0.98] text-left text-[16px] font-semibold leading-tight transition-colors ${f.type === 'dolenta' ? 'text-garnet-clar' : f.type === 'bona' ? 'text-verd' : ''}`}>{f.text}</button>)}
+      </div>
+      <details className="border-t border-ratlla" open={window.innerWidth < 1024 || undefined}><summary className="min-h-[52px] flex items-center cursor-pointer text-[15px] font-semibold text-sorra hover:text-crema">Escriure-ho jo</summary><div className="space-y-3">
+      <textarea rows={4} value={text} onChange={e => setText(e.target.value)} aria-label="Què ha passat"
         onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); save(); } }}
         placeholder="Escriu els noms i els jugadors es marquen sols" className={`${inputCls} py-2.5 leading-snug`}/>
       {!a.goal && <>
-        <PlayersToggle value={players} roster={roster} suggest={auto} onChange={l => setTouched({ on: l.filter(n => !auto.includes(n)), off: auto.filter(n => !l.includes(n)) })}/>
         <Chips options={MOMENTS} value={type} onChange={setType}/>
       </>}
-      <Btn tone="gold" className="w-full" k="↵" disabled={!text.trim()} onClick={save}>Desar</Btn>
+      <Btn tone="gold" className="w-full" disabled={!text.trim()} onClick={save}>Desar</Btn>
+      </div></details>
     </div>
   );
 }
@@ -387,7 +410,7 @@ function Titulars({ roster, fieldN, suggested, onSave }) {
       </div>
       <Alineacio value={l} onChange={setL} roster={roster} fieldN={fieldN}/>
       <details><summary className="min-h-[44px] flex items-center cursor-pointer text-[15px] text-sorra hover:text-crema">Comença al {time}</summary><TimeField value={time} onChange={setTime}/></details>
-      <div className="sticky bottom-0 bg-ink-900 py-3 border-t border-ratlla"><Btn tone="gold" className="w-full" k="↵" disabled={!ok} onClick={() => onSave(l, time)}><ArrowLeftRight className="w-4 h-4"/>Desar titulars</Btn></div>
+      <div className="sticky bottom-0 bg-ink-900 py-3 border-t border-ratlla"><Btn tone="gold" className="w-full min-h-[56px]" disabled={!ok} onClick={() => onSave(l, time)}><ArrowLeftRight className="w-4 h-4"/>Desar titulars</Btn></div>
     </div>
   );
 }
@@ -405,7 +428,7 @@ function Franja({ match, dur, vt, offset, onSeek, onEdit, sn }) {
       {subs.map((s, i) => <span key={`s${i}`} className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-0.5 ${s._isBreak ? 'h-6 bg-crema' : 'h-3 bg-blau/70'}`} style={{ left: x(pos(s.time)) }}/>)}
       {goals.map((g, i) => <button key={`g${i}`} type="button" onClick={e => { e.stopPropagation(); onEdit(g); }} aria-label={`${g.time}, ${g.type === 'favor' ? `gol de ${sn(g.scorer)}` : 'gol en contra'}`} title={`${g.time} · ${g.type === 'favor' ? sn(g.scorer) : 'en contra'}`}
         className="absolute top-0 h-11 w-5 -translate-x-1/2 flex items-center justify-center group" style={{ left: x(pos(g.time)) }}>
-        <span className={`w-3.5 h-3.5 rounded-full ring-2 ring-ink-900 transition-transform group-hover:scale-125 ${g.type === 'favor' ? 'bg-gold' : 'bg-garnet'} ${!(g.onPitch || []).length ? 'opacity-45' : ''}`}/></button>)}
+        <span className={`w-3.5 h-3.5 rounded-full ring-2 ring-ink-900 transition-transform group-hover:scale-125 ${g.type === 'favor' ? 'bg-verd' : 'bg-garnet'} ${!(g.onPitch || []).length ? 'opacity-45' : ''}`}/></button>)}
       <span className="absolute top-1.5 bottom-1.5 w-0.5 -translate-x-1/2 bg-crema rounded-full pointer-events-none" style={{ left: x(vt) }}/>
     </div>
   );

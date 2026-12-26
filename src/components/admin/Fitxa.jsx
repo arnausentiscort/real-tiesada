@@ -45,6 +45,7 @@ export default function Fitxa({ P, roster, base, isNew, pendingCal, fromCalendar
           <Field label="Resultat" hint="nosaltres primer"><input value={match.result} onChange={set('result', 'Resultat')} placeholder={gf + ga ? `${gf} - ${ga}` : '3 - 2'} className={inputCls}/></Field>
         </div>
         {has && (gf !== rf || ga !== ra) && <p className="text-[15px] text-garnet-clar">Hi ha apuntats {gf} gols a favor i {ga} en contra: no quadra amb el resultat.</p>}
+        {gf + ga > 0 && (!has || gf !== rf || ga !== ra) && <Btn onClick={() => edit(m => ({ ...m, result: `${gf} - ${ga}` }), 'Resultat')}>Posar {gf}–{ga}, el que hi ha apuntat</Btn>}
         <Field label="Vídeo de YouTube"><input value={yt} onChange={set('youtubeUrl', 'Vídeo')} placeholder="Enganxa l'enllaç" inputMode="url" className={inputCls}/></Field>
         {yt && !ytIdOf(yt) && <p className="text-[15px] text-garnet-clar">Aquest enllaç no sembla de YouTube.</p>}
         <Field label="Minuts ideals per jugador"><input type="number" step="0.5" min="1" max={format.totalMinutes} value={match.idealMinutesPerPlayer ?? ''} onChange={e => { const v = parseFloat(e.target.value) || null; edit(m => ({ ...m, idealMinutesPerPlayer: v }), 'Minuts ideals', 'ideal'); }} className={`${inputCls} max-w-[140px]`}/></Field>

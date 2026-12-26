@@ -17,6 +17,8 @@ App d'estadístiques internes per a l'equip amateur **Real Tiesada FC**.
 - Al Split 2 el rival habitual era **Touchlas FC** (amb s final)
 - No afegir comentaris innecessaris al codi
 - No crear fitxers README ni documentació extra
+- **L'aspecte d'aquesta web és el pilar i no es redissenya** (Arnau, 26/12/2026: «tan solo mejorar con ese pilar no derrumbarlo»). Se'n van provar dos de nous i va voler tornar a aquest. Millores petites, d'una en una, i ensenyades abans de publicar
+- `npm run prova` (port 5199): còpia local on l'Admin **no** escriu a GitHub. L'Admin té lletra i colors propis (`font-admin`, `ink`, `crema`…): no fer-los servir fora
 
 ---
 
@@ -404,7 +406,7 @@ Coro i Lluc del Split 1. Baixa: Andreu Cases. Lesionat: Oriol Tomas.
   - Partit nou → escriu `<matchesDir>/<id sense prefix>.js` **i** registra
     l'import + l'entrada a `matches` de l'índex de temporada
   - Editar → només reescriu el fitxer del partit
-  - Rutes per temporada a `SEASON_PATHS` dins d'`AdminPanel.jsx`
+  - Rutes per temporada a `SEASON_PATHS` (`admin/model.js`)
 - L'id d'un partit nou és `<temporada>-j<jornada>-<rival>`; el fitxer és
   aquest id sense el prefix (`s3-j2-star-warros` → `j2-star-warros.js`)
 - La jornada i el rival es pre-omplen amb la primera del calendari que
@@ -415,13 +417,14 @@ Coro i Lluc del Split 1. Baixa: Andreu Cases. Lesionat: Oriol Tomas.
   resultat i gols/accions de gent que no era al camp. Amb errors demana confirmació
 - La **alineació dels gols surt sola** del canvi vigent (`lineupAt`); `_manual` marca
   els que es van desar diferents a mà (J1 41:13, J3 24:40) i no es toquen
-- **Mode partit** (`admin/LiveLogger.jsx`): apuntar mirant el vídeo de YouTube. Cada
-  botó agafa el minut del vídeo; tecles G E X P R A C T M F, 1–9 per triar jugador.
+- **L'Arnau treballa només amb clics de ratolí**, de fons i sense les mans al teclat (24/12/2026). Tot s'ha de poder fer clicant, amb botons grans i sempre al mateix lloc; no ensenyis tecles. La crònica té frases d'un clic (`frases()`)
+- **Mode partit** (`admin/Apuntar.jsx`): apuntar mirant el vídeo de YouTube. Cada
+  botó agafa el minut del vídeo; les tecles encara van, però són opcionals: tecles G gol, E en contra, Q W xut a porta o fora, P passa clau, R regat, A aturada, C canvi, K porter, T targeta, M crònica.
   Esborrany a `localStorage` (`rt:live:<id>`), s'esborra en pujar
   Clicar un canvi, un gol o el final de la llista l'edita **sobre si mateix** (no
   n'afegeix un altre): minut ("on és el vídeo"), golejador, assistència i alineació.
   Franja sota el vídeo amb els gols i canvis al seu minut; vora taronja = gol sense alineació
-  Cada línia del registre té ✎ (editar) i ✕ (esborrar) sempre visibles. Avisa en taronja dels
+  Avisa en taronja dels
   canvis que es desfan en menys d'un minut (clic equivocat?) i dels gols amb el golejador fora del camp
 - `videoOffset` (opcional, en segons) = on comença el partit dins del vídeo. Els salts
   de la crònica el tenen en compte. Sense el camp, el vídeo i el partit van junts

@@ -464,7 +464,7 @@ function MatchStrip({ duration, vt, offset, goals, subs, onSeek, onEdit, sn }) {
   };
   return (
     <div>
-      <div ref={ref} onClick={click} className="relative h-9 rounded-lg bg-[#141414] border border-white/8 cursor-pointer">
+      <div ref={ref} onClick={click} className="relative h-9 rounded-lg bg-[#141414] border border-white/[0.08] cursor-pointer">
         {subs.map((s, i) => s._isBreak
           ? <span key={'f' + i} title={`Final · ${normTime(s.time)}`} className="absolute top-1 text-[10px] -translate-x-1/2" style={{ left: x(pos(s.time)) }}>🏁</span>
           : <span key={'s' + i} title={`Canvi · ${normTime(s.time)}`} className="absolute top-1.5 bottom-1.5 w-px bg-[#A78BFA]/45" style={{ left: x(pos(s.time)) }}/>)}
@@ -817,13 +817,13 @@ export default function LiveLogger({ match, setMatch, roster, fieldN, onExit, on
           </div>
           <MatchStrip duration={dur} vt={vt} offset={offset} goals={match.goals || []} subs={subs}
             onSeek={seekTo} onEdit={(g) => openEdit('editGol', g)} sn={sn}/>
-          <div className="rounded-lg border border-white/8 bg-[#141414] px-3 py-2 text-[11px]">
+          <div className="rounded-lg border border-white/[0.08] bg-[#141414] px-3 py-2 text-[11px]">
             {lu
               ? <span className="text-gray-400">Al camp <span className="text-gray-600">(des del {lu.time})</span>: 🧤 <b className="text-emerald-400">{sn(lu.goalkeeper)}</b> · {lu.onPitch.map(sn).join(', ')}
                   {lu.onPitch.length < fieldN && <b className="text-amber-400"> · {lu.onPitch.length}/{fieldN}</b>}</span>
               : <span className="text-amber-400">Sense alineació encara: comença amb 🔄 Canvi (C) per posar la inicial.</span>}
           </div>
-          <div className="rounded-xl border border-white/8 bg-[#141414]">
+          <div className="rounded-xl border border-white/[0.08] bg-[#141414]">
             <p className="px-3 py-2 text-[11px] font-bold text-gray-400 border-b border-white/5">
               Apuntat ({items.length}) <span className="font-normal text-gray-600">· clica el minut per anar-hi, i un canvi o un gol per editar-lo</span>
             </p>
