@@ -2,9 +2,8 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Clock, Star, XCircle, AlertCircle } from 'lucide-react';
 import { parseTime, formatTime, pausedSecs, cutBonus, calcMatchStats, calcMatchRating } from '../utils.js';
 import { useSeason } from '../SeasonContext.jsx';
-import MvpVoting from './MvpVoting.jsx';
 import { MOBIL } from '../mobil.js';
-import CronicaMobil from './mobil/Cronica.jsx';
+import Jugades from './mobil/Jugades.jsx';
 import { Res, curt, Tria } from './mobil/peces.jsx';
 import { Escut, equipPerNom } from './Rivals.jsx';
 import { DEFENSE_TYPES, defenseType } from '../defensa.js';
@@ -820,13 +819,14 @@ function TimelineChart({ match, matchStats, db }) {
   );
 }
 
+// Qui només mira minuts o estadístiques, en canviar de partit s'hi queda
+let ultimaTab = 'cronica';
+
 // ── Component principal ───────────────────────────────────────────
 export default function MatchDetail({ match, onBack, onNavigate }) {
   const { db: DATABASE, format } = useSeason();
   const [videoStart, setVideoStart] = useState(0);
   const [videoOpen, setVideoOpen] = useState(true);
-  const [tab, setTab] = useState('cronica');
-  const veu = k => !MOBIL || tab === k;
 
   const allMatches = DATABASE.matches;
   const currentIdx = allMatches.findIndex(m => m.id === match.id);
@@ -834,6 +834,13 @@ export default function MatchDetail({ match, onBack, onNavigate }) {
   const nextMatch = currentIdx < allMatches.length - 1 ? allMatches[currentIdx + 1] : null;
 
   const hasSubstitutions = (match.substitutions || match.events?.substitutions || []).length > 1;
+  const teMinuts = hasSubstitutions || match.id === 'j4-touchlas';
+  const [tab, setTabRaw] = useState(ultimaTab === 'minuts' && !teMinuts ? 'jugadors' : ultimaTab);
+  const setTab = k => { ultimaTab = k; setTabRaw(k); };
+  const [ambVideo, setAmbVideo] = useState(tab === 'cronica');
+  useEffect(() => { if (tab === 'cronica') setAmbVideo(true); }, [tab]);
+  const [salt, setSalt] = useState(null);
+  const veu = k => !MOBIL || tab === k;
   const matchStats = useMemo(() => {
     if (!hasSubstitutions) return null;
     return calcMatchStats(match, format);
@@ -855,6 +862,7 @@ export default function MatchDetail({ match, onBack, onNavigate }) {
 
   const jumpToGoal = (timeStr) => {
     if (!hasVideo) return;
+    if (MOBIL) { setTab('cronica'); setSalt({ time: timeStr }); return; }
     setVideoSel(0);
     const secs = Math.max(0, parseTime(timeStr) + (match.videoOffset || 0) - 1);
     setVideoStart(secs);
@@ -940,11 +948,8 @@ export default function MatchDetail({ match, onBack, onNavigate }) {
         </div>
       </div>
 
-      {/* MVP Voting — just sota el marcador */}
-      <MvpVoting match={match} />
-
       {/* Vídeo — col·lapsable */}
-      {hasVideo && (
+      {hasVideo && !MOBIL && (
         <div id="match-video">
           {!videoOpen ? (
             <button onClick={() => setVideoOpen(true)}
@@ -986,7 +991,7 @@ export default function MatchDetail({ match, onBack, onNavigate }) {
         </div>
       )}
 
-      {MOBIL && <Tria val={tab} on={setTab} ops={[['cronica', 'Crònica'], ['jugadors', 'Jugadors'], ...(hasSubstitutions || match.id === 'j4-touchlas' ? [['minuts', 'Minuts']] : [])]}/>}
+      {MOBIL && <Tria val={tab} on={setTab} ops={[['cronica', 'Jugades'], ['jugadors', 'Jugadors'], ...(teMinuts ? [['minuts', 'Minuts']] : [])]}/>}
 
       {/* Estadístiques per jugador */}
       {veu('jugadors') && <MatchPlayerStats match={match} onJumpToVideo={hasVideo ? jumpToGoal : null} db={DATABASE} />}
@@ -994,7 +999,7 @@ export default function MatchDetail({ match, onBack, onNavigate }) {
       {veu('jugadors') && <PlusMinus match={match} matchStats={matchStats} db={DATABASE} />}
 
       {/* Crònica — scroll natural de la pàgina, gran */}
-      {MOBIL && tab === 'cronica' && cronica.length > 0 && <CronicaMobil items={cronica} db={DATABASE} jump={jumpToGoal}/>}
+      {MOBIL && ambVideo && <Jugades match={match} items={cronica} db={DATABASE} visible={tab === 'cronica'} salt={salt}/>}
       {!MOBIL && cronica.length > 0 && (
         <div className="bg-[#1A1A1A] rounded-2xl border border-white/5 overflow-hidden">
           <div className="px-5 py-4 border-b border-white/5 flex items-center gap-2">
@@ -1019,12 +1024,12 @@ export default function MatchDetail({ match, onBack, onNavigate }) {
       )}
 
       {/* Gràfics de temps */}
-      {veu('minuts') && (hasSubstitutions || match.id === 'j4-touchlas') && (
+      {veu('minuts') && teMinuts && (
         <TimelineChart match={match} matchStats={matchStats} db={DATABASE}/>
       )}
 
       {/* Sense substitucions */}
-      {!MOBIL && !hasSubstitutions && match.id !== 'j4-touchlas' && (
+      {!MOBIL && !teMinuts && (
         <div className="bg-[#1E1E1E] rounded-xl p-5 border border-white/5 flex items-center justify-center">
           <div className="text-center text-gray-600">
             <AlertCircle className="w-8 h-8 mx-auto mb-2 opacity-40"/>

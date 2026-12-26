@@ -30,6 +30,7 @@ export function useRellotge(ytId, posKey, wrapRef) {
   const [playing, setPlaying] = useState(false);
   const [dur, setDur] = useState(0);
   const [rate, setRateState] = useState(1);
+  const [ready, setReady] = useState(false);
 
   const real = useCallback(() => {
     if (ytId) return player.current?.getCurrentTime?.() ?? last.current;
@@ -50,7 +51,7 @@ export function useRellotge(ytId, posKey, wrapRef) {
       player.current = new YT.Player(el, {
         videoId: ytId, width: '100%', height: '100%',
         playerVars: { rel: 0, modestbranding: 1, playsinline: 1, start },
-        events: { onStateChange: (e) => setPlaying(e.data === 1) },
+        events: { onReady: () => !dead && setReady(true), onStateChange: (e) => setPlaying(e.data === 1) },
       });
     });
     else { crono.current = { at: start, since: null }; setVt(start); }
@@ -64,7 +65,7 @@ export function useRellotge(ytId, posKey, wrapRef) {
       if (++ticks % 10 === 0 && t > 0) store(posKey, String(t));
     }, 200);
     return () => {
-      dead = true; clearInterval(iv);
+      dead = true; clearInterval(iv); setReady(false);
       if (last.current > 0) store(posKey, String(last.current));
       try { player.current?.destroy(); } catch { /* ja no hi és */ }
       player.current = null;
@@ -91,5 +92,5 @@ export function useRellotge(ytId, posKey, wrapRef) {
   }, [ytId, real]);
   const setRate = useCallback((r) => { player.current?.setPlaybackRate?.(r); setRateState(r); }, []);
 
-  return { vt, dur, playing, rate, setRate, time, seekTo, seek, play, pause, toggle: () => (playing ? pause() : play()) };
+  return { ready, vt, dur, playing, rate, setRate, time, seekTo, seek, play, pause, toggle: () => (playing ? pause() : play()) };
 }

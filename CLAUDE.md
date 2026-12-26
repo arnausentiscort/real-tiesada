@@ -38,7 +38,7 @@ App d'estadístiques internes per a l'equip amateur **Real Tiesada FC**.
 - **GitHub Pages** (base path: `/real-tiesada/`) — `BASE = import.meta.env.BASE_URL`
 - Routing per hash sense llibreria (`src/router.js`) — el hash és l'única font de veritat
 - Dades estàtiques a `src/data.js`
-- Votació MVP via **Supabase**
+- **Supabase** (els vots MVP antics hi són, però des del 26/12/2026 ja no es vota: no ho feia ningú)
 - Dependències: `@supabase/supabase-js`, `lucide-react`, `gh-pages`
 
 ---
@@ -55,7 +55,7 @@ Token:   [vegeu .claude/settings.local.json o demana a l'Arnau — Classic PAT, 
 ### Supabase
 ```
 URL:   https://pibacoitanqebynhvpnc.supabase.co
-Key:   [anon key a src/components/MvpVoting.jsx línia 7 — no posar aquí per seguretat]
+Key:   [anon key a src/supabase.js — no posar aquí per seguretat]
 Taula: mvp_votes (columns: id, match_id, voter_id, player_name, created_at)
 ```
 
@@ -142,7 +142,6 @@ real-tiesada/
 │       ├── Galeria.jsx            ← Fotos manuals dels moments destacats
 │       ├── Clasificacion.jsx      ← Taula classificació de la lliga
 │       ├── MvpPage.jsx            ← Pàgina MVP: rànquing de votacions via Supabase
-│       ├── MvpVoting.jsx          ← Component de vot MVP per partit (Supabase)
 │       ├── Pissarra.jsx           ← Pestanyes Jugades / Pissarra (view 'pissarra')
 │       ├── Entrenaments.jsx       ← Catàleg de jugades animades + fitxa de cada jugada
 │       ├── DrillPlayer.jsx        ← Reproductor d'animacions tàctiques (play/fases/velocitat)
