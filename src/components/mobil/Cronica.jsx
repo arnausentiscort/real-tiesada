@@ -22,9 +22,10 @@ function GolNostre({ i, db, jump, baix }) {
     </button>
   );
 }
+const Foto = ({ i }) => <img src={BASE + i.photo} alt="" loading="lazy" className="mt-2 w-full rounded-lg object-cover" style={{ aspectRatio: '16/9' }}/>;
 const Moment = ({ i, jump }) => (
   <button onClick={() => jump(i.time)} className="w-full flex gap-3 px-3 py-2 text-left min-h-[40px]">
-    <span className="w-7 shrink-0 text-xs font-mono text-gray-500 pt-px">{min(i.time)}</span><span className="flex-1 text-[13px] leading-snug text-gray-300">{i.text}</span>
+    <span className="w-7 shrink-0 text-xs font-mono text-gray-500 pt-px">{min(i.time)}</span><span className="flex-1 text-[13px] leading-snug text-gray-300">{i.text}{i.photo && <Foto i={i}/>}</span>
   </button>
 );
 const Pausa = ({ i }) => <p className="px-3 py-1 text-[11px] text-gray-500">{min(i.time)} joc aturat</p>;
@@ -45,7 +46,7 @@ function Costats({ items, db, jump }) {
         <span className="absolute left-1/2 top-0 bottom-0 w-px bg-white/10"/>
         {items.map((i, k) => {
           if (i.kind === 'pause') return null;
-          if (i.kind === 'moment') return <button key={k} onClick={() => jump(i.time)} className="relative w-full my-1.5 px-3 py-2 rounded-lg bg-[#202020] text-[12px] leading-snug text-gray-300 text-center"><b className="font-mono text-gray-500 font-normal">{min(i.time)}</b> {i.text}</button>;
+          if (i.kind === 'moment') return <button key={k} onClick={() => jump(i.time)} className="relative w-full my-1.5 px-3 py-2 rounded-lg bg-[#202020] text-[12px] leading-snug text-gray-300 text-center"><b className="font-mono text-gray-500 font-normal">{min(i.time)}</b> {i.text}{i.photo && <Foto i={i}/>}</button>;
           const n = i.kind === 'goal_favor';
           return (
             <button key={k} onClick={() => jump(i.time)} className="relative w-full grid grid-cols-[1fr_52px_1fr] items-center min-h-[44px]">
